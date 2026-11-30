@@ -4,8 +4,8 @@
 ## GitHub state
 
 - Development latest non-baseline commit: `5a47f09aad4807adb86e63dd45bdbda5700561fa`.
-- Production latest non-baseline commit: `f84e2395fea96aa0a850462f14b1dfe400dabb83`.
-- Production rollback ref: `acf1918292208228bba30796af7c8cd055357a65`.
+- Production latest non-baseline commit: `082e68685ebc0b6d049c9348ef98f3d4f143f179`.
+- Production rollback ref: `082e68685ebc0b6d049c9348ef98f3d4f143f179`.
 - Latest local release manifest: [`2026-11-30-v01`](release-manifests/2026-11-30-v01.txt) from `53dd160c9b8b4d909db27665ff1f4aac208a8255`.
 - Latest local change: `5a47f09aad4807adb86e63dd45bdbda5700561fa` · Development 2026-11-30-v01: record package validation.
 
