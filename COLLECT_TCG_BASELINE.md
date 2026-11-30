@@ -15,7 +15,7 @@ This section records GitHub state. The release manifest and workflow results det
 ## Development Facebook eBay post date — 2026-11-30-v01
 
 - Adds a Last updated line under the title of the Owner-only Share eBay Listings on Facebook template. Uses the current Malaysia/Singapore date and refreshes it when copying. No SQL required.
-- The local generator fixture covers date formatting across midnight, preview and clipboard output, empty selection and the Owner gate. Interactive desktop, mobile and Safari were not tested. Release and deployment verification pending.
+- The local generator fixture covers date formatting across midnight, preview and clipboard output, empty selection and the Owner gate. Interactive desktop, mobile and Safari were not tested. Dev CI and both ZIP integrity checks passed. All six changed application files matched the live Dev deployment. [Release and packages](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/46334658194).
 
 
 ## Development Private Owner Info layout — 2026-11-27-v07
