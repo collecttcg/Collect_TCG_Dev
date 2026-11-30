@@ -13,7 +13,7 @@ export function registerFacebookEbayPosts(appContext){
     })).filter(entry=>entry.url).sort((a,b)=>a.startYear-b.startYear);
   }
 
-  function buildFacebookEbayListingsPost(entries){
+  function buildFacebookEbayListingsPost(entries, today=new Date()){
     if(!entries.length) return "";
     const games=new Set(entries.map(({card})=>String(card.game || "").trim()));
     const game=games.size===1 ? [...games][0] : "";
@@ -26,8 +26,11 @@ export function registerFacebookEbayPosts(appContext){
       const details=[identity,card.series,card.year,isError ? "ERROR" : ""].filter(Boolean).join(" · ");
       return `${index+1}. ${details}\n🛒 ${url}`;
     });
+    const date=new Intl.DateTimeFormat("en-GB",{
+      day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Kuala_Lumpur"
+    }).format(today);
     return [
-      `WTS | ${heading}`,
+      `WTS | ${heading}\nLast updated: ${date}`,
       "A few cards from my collection are available on eBay. Listings are sorted by year, oldest first. Tap a listing below to see the price, condition, and full photo gallery.",
       ...lines,
       "See a card you like? Feel free to message me with any questions.\n\n— Collect TCG MY & SG"
@@ -141,6 +144,7 @@ export function registerFacebookEbayPosts(appContext){
     });
     copy.addEventListener("click",async()=>{
       if(!appContext.requireOwner("copy Facebook eBay listings post") || !output.value) return;
+      updatePost();
       status.textContent=await appContext.copyTextToClipboard(output.value) ? "Post copied." : "Could not copy. Select and copy the preview manually.";
     });
     zip.addEventListener("click",async()=>{

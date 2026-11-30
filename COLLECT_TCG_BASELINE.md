@@ -12,6 +12,12 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
+## Development Facebook eBay post date — 2026-11-30-v01
+
+- Adds a Last updated line under the title of the Owner-only Share eBay Listings on Facebook template. Uses the current Malaysia/Singapore date and refreshes it when copying. No SQL required.
+- The local generator fixture covers date formatting across midnight, preview and clipboard output, empty selection and the Owner gate. Interactive desktop, mobile and Safari were not tested. Release and deployment verification pending.
+
+
 ## Development Private Owner Info layout — 2026-11-27-v07
 
 - Replaces Dev `2026-11-27-v06`. The private Card Details panel stacks its heading, strategy, tags and notes. Holding Strategy uses a compact row and long note URLs can wrap. The existing Owner gate and Buyer Preview behavior are retained. No SQL required.

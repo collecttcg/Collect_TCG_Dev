@@ -29,6 +29,10 @@ assert.deepEqual(
   [14,6,13,7,12]
 );
 assert.equal(a.buildFacebookEbayListingsPost([]),'');
+assert.match(
+  a.buildFacebookEbayListingsPost(a.facebookEbayListingEntries([zoro]),new Date('2026-11-29T16:00:00Z')),
+  /^WTS \| Vintage One Piece Carddass Hyper Battle\nLast updated: 30 November 2026\n\n/
+);
 assert.match(a.buildFacebookEbayListingsPost(a.facebookEbayListingEntries([vivi,zoro])),/Listings are sorted by year, oldest first\./);
 a.currentHashParams=()=>new URLSearchParams('mode=facebook-ebay');
 assert.equal(a.currentFacebookToolMode(),'facebook-ebay');
