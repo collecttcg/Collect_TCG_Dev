@@ -12,6 +12,12 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
+## Development Listed on Facebook filter — 2026-11-30-v02
+
+- Adds Listed on Facebook beside Listed on eBay in Inventory categories for Owner Mode. The filter uses the existing private Facebook listing URL saved in owner notes and combines with other inventory controls. Buyer Preview and public views ignore the filter. No SQL required.
+- Repository validation and a local fixture passed for Owner-only markup, public URL handling, paged private reads, missing links and query failure. Interactive desktop, mobile and Safari were not tested. Release and deployment verification pending.
+
+
 ## Development Facebook eBay post date — 2026-11-30-v01
 
 - Adds a Last updated line under the title of the Owner-only Share eBay Listings on Facebook template. Uses the current Malaysia/Singapore date and refreshes it when copying. No SQL required.

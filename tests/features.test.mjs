@@ -771,7 +771,8 @@ test('Development v05 exposes Newly Added beside Trending using the existing sev
   const filtering=fs.readFileSync(new URL('../dev/src/features/inventory/filtering.js',import.meta.url),'utf8');
   assert.match(page,/\["trending","🔥 Trending","Trending"\],\s*\["new","Newly Added","Newly Added"\]/);
   assert.match(page,/new:"Newly Added"/);
-  assert.match(page,/\["all","new","graded","raw","sealed","championship","ebay","vintage","trending"\]\.includes\(requestedQuick\)/);
+  assert.match(page,/\["all","new","graded","raw","sealed","championship","ebay","vintage","trending"\]\.includes\(value\)/);
+  assert.match(page,/activeQuickFilter=normalizeInventoryQuickFilter\(requestedQuick\)/);
   assert.match(filtering,/function isNewCard\(card, days = 7\)/);
   assert.match(filtering,/activeQuickFilter === "new" && !appContext\.isNewCard\(c\)/);
 });

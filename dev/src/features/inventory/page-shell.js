@@ -18,6 +18,7 @@ function syncQuickFilterUI(){
         sealed:"Sealed",
         championship:"Championship",
         ebay:"Listed on eBay",
+        facebook:"Listed on Facebook",
         vintage:"Vintage",
         trending:"Trending",
         new:"Newly Added"
@@ -33,6 +34,7 @@ function inventoryQuickFiltersHTML(){
       ["raw","Raw","Raw"],
       ["sealed","Sealed","Sealed"],
       ["ebay","Listed on eBay","Listed on eBay"],
+      ...(appContext.isOwnerMode() ? [["facebook","Listed on Facebook","Listed on Facebook"]] : []),
       ["vintage","Vintage","Vintage"],
       ["trending","🔥 Trending","Trending"],
       ["new","Newly Added","Newly Added"]

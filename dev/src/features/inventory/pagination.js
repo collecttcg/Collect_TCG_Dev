@@ -6,7 +6,7 @@ export function fullRowPageSize(preferred, tracks){
   return count>1 ? Math.max(1,Math.round(preferred/count))*count : preferred;
 }
 
-export function createInventoryPagination(appContext,{draw,getFilterSignature,scrollToListingStart,getPageSize=()=>appContext.listingPerPage}){
+export function createInventoryPagination(appContext,{draw,getFilterSignature,scrollToListingStart,getPageSize=()=>appContext.listingPerPage,getTotalItems=()=>appContext.getFiltered().length}){
   let filterSignature=null;
   let firstDraw=true;
 
@@ -73,7 +73,7 @@ export function createInventoryPagination(appContext,{draw,getFilterSignature,sc
   function handleClick(event){
     const button=event.target.closest(".listing-page-btn");
     if(!button||button.disabled)return;
-    const totalPages=Math.max(1,Math.ceil(appContext.getFiltered().length/getPageSize()));
+    const totalPages=Math.max(1,Math.ceil(getTotalItems()/getPageSize()));
     let next=appContext.listingCurrentPage;
     if(button.dataset.pageDirection==="prev")next=Math.max(1,next-1);
     else if(button.dataset.pageDirection==="next")next=Math.min(totalPages,next+1);
