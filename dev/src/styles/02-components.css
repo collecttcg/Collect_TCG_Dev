@@ -13133,7 +13133,8 @@ body.light-mode .modal.card-details-modal .detail-ebay-cta small{color:#6d737a;}
     box-sizing:border-box !important;
     padding-block:0 !important;
   }
-  #filterDrawerShell .filter-row > #filterEbayOnlyWrap{
+  #filterDrawerShell .filter-row > #filterEbayOnlyWrap,
+  #filterDrawerShell .filter-row > .ebay-only-filter.owner-only{
     display:inline-flex !important;
     width:fit-content !important;
     min-width:0 !important;
@@ -13141,7 +13142,8 @@ body.light-mode .modal.card-details-modal .detail-ebay-cta small{color:#6d737a;}
     justify-self:start !important;
     align-self:center !important;
   }
-  #filterDrawerShell #filterEbayOnlyWrap > input[type="checkbox"]{
+  #filterDrawerShell #filterEbayOnlyWrap > input[type="checkbox"],
+  #filterDrawerShell .filter-row > .ebay-only-filter.owner-only > input[type="checkbox"]{
     appearance:checkbox !important;
     -webkit-appearance:checkbox !important;
     display:inline-block !important;
