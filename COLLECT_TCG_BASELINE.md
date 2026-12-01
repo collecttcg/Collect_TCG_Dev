@@ -12,6 +12,12 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
+## Development Facebook checkbox sizing — 2026-12-01-v03
+
+- Applies the same desktop content-fit layout and checkbox dimensions as On eBay only to both Owner Facebook link filters. No SQL required.
+- Release validation and deployment verification pending.
+
+
 ## Development Facebook link checkboxes — 2026-12-01-v02
 
 - Replaces the dropdown in Dev 2026-12-01-v01 with mutually exclusive With Facebook link and Without Facebook link checkboxes. Unchecking both clears the filter. Owner Mode and private metadata handling are retained. No SQL required.
