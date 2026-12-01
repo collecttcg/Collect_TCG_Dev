@@ -1,5 +1,5 @@
 name: Development Release
-# 2026-12-01-v03 — Match Facebook link checkbox sizing to the eBay filter.
+# 2026-12-02-v01 — Compact Facebook title tag spacing.
 on:
   workflow_dispatch:
   push:
@@ -40,9 +40,9 @@ jobs:
           grep -q '/dev/collections/one-piece-carddass-hyper-battle/' dev/sitemap.xml
       - name: Create and verify packages
         env:
-          RELEASE_VERSION: 2026-12-01-v03
-          PREVIOUS_VERSION: 2026-12-01-v02
-          PREVIOUS_COMMIT: 1b0f933d526d936a7b2ffb20e0c8f4bda36c5182
+          RELEASE_VERSION: 2026-12-02-v01
+          PREVIOUS_VERSION: 2026-12-01-v03
+          PREVIOUS_COMMIT: 7bfcabf59053916da3a5c4572a14c161478b86cd
         run: |
           set -euo pipefail
           rm -rf .release-patch release
@@ -59,26 +59,26 @@ jobs:
       - name: Upload packages
         uses: actions/upload-artifact@v4
         with:
-          name: Collect-TCG-Dev-2026-12-01-v03-packages
+          name: Collect-TCG-Dev-2026-12-02-v01-packages
           path: |
-            release/Collect-TCG-Dev-2026-12-01-v03-full.zip
-            release/Collect-TCG-Dev-2026-12-01-v02-to-2026-12-01-v03-patch.zip
+            release/Collect-TCG-Dev-2026-12-02-v01-full.zip
+            release/Collect-TCG-Dev-2026-12-01-v03-to-2026-12-02-v01-patch.zip
             release/checksums.txt
           if-no-files-found: error
           retention-days: 30
       - name: Record immutable release manifest
         run: |
           set -euo pipefail
-          MANIFEST='release-manifests/2026-12-01-v03.txt'
+          MANIFEST='release-manifests/2026-12-02-v01.txt'
           test ! -e "$MANIFEST"
           {
-            echo 'Version: 2026-12-01-v03'
-            echo 'Previous version: 2026-12-01-v02'
+            echo 'Version: 2026-12-02-v01'
+            echo 'Previous version: 2026-12-01-v03'
             echo "Source commit: $(git rev-parse HEAD)"
-            echo 'Purpose: Match Facebook link checkbox sizing to the eBay filter.'
-            echo 'Full ZIP: Collect-TCG-Dev-2026-12-01-v03-full.zip'
-            echo 'Patch ZIP: Collect-TCG-Dev-2026-12-01-v02-to-2026-12-01-v03-patch.zip'
-            echo 'Changed files: Inventory filter CSS, stylesheet cache reference, baseline and release workflow.'
+            echo 'Purpose: Compact Facebook title tag spacing.'
+            echo 'Full ZIP: Collect-TCG-Dev-2026-12-02-v01-full.zip'
+            echo 'Patch ZIP: Collect-TCG-Dev-2026-12-01-v03-to-2026-12-02-v01-patch.zip'
+            echo 'Changed files: Facebook post formatters, cache references, tests, baseline and release workflow.'
             echo 'SQL required: No new migration.'
             echo 'Validation: Owner sign-in interaction and verification fixtures; npm run validate; SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.'
             echo 'Validation limitations: Interactive desktop, mobile and Safari rendering checks were not exercised by CI.'
@@ -88,6 +88,6 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add "$MANIFEST"
-          git commit -m 'Development 2026-12-01-v03: record package validation'
+          git commit -m 'Development 2026-12-02-v01: record package validation'
           git pull --rebase origin main
           git push

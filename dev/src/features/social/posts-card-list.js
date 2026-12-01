@@ -124,7 +124,7 @@ function cardListItemLine(card){
       String(card.card_code || "").toUpperCase()
     ].filter(Boolean);
 
-    return `-【${label}】${appContext.postPopLabel(card)}${appContext.postEraLabel(card)} ${nameParts.join(" ").replace(/\s+/g," ").trim()}`.replace(/\s+/g," ").trim();
+    return `-【${label}】${appContext.postPopLabel(card)}${appContext.postEraLabel(card)}${nameParts.join(" ").replace(/\s+/g," ").trim()}`.replace(/\s+/g," ").trim();
   }
 
   function dropDisplayText(value){

@@ -1,7 +1,7 @@
 /** 2026-09-29-v10: Post Generator coordinator. */
 import { registerGiveawayPosts } from './posts-giveaway.js?v=2026-11-25-v05';
 import { registerMarketplacePosts } from './posts-marketplace.js?v=2026-11-22-v06';
-import { registerCardListPosts } from './posts-card-list.js?v=2026-11-25-v10';
+import { registerCardListPosts } from './posts-card-list.js?v=2026-12-02-v01';
 import { registerFacebookEbayPosts } from './posts-facebook-ebay.js?v=2026-11-30-v01';
 export function register(appContext){
 function compactGeneratedPostSpacing(value){
@@ -293,8 +293,10 @@ function facebookTitleForStatus(card,input){
     const status=isSoldFacebookListing(card) ? "SOLD" : "";
     const title=status ? ["SOLD",value.replace(/^(?:WTS|SOLD)\b\s*/i,"")].filter(Boolean).join(" ") : value;
     const legacy=title.match(/^(WTS|SOLD)\s+([^【]+?)\s*((?:【[^】]+】\s*)+)(.*)$/i);
-    if(!legacy || legacy[2].trim().toUpperCase()!==appContext.fbGameLabel(card)) return title;
-    return [legacy[1],legacy[3].trim().replace(/】\s+【/g,"】【"),legacy[2].trim(),legacy[4].trim()].filter(Boolean).join(" ");
+    const ordered=legacy && legacy[2].trim().toUpperCase()===appContext.fbGameLabel(card)
+      ? [legacy[1],legacy[3].trim(),legacy[2].trim(),legacy[4].trim()].filter(Boolean).join(" ")
+      : title;
+    return ordered.replace(/^(WTS|SOLD)\s*((?:【[^】]+】\s*)+)/i,(_,lead,tags)=>lead+tags.replace(/】\s+/g,"】"));
   }
 
 function defaultFbPostTitle(card){
@@ -308,9 +310,9 @@ function defaultFbPostTitle(card){
       card.card_code || ""
     ].filter(Boolean);
     const status=isSoldFacebookListing(card) ? "SOLD" : "WTS";
-    const salesLead=`${status} 【${appContext.fbFormatLabel(card)}】${appContext.postEraLabel(card)}${appContext.postPopLabel(card)}`;
+    const salesLead=`${status}【${appContext.fbFormatLabel(card)}】${appContext.postEraLabel(card)}${appContext.postPopLabel(card)}`;
 
-    return [salesLead,game,...parts].filter(Boolean).join(" ").replace(/\s+/g," ").trim().toUpperCase();
+    return (salesLead+[game,...parts].filter(Boolean).join(" ")).replace(/\s+/g," ").trim().toUpperCase();
   }
 
 function singleCardCopyTitle(card){
