@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `1b0f933d526d936a7b2ffb20e0c8f4bda36c5182`.
-- Production latest non-baseline commit: `cd1e344d565d73d37b84f2de8a94287c3e621ff2`.
+- Development latest non-baseline commit: `133f5615cea68cf0e80bb01497f92557b2b5541d`.
+- Production latest non-baseline commit: `bb25efac46932a08947a9794b33f5ce17307eb24`.
 - Production rollback ref: `082e68685ebc0b6d049c9348ef98f3d4f143f179`.
-- Latest local release manifest: [`2026-12-01-v01`](release-manifests/2026-12-01-v01.txt) from `c427ba93ad5e00e85f927b74f7bb967e852160f8`.
-- Latest local change: `1b0f933d526d936a7b2ffb20e0c8f4bda36c5182` · Development 2026-12-01-v02: use two private Facebook link filters.
+- Latest local release manifest: [`2026-12-01-v02`](release-manifests/2026-12-01-v02.txt) from `1b0f933d526d936a7b2ffb20e0c8f4bda36c5182`.
+- Latest local change: `133f5615cea68cf0e80bb01497f92557b2b5541d` · Development 2026-12-01-v02: record package validation.
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
