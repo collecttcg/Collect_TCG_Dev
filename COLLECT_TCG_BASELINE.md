@@ -15,13 +15,13 @@ This section records GitHub state. The release manifest and workflow results det
 ## Development Facebook link checkboxes — 2026-12-01-v02
 
 - Replaces the dropdown in Dev 2026-12-01-v01 with mutually exclusive With Facebook link and Without Facebook link checkboxes. Unchecking both clears the filter. Owner Mode and private metadata handling are retained. No SQL required.
-- Release verification pending.
+- Dev CI and both ZIP integrity checks passed. Local fixtures exercised both checkbox actions, switching and clearing, matching results, and Buyer Preview suppression. The live Dev filter markup matched the release. Interactive desktop, mobile and Safari were not tested. [Release and packages](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/46628106331).
 
 
 ## Development Facebook link filter panel — 2026-12-01-v01
 
 - Replaces the Owner-only Facebook quick category from Dev 2026-11-30-v02 with a dropdown in Inventory Filters. Owners can choose all listings, those with a saved Facebook listing URL, or those without one. The dropdown combines with On eBay only and is included in Clear all and the active filter summary. Public and Buyer Preview views ignore the private filter. No SQL required.
-- Local validation and fixtures passed for both Facebook link modes, empty metadata, Owner access, and public suppression. Interactive desktop, mobile and Safari were not tested. Release and deployment verification pending.
+- Local validation and fixtures passed for both Facebook link modes, empty metadata, Owner access, and public suppression. Interactive desktop, mobile and Safari were not tested. CI and both ZIP checks passed. Superseded by Dev 2026-12-01-v02. [Release and packages](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/46627853797).
 
 
 ## Development Listed on Facebook filter — 2026-11-30-v02
