@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `6144604e8f570277e851ea205358112c27362104`.
-- Production latest non-baseline commit: `8a09a611cd676840497cd0633e8c618277904fee`.
+- Development latest non-baseline commit: `8bab849a6e43a7b723bd70e467c3b7685112f570`.
+- Production latest non-baseline commit: `ddf22c2860fe05494f3f45d0e91d99391141ceb7`.
 - Production rollback ref: `8a09a611cd676840497cd0633e8c618277904fee`.
-- Latest local release manifest: [`2026-12-01-v03`](release-manifests/2026-12-01-v03.txt) from `7bfcabf59053916da3a5c4572a14c161478b86cd`.
-- Latest local change: `6144604e8f570277e851ea205358112c27362104` · Development 2026-12-02-v01: compact Facebook title tags.
+- Latest local release manifest: [`2026-12-02-v01`](release-manifests/2026-12-02-v01.txt) from `6144604e8f570277e851ea205358112c27362104`.
+- Latest local change: `8bab849a6e43a7b723bd70e467c3b7685112f570` · Development 2026-12-02-v01: record package validation.
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
