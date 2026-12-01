@@ -1,17 +1,17 @@
 import { createInventoryPagination, fullRowPageSize } from './pagination.js?v=2026-11-30-v02';
-import { registerInventoryShell } from './page-shell.js?v=2026-11-30-v02';
+import { registerInventoryShell } from './page-shell.js?v=2026-12-01-v01';
 /** 2026-09-29-v09: inventory interaction controller. */
 export function register(appContext){
   registerInventoryShell(appContext);
 
   function normalizeInventoryQuickFilter(value){
-    if(value==="facebook") return appContext.isOwnerMode() ? value : "all";
     return ["all","new","graded","raw","sealed","championship","ebay","vintage","trending"].includes(value) ? value : "all";
   }
 
   async function loadFacebookListingIds(){
     const ids=new Set();
     if(!appContext.isOwnerMode()) return ids;
+    if(!appContext.ownerPrivateSupported) throw new Error("Owner listing metadata is unavailable.");
     const pageSize=500;
     for(let offset=0;appContext.isOwnerMode();offset+=pageSize){
       const {data,error}=await appContext.supabaseClient.from("card_owner_private")
@@ -535,6 +535,17 @@ function renderInventoryPage(scope = "inventory"){
       desktopInventorySearch.focus();
     },{signal:inventorySignal});
 
+    const facebookLinkSelect=appContext.$("filterFacebookLink");
+    function facebookLinkFilter(){
+      const value=facebookLinkSelect?.value;
+      return appContext.isOwnerMode() && (value==="with" || value==="without") ? value : "";
+    }
+
+    facebookLinkSelect?.addEventListener("change",()=>{
+      facebookFilterFailed=false;
+      draw();
+    },{signal:inventorySignal});
+
     const perPageSelect=appContext.$("listingPerPageSelect");
     if(perPageSelect) perPageSelect.value=String(appContext.listingPerPage);
 
@@ -547,6 +558,7 @@ function renderInventoryPage(scope = "inventory"){
 
       if(appContext.safePriceFilterValue(appContext.$("filterPriceMin")?.value) || appContext.safePriceFilterValue(appContext.$("filterPriceMax")?.value)) count++;
       if(appContext.activeQuickFilter && appContext.activeQuickFilter!=="all") count++;
+      if(facebookLinkFilter()) count++;
 
       Object.values(appContext.pillFilterState).forEach(set=>{ count+=set.size; });
       return count;
@@ -853,7 +865,7 @@ function renderInventoryPage(scope = "inventory"){
       syncInventoryGameBrowser();
       if(grid) grid.setAttribute("aria-busy","false");
 
-      const filterFacebook=appContext.activeQuickFilter==="facebook" && appContext.isOwnerMode();
+      const filterFacebook=facebookLinkFilter();
       if(filterFacebook && !facebookListingIds){
         ["listingPaginationTop","listingPaginationBottom","inventoryResultLabel"].forEach(id=>{
           const element=appContext.$(id);
@@ -873,14 +885,16 @@ function renderInventoryPage(scope = "inventory"){
             facebookFilterFailed=true;
           }).finally(()=>{
             facebookFilterRequest=null;
-            if(!inventorySignal.aborted && appContext.activeQuickFilter==="facebook" && appContext.isOwnerMode()) draw();
+            if(!inventorySignal.aborted && facebookLinkFilter()) draw();
           });
         }
         return;
       }
 
       const matched=appContext.getFiltered();
-      const list=filterFacebook ? matched.filter(card=>facebookListingIds.has(String(card.id))) : matched;
+      const list=filterFacebook
+        ? matched.filter(card=>facebookListingIds.has(String(card.id))===(filterFacebook==="with"))
+        : matched;
       drawnListingCount=list.length;
       appContext.captureFilteredResultsBrowseContext(list);
       const mobileResultCount=appContext.$("stickyMobileResultCount");
@@ -994,6 +1008,7 @@ function renderInventoryPage(scope = "inventory"){
     }
 
     function collectionHasActiveFiltersForRearrange(){
+      if(facebookLinkFilter()) return true;
       if(String(appContext.$("search")?.value||"").trim()) return true;
       if(appContext.activeQuickFilter && appContext.activeQuickFilter!=="all") return true;
       if(["filterGame","filterGrade","filterLanguage","filterEra","filterAvailability","filterSeries","filterPriceMin","filterPriceMax"]
@@ -1703,6 +1718,7 @@ function renderInventoryPage(scope = "inventory"){
         pmax:appContext.safePriceFilterValue(appContext.$("filterPriceMax")?.value),
         sort:appContext.$("sortBy")?.value||"",
         quick:appContext.activeQuickFilter||"all",
+        facebook:facebookLinkFilter(),
         pills:pillState
       });
     }
@@ -1822,6 +1838,7 @@ function renderInventoryPage(scope = "inventory"){
     appContext.consumeHomeViewAllScrollTarget();
 
     function clearAllInventoryFilters(){
+      if(facebookLinkSelect) facebookLinkSelect.value="";
       appContext.$("search").value="";
       if(appContext.$("mobileInventorySearch")) appContext.$("mobileInventorySearch").value="";
       if(appContext.$("mobileInventorySearchClear")) appContext.$("mobileInventorySearchClear").hidden=true;
@@ -1930,7 +1947,6 @@ function renderInventoryPage(scope = "inventory"){
       btn.addEventListener("click", async ()=>{
         if(collectionRearrangeMode && ["collection","inventory"].includes(appContext.listingAvailabilityScope)) return;
         const nextQuickFilter=normalizeInventoryQuickFilter(btn.dataset.quick);
-        if(nextQuickFilter==="facebook") facebookFilterFailed=false;
         // Quick filters toggle on repeat click: select a category, then return
         // to All by tapping that same active category again.
         appContext.activeQuickFilter=(nextQuickFilter===appContext.activeQuickFilter && nextQuickFilter!=="all")
@@ -1968,7 +1984,6 @@ function renderInventoryPage(scope = "inventory"){
           sealed:"Sealed",
           championship:"Championship",
           ebay:"Listed on eBay",
-          facebook:"Listed on Facebook",
           vintage:"Vintage",
           trending:"Trending"
         };
@@ -1986,6 +2001,8 @@ function renderInventoryPage(scope = "inventory"){
       addControl("filterLanguage","Language",appContext.$("filterLanguage")?.value,"All Languages");
       addControl("filterEra","Era",appContext.$("filterEra")?.value,"All Eras");
       addControl("filterSeries","Series",appContext.$("filterSeries")?.value,"All Series");
+      const facebookStatus=facebookLinkFilter();
+      if(facebookStatus) addControl("filterFacebookLink","Facebook link",facebookStatus==="with" ? "With link" : "Without link");
 
       const pmin=appContext.safePriceFilterValue(appContext.$("filterPriceMin")?.value);
       const pmax=appContext.safePriceFilterValue(appContext.$("filterPriceMax")?.value);

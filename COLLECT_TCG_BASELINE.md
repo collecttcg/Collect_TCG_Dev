@@ -12,6 +12,12 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
+## Development Facebook link filter panel — 2026-12-01-v01
+
+- Replaces the Owner-only Facebook quick category from Dev 2026-11-30-v02 with a dropdown in Inventory Filters. Owners can choose all listings, those with a saved Facebook listing URL, or those without one. The dropdown combines with On eBay only and is included in Clear all and the active filter summary. Public and Buyer Preview views ignore the private filter. No SQL required.
+- Local validation and fixtures passed for both Facebook link modes, empty metadata, Owner access, and public suppression. Interactive desktop, mobile and Safari were not tested. Release and deployment verification pending.
+
+
 ## Development Listed on Facebook filter — 2026-11-30-v02
 
 - Adds Listed on Facebook beside Listed on eBay in Inventory categories for Owner Mode. The filter uses the existing private Facebook listing URL saved in owner notes and combines with other inventory controls. Buyer Preview and public views ignore the filter. No SQL required.

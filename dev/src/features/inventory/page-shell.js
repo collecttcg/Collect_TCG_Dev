@@ -18,7 +18,6 @@ function syncQuickFilterUI(){
         sealed:"Sealed",
         championship:"Championship",
         ebay:"Listed on eBay",
-        facebook:"Listed on Facebook",
         vintage:"Vintage",
         trending:"Trending",
         new:"Newly Added"
@@ -34,7 +33,6 @@ function inventoryQuickFiltersHTML(){
       ["raw","Raw","Raw"],
       ["sealed","Sealed","Sealed"],
       ["ebay","Listed on eBay","Listed on eBay"],
-      ...(appContext.isOwnerMode() ? [["facebook","Listed on Facebook","Listed on Facebook"]] : []),
       ["vintage","Vintage","Vintage"],
       ["trending","🔥 Trending","Trending"],
       ["new","Newly Added","Newly Added"]
@@ -340,6 +338,16 @@ function inventoryPageHTML(scopeMeta,scope){
           ` : ""}
 
           <a href="#/add" class="btn-primary owner-only" style="display:inline-block;">+ Add card</a>
+
+          ${appContext.isOwnerMode() ? `
+            <div class="overview-select owner-only">
+              <select class="overview-select-btn" id="filterFacebookLink" aria-label="Facebook listing link">
+                <option value="">All Facebook link statuses</option>
+                <option value="with">With Facebook link</option>
+                <option value="without">Without Facebook link</option>
+              </select>
+            </div>
+          ` : ""}
         </div>
 
         <div class="grade-shortcuts" id="gradeShortcuts" hidden></div>
