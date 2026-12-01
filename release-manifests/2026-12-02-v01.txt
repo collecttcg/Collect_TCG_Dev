@@ -1,0 +1,13 @@
+Version: 2026-12-02-v01
+Previous version: 2026-12-01-v03
+Source commit: 6144604e8f570277e851ea205358112c27362104
+Purpose: Compact Facebook title tag spacing.
+Full ZIP: Collect-TCG-Dev-2026-12-02-v01-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-12-01-v03-to-2026-12-02-v01-patch.zip
+Changed files: Facebook post formatters, cache references, tests, baseline and release workflow.
+SQL required: No new migration.
+Validation: Owner sign-in interaction and verification fixtures; npm run validate; SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.
+Validation limitations: Interactive desktop, mobile and Safari rendering checks were not exercised by CI.
+
+451ca6cf94bfdbd315632596f808244909c2f44cbfb150c3e76b97fef9886cdc  release/Collect-TCG-Dev-2026-12-02-v01-full.zip
+ac0f76752f5401ff01483d6ae2b6e37839b5801a5318e49ccf793264312ab8c3  release/Collect-TCG-Dev-2026-12-01-v03-to-2026-12-02-v01-patch.zip
