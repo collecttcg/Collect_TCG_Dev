@@ -1,0 +1,13 @@
+Version: 2026-12-01-v03
+Previous version: 2026-12-01-v02
+Source commit: 7bfcabf59053916da3a5c4572a14c161478b86cd
+Purpose: Match Facebook link checkbox sizing to the eBay filter.
+Full ZIP: Collect-TCG-Dev-2026-12-01-v03-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-12-01-v02-to-2026-12-01-v03-patch.zip
+Changed files: Inventory filter CSS, stylesheet cache reference, baseline and release workflow.
+SQL required: No new migration.
+Validation: Owner sign-in interaction and verification fixtures; npm run validate; SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.
+Validation limitations: Interactive desktop, mobile and Safari rendering checks were not exercised by CI.
+
+1b819f9194a122d661c984297a8eb884d3b21e13349530d727d317cc17603c1a  release/Collect-TCG-Dev-2026-12-01-v03-full.zip
+cd4fe2ce7576f37e2894986b12d4550abd6687c87eecf34167ce36af6977684e  release/Collect-TCG-Dev-2026-12-01-v02-to-2026-12-01-v03-patch.zip
