@@ -1,5 +1,5 @@
 import { createInventoryPagination, fullRowPageSize } from './pagination.js?v=2026-11-30-v02';
-import { registerInventoryShell } from './page-shell.js?v=2026-12-01-v01';
+import { registerInventoryShell } from './page-shell.js?v=2026-12-01-v02';
 /** 2026-09-29-v09: inventory interaction controller. */
 export function register(appContext){
   registerInventoryShell(appContext);
@@ -535,16 +535,25 @@ function renderInventoryPage(scope = "inventory"){
       desktopInventorySearch.focus();
     },{signal:inventorySignal});
 
-    const facebookLinkSelect=appContext.$("filterFacebookLink");
+    const facebookLinkInputs=["filterFacebookLinkWith","filterFacebookLinkWithout"].map(id=>appContext.$(id)).filter(Boolean);
     function facebookLinkFilter(){
-      const value=facebookLinkSelect?.value;
-      return appContext.isOwnerMode() && (value==="with" || value==="without") ? value : "";
+      return appContext.isOwnerMode() ? facebookLinkInputs.find(input=>input.checked)?.value || "" : "";
     }
 
-    facebookLinkSelect?.addEventListener("change",()=>{
-      facebookFilterFailed=false;
-      draw();
-    },{signal:inventorySignal});
+    function clearFacebookLinkFilter(){
+      facebookLinkInputs.forEach(input=>{ input.checked=false; });
+    }
+
+    facebookLinkInputs.forEach(input=>{
+      input.addEventListener("change",()=>{
+        if(input.checked){
+          clearFacebookLinkFilter();
+          input.checked=true;
+        }
+        facebookFilterFailed=false;
+        draw();
+      },{signal:inventorySignal});
+    });
 
     const perPageSelect=appContext.$("listingPerPageSelect");
     if(perPageSelect) perPageSelect.value=String(appContext.listingPerPage);
@@ -1838,7 +1847,7 @@ function renderInventoryPage(scope = "inventory"){
     appContext.consumeHomeViewAllScrollTarget();
 
     function clearAllInventoryFilters(){
-      if(facebookLinkSelect) facebookLinkSelect.value="";
+      clearFacebookLinkFilter();
       appContext.$("search").value="";
       if(appContext.$("mobileInventorySearch")) appContext.$("mobileInventorySearch").value="";
       if(appContext.$("mobileInventorySearchClear")) appContext.$("mobileInventorySearchClear").hidden=true;
@@ -2002,7 +2011,7 @@ function renderInventoryPage(scope = "inventory"){
       addControl("filterEra","Era",appContext.$("filterEra")?.value,"All Eras");
       addControl("filterSeries","Series",appContext.$("filterSeries")?.value,"All Series");
       const facebookStatus=facebookLinkFilter();
-      if(facebookStatus) addControl("filterFacebookLink","Facebook link",facebookStatus==="with" ? "With link" : "Without link");
+      if(facebookStatus) selections.push({kind:"facebook",label:"Facebook link",value:facebookStatus==="with" ? "With link" : "Without link"});
 
       const pmin=appContext.safePriceFilterValue(appContext.$("filterPriceMin")?.value);
       const pmax=appContext.safePriceFilterValue(appContext.$("filterPriceMax")?.value);
@@ -2048,6 +2057,8 @@ function renderInventoryPage(scope = "inventory"){
           }else if(item.kind==="quick"){
             appContext.activeQuickFilter="all";
             appContext.syncQuickFilterUI();
+          }else if(item.kind==="facebook"){
+            clearFacebookLinkFilter();
           }else if(item.kind==="price"){
             if(appContext.$("filterPriceMin")) appContext.$("filterPriceMin").value="";
             if(appContext.$("filterPriceMax")) appContext.$("filterPriceMax").value="";

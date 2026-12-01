@@ -12,6 +12,12 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
+## Development Facebook link checkboxes — 2026-12-01-v02
+
+- Replaces the dropdown in Dev 2026-12-01-v01 with mutually exclusive With Facebook link and Without Facebook link checkboxes. Unchecking both clears the filter. Owner Mode and private metadata handling are retained. No SQL required.
+- Release verification pending.
+
+
 ## Development Facebook link filter panel — 2026-12-01-v01
 
 - Replaces the Owner-only Facebook quick category from Dev 2026-11-30-v02 with a dropdown in Inventory Filters. Owners can choose all listings, those with a saved Facebook listing URL, or those without one. The dropdown combines with On eBay only and is included in Clear all and the active filter summary. Public and Buyer Preview views ignore the private filter. No SQL required.
