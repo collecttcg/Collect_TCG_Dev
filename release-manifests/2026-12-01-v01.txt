@@ -1,0 +1,13 @@
+Version: 2026-12-01-v01
+Previous version: 2026-11-30-v02
+Source commit: c427ba93ad5e00e85f927b74f7bb967e852160f8
+Purpose: Place the Owner-only Facebook link filter in the Inventory Filters panel with both link states.
+Full ZIP: Collect-TCG-Dev-2026-12-01-v01-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-11-30-v02-to-2026-12-01-v01-patch.zip
+Changed files: Inventory filter UI and controller, cache references, baseline and release workflow.
+SQL required: No new migration.
+Validation: Owner sign-in interaction and verification fixtures; npm run validate; SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.
+Validation limitations: Interactive desktop, mobile and Safari rendering checks were not exercised by CI.
+
+83df7a34c37b35e8f2b9b01c5ec11c636ab50dac104bd91c0d4afe73a85f9a3b  release/Collect-TCG-Dev-2026-12-01-v01-full.zip
+46e1665d5a30e1fddab622bbd20149ebc39106b0ed235514824279e23345a287  release/Collect-TCG-Dev-2026-11-30-v02-to-2026-12-01-v01-patch.zip
