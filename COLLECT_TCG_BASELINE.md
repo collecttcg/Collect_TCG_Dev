@@ -12,9 +12,10 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
-## Development Facebook title spacing — 2026-12-02-v01 (validation pending)
+## Development Facebook title spacing — 2026-12-02-v01
 
-- Removes whitespace around the leading Facebook sales title tags, including saved legacy titles and Card List entry prefixes. Spaces inside tags and names are preserved. No SQL required. The existing Owner gate and eBay-link sharing heading are unchanged. Release validation and deployment confirmation pending.
+- Replaces Dev 2026-12-01-v03. Removes whitespace around the leading Facebook sales title tags, including saved legacy titles and Card List entry prefixes. Spaces inside tags and names are preserved. No SQL required. The existing Owner gate and eBay-link sharing heading are unchanged.
+- Dev CI, updated title tests, both ZIP integrity checks and Pages deployment passed. Seven isolated formatter checks covered saved legacy titles, SOLD conversion, compact and custom titles, empty titles and Card List entry output. Interactive desktop, mobile and Safari were not tested. Localized refactoring review: no additional change warranted. [Release and packages](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/46675171819). [Deployment](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/46675269287).
 
 
 ## Development Facebook checkbox sizing — 2026-12-01-v03
