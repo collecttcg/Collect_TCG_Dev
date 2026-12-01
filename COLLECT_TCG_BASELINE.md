@@ -15,7 +15,7 @@ This section records GitHub state. The release manifest and workflow results det
 ## Development Facebook checkbox sizing — 2026-12-01-v03
 
 - Applies the same desktop content-fit layout and checkbox dimensions as On eBay only to both Owner Facebook link filters. No SQL required.
-- Release validation and deployment verification pending.
+- Dev CI and both ZIP integrity checks passed, as recorded in the release manifest. Committed stylesheet selectors and cache reference were verified. Live Pages and interactive desktop, mobile and Safari rendering were not verified.
 
 
 ## Development Facebook link checkboxes — 2026-12-01-v02
