@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `7c14c851591335bf85c4e1e53ed50cf658b3f14b`.
+- Development latest non-baseline commit: `c427ba93ad5e00e85f927b74f7bb967e852160f8`.
 - Production latest non-baseline commit: `cd1e344d565d73d37b84f2de8a94287c3e621ff2`.
 - Production rollback ref: `082e68685ebc0b6d049c9348ef98f3d4f143f179`.
 - Latest local release manifest: [`2026-11-30-v02`](release-manifests/2026-11-30-v02.txt) from `04a437513389c8a2dba72a08abccaeffe3c2596b`.
-- Latest local change: `7c14c851591335bf85c4e1e53ed50cf658b3f14b` · chore: refresh Development SEO card pages [skip ci].
+- Latest local change: `c427ba93ad5e00e85f927b74f7bb967e852160f8` · Development 2026-12-01-v01: move Facebook link status into inventory filters.
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
