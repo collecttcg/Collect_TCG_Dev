@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `7bfcabf59053916da3a5c4572a14c161478b86cd`.
+- Development latest non-baseline commit: `5c2c6a85a32eb875cf4a09232b0449169002f285`.
 - Production latest non-baseline commit: `2c4748625490a811ea81ac4bcc5130e379b75e72`.
 - Production rollback ref: `2c4748625490a811ea81ac4bcc5130e379b75e72`.
-- Latest local release manifest: [`2026-12-01-v02`](release-manifests/2026-12-01-v02.txt) from `1b0f933d526d936a7b2ffb20e0c8f4bda36c5182`.
-- Latest local change: `7bfcabf59053916da3a5c4572a14c161478b86cd` · Development 2026-12-01-v03: release compact Facebook filters.
+- Latest local release manifest: [`2026-12-01-v03`](release-manifests/2026-12-01-v03.txt) from `7bfcabf59053916da3a5c4572a14c161478b86cd`.
+- Latest local change: `5c2c6a85a32eb875cf4a09232b0449169002f285` · chore: refresh Development SEO card pages [skip ci].
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
