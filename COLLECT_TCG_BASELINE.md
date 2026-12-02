@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `bf4e61f82b6ced5b9570a3adab9fc3787b416e5f`.
+- Development latest non-baseline commit: `535e1fe9f527f3f24df03e289641668b42287249`.
 - Production latest non-baseline commit: `46afaac663e2810c01694478d98a6c681292ed82`.
 - Production rollback ref: `46afaac663e2810c01694478d98a6c681292ed82`.
 - Latest local release manifest: [`2026-12-02-v02`](release-manifests/2026-12-02-v02.txt) from `36b0ae063ce7bffacfd1f257f5205917fd6d4a67`.
-- Latest local change: `bf4e61f82b6ced5b9570a3adab9fc3787b416e5f` · Development 2026-12-02-v02: record package validation.
+- Latest local change: `535e1fe9f527f3f24df03e289641668b42287249` · Development 2026-12-02-v03: match eBay and Contact to Buy colors.
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
