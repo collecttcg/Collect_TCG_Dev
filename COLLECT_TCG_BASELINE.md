@@ -15,7 +15,7 @@ This section records GitHub state. The release manifest and workflow results det
 ## Development gold eBay button — 2026-12-02-v03
 
 - Replaces Dev 2026-12-02-v02. View on eBay shares the Contact to Buy gold gradient and foreground in Card Details. No SQL required.
-- Release verification pending.
+- Dev repository and CI checks passed, both ZIPs passed integrity checks, and the live stylesheet matched the committed file. Desktop, mobile and Safari rendering were not tested. [Release and packages](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/46845580837).
 
 
 ## Development Facebook sold-price template — 2026-12-02-v02
