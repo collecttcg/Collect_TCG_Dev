@@ -375,7 +375,7 @@ function buildFbPostText(card, values){
     const isSold=isSoldFacebookListing(card);
     const usdPrice=card.price_usd ?? card.price;
     const soldPrice=isSold && appContext.hasListedPrice(usdPrice)
-      ? `USD ${Number(usdPrice).toLocaleString("en-US",{maximumFractionDigits:2})}`
+      ? `USD $${Number(usdPrice).toLocaleString("en-US",{maximumFractionDigits:2})}`
       : "";
     const carousellShopUrl = appContext.safeHttpUrl(values.carousellShopUrl);
     const instagramUrl = appContext.safeHttpUrl(values.instagramUrl);

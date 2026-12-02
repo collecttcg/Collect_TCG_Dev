@@ -1213,10 +1213,11 @@ test("Sold Facebook post shows the USD price and preserves both listing URLs",()
   const values={title:"Luffy",language:"en",templateMode:"detailed"};
 
   const sold=a.buildFbPostText(card,values);
-  assert.match(sold,/^💰 SOLD PRICE: USD 1,250$/m);
+  assert.match(sold,/^💰 SOLD PRICE: USD \$1,250$/m);
   assert.ok(sold.includes("🛒 eBay Listing:\n"+ebayUrl));
   assert.ok(sold.includes("🔗 Card on Collect TCG:\n"+websiteUrl));
 
+  assert.match(a.buildFbPostText({...card,price_usd:"35.50"},values),/^💰 SOLD PRICE: USD \$35\.5$/m);
   const available=a.buildFbPostText({...card,availability:"Available"},values);
   assert.ok(available.includes(websiteUrl));
   assert.ok(available.includes(ebayUrl));
