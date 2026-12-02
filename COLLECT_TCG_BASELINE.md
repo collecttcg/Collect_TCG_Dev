@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `8bab849a6e43a7b723bd70e467c3b7685112f570`.
-- Production latest non-baseline commit: `ddf22c2860fe05494f3f45d0e91d99391141ceb7`.
-- Production rollback ref: `8a09a611cd676840497cd0633e8c618277904fee`.
+- Development latest non-baseline commit: `36b0ae063ce7bffacfd1f257f5205917fd6d4a67`.
+- Production latest non-baseline commit: `f76ef8c6ab8e044e38354daf0f431effb0b0b23d`.
+- Production rollback ref: `ddf22c2860fe05494f3f45d0e91d99391141ceb7`.
 - Latest local release manifest: [`2026-12-02-v01`](release-manifests/2026-12-02-v01.txt) from `6144604e8f570277e851ea205358112c27362104`.
-- Latest local change: `8bab849a6e43a7b723bd70e467c3b7685112f570` · Development 2026-12-02-v01: record package validation.
+- Latest local change: `36b0ae063ce7bffacfd1f257f5205917fd6d4a67` · Development 2026-12-02-v02: add dollar sign to Facebook sold-price template.
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
