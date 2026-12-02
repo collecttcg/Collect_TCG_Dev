@@ -15,7 +15,7 @@ This section records GitHub state. The release manifest and workflow results det
 ## Development Owner Overview Total sold — 2026-12-02-v04
 
 - Replaces Development 2026-12-02-v03. Adds a Total sold tile in Inventory Alerts. The tile counts the live listings eligible for the Sold page and links to it. No SQL required.
-- Release verification pending.
+- Dev CI, both ZIP integrity checks, the deployed renderer comparison and a local fixture for the count and Owner gate passed. Interactive desktop, mobile and Safari were not tested. [Release and packages](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/46902881289).
 
 
 ## Development gold eBay button — 2026-12-02-v03
