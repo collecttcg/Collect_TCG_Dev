@@ -12,6 +12,12 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
+## Development Owner Overview Total sold — 2026-12-02-v04
+
+- Replaces Development 2026-12-02-v03. Adds a Total sold tile in Inventory Alerts. The tile counts the live listings eligible for the Sold page and links to it. No SQL required.
+- Release verification pending.
+
+
 ## Development gold eBay button — 2026-12-02-v03
 
 - Replaces Dev 2026-12-02-v02. View on eBay shares the Contact to Buy gold gradient and foreground in Card Details. No SQL required.
