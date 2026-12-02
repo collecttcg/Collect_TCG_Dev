@@ -1,0 +1,13 @@
+Version: 2026-12-02-v02
+Previous version: 2026-12-02-v01
+Source commit: 36b0ae063ce7bffacfd1f257f5205917fd6d4a67
+Purpose: Add the dollar sign to sold Facebook post prices.
+Full ZIP: Collect-TCG-Dev-2026-12-02-v02-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-12-02-v01-to-2026-12-02-v02-patch.zip
+Changed files: Single Card Post template, cache references, price fixture, baseline and release workflow.
+SQL required: No new migration.
+Validation: Owner sign-in interaction and verification fixtures; npm run validate; SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.
+Validation limitations: Interactive desktop, mobile and Safari rendering checks were not exercised by CI.
+
+102544461988b061bc92ec9d77337e4d3913a4e9a2bd0377f37da4ca7bc47799  release/Collect-TCG-Dev-2026-12-02-v02-full.zip
+eae8d27224d7933a84da82effd44230253703af7abbc3851d8f4f97f23fc496f  release/Collect-TCG-Dev-2026-12-02-v01-to-2026-12-02-v02-patch.zip
