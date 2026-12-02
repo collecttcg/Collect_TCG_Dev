@@ -15,7 +15,7 @@ This section records GitHub state. The release manifest and workflow results det
 ## Development Facebook sold-price template — 2026-12-02-v02
 
 - Replaces Development 2026-12-02-v01. Sold Single Card Posts now show prices as USD $35. The existing currency, numeric formatting and missing-price fallback are retained. No SQL required.
-- Sold-price fixture and JavaScript checks passed locally. Interactive desktop, mobile and Safari were not tested. Release verification pending.
+- Sold-price fixture and JavaScript checks passed locally. Interactive desktop, mobile and Safari were not tested. Dev CI and both ZIP integrity checks passed, and the deployed formatter matched the release. [Release and packages](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/46778022949).
 
 
 ## Development Facebook title spacing — 2026-12-02-v01
