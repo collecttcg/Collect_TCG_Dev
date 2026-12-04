@@ -427,11 +427,6 @@ function ownerAlertsDashboardHTML(){
             <span>Reserved</span>
             <small data-owner-reserved-age-summary>Loading reservation age…</small>
           </a>
-          <a href="#/sold">
-            <strong>${appContext.cards.filter(card=>appContext.cardMatchesListingScope(card,"sold")).length.toLocaleString()}</strong>
-            <span>Total sold</span>
-            <small>View sold listings</small>
-          </a>
           <a href="#/inventory?quick=new">
             <strong>${s.newThisWeek}</strong>
             <span>New this week</span>

@@ -12,6 +12,12 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
+## Development Total sold value — 2026-12-04-v01
+
+- Replaces Development 2026-12-02-v04. Owner Overview sums the saved MYR price once per live Sold listing, shows the count and missing-price coverage, and links to Sold. No SQL required.
+- Sold-value release verification pending.
+
+
 ## Development Owner Overview Total sold — 2026-12-02-v04
 
 - Replaces Development 2026-12-02-v03. Adds a Total sold tile in Inventory Alerts. The tile counts the live listings eligible for the Sold page and links to it. No SQL required.

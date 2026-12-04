@@ -1,4 +1,4 @@
-/** Module: features/owner/inventory-value-overview. Adds Available-inventory value to the established Owner Inventory Tools overview. */
+/** Module: features/owner/inventory-value-overview. Adds available and sold listing values to the established Owner Inventory Tools overview. */
 export function register(appContext){
   const renderOwnerAlerts=typeof appContext.ownerAlertsDashboardHTML==="function"
     ? appContext.ownerAlertsDashboardHTML.bind(appContext)
@@ -49,13 +49,20 @@ export function register(appContext){
         `${summary.units.toLocaleString()} unit${summary.units===1?"":"s"}`,
         summary.missingPrice ? `${summary.missingPrice} without MYR price` : "MYR prices complete"
       ].join(" · ");
-      const overview=`
-        <a href="#/inventory" class="owner-inventory-value-card">
-          <strong>${appContext.escapeHtml(formatMYR(summary.valueMYR))}</strong>
-          <span>Available inventory value</span>
-          <small>${appContext.escapeHtml(note)}</small>
+      const sold=appContext.cards.filter(card=>appContext.cardMatchesListingScope(card,"sold"));
+      const priced=sold.filter(card=>appContext.hasListedPrice(card.price_myr));
+      const soldValueMYR=priced.reduce((total,card)=>total+Number(card.price_myr),0);
+      const missing=sold.length-priced.length;
+      const soldNote=`${sold.length.toLocaleString()} sold listing${sold.length===1?"":"s"}${missing ? ` · ${missing.toLocaleString()} without MYR price` : ""}`;
+      const valueTile=(href,label,value,detail)=>`
+        <a href="${href}" class="owner-inventory-value-card">
+          <strong>${value===null ? "—" : appContext.escapeHtml(formatMYR(value))}</strong>
+          <span>${label}</span>
+          <small>${appContext.escapeHtml(detail)}</small>
         </a>
       `;
+      const overview=valueTile("#/inventory","Available inventory value",summary.valueMYR,note)
+        +valueTile("#/sold","Total sold value",sold.length && !priced.length ? null : soldValueMYR,soldNote);
       const marker='<div class="owner-alerts-grid">';
       return html.includes(marker) ? html.replace(marker,`${marker}${overview}`) : html;
     };
