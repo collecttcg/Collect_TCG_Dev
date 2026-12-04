@@ -5,7 +5,7 @@
 
 - Development latest non-baseline commit: `7243b4f199684bb2282bd8233286df7c91533453`.
 - Production latest non-baseline commit: `34e972bc4bcd903442c5194d6731d81b22e3a070`.
-- Production rollback ref: `d4712d8bbe3610b82ad461560badc90289db183e`.
+- Production rollback ref: `34e972bc4bcd903442c5194d6731d81b22e3a070`.
 - Latest local release manifest: [`2026-12-04-v01`](release-manifests/2026-12-04-v01.txt) from `6b655ba15de8ad53a6db58a11fa60615e4631126`.
 - Latest local change: `7243b4f199684bb2282bd8233286df7c91533453` · Development 2026-12-04-v01: record package validation.
 
