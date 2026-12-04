@@ -1,0 +1,13 @@
+Version: 2026-12-04-v01
+Previous version: 2026-12-02-v04
+Source commit: 6b655ba15de8ad53a6db58a11fa60615e4631126
+Purpose: Show total sold value in Owner Overview.
+Full ZIP: Collect-TCG-Dev-2026-12-04-v01-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-12-02-v04-to-2026-12-04-v01-patch.zip
+Changed files: Owner Overview value and tile renderers, cache references, baseline and release workflow.
+SQL required: No new migration.
+Validation: Owner sign-in interaction and verification fixtures; npm run validate; SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.
+Validation limitations: Interactive desktop, mobile and Safari rendering checks were not exercised by CI.
+
+da2bacc37dcccbbedd3fd6ad0185f4ca6b4602322ef8d2df86a04f12c1fc25f0  release/Collect-TCG-Dev-2026-12-04-v01-full.zip
+fb29bf5e428add9560aff8c578e8d64dca1b6d7a32ae9ca2d965192b7bb8203b  release/Collect-TCG-Dev-2026-12-02-v04-to-2026-12-04-v01-patch.zip
