@@ -15,7 +15,7 @@ This section records GitHub state. The release manifest and workflow results det
 ## Development Total sold value — 2026-12-04-v01
 
 - Replaces Development 2026-12-02-v04. Owner Overview sums the saved MYR price once per live Sold listing, shows the count and missing-price coverage, and links to Sold. No SQL required.
-- Sold-value release verification pending.
+- Repository tests, sold-value fixture, CI and both ZIP integrity checks passed. The live Dev value renderer matched the release. Interactive desktop, mobile and Safari were not tested. [Release and packages](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/47233809375).
 
 
 ## Development Owner Overview Total sold — 2026-12-02-v04
