@@ -139,4 +139,39 @@ await submission;
 assert.match(toast,/^Signed in, but the Owner view could not load/);
 assert.equal(context.isOwnerMode(),true);
 assert.equal(signouts,1);
+context.ownerSession=null;
+context.ownerVerified=false;
+const cancelled=context.openOwnerAccess();
+assert.match(dialog.innerHTML,/type="password"/);
+cancel.fire('click');
+await cancelled;
+assert.equal(dialog,undefined);
+context.loadCards=async()=>true;
+const signedIn=context.openOwnerAccess();
+await submitCredentials();
+await signedIn;
+assert.equal(context.isOwnerMode(),true);
 console.log('Owner sign-in URL, retry, cancellation, verification, and desktop/mobile permission fixtures passed.');
+
+const {initialize:initializeEditor}=await import(site+'src/features/owner/editor.js');
+document.addEventListener=()=>{};
+let onChange;
+let clears=0;
+let reloads=0;
+window.location={reload:()=>{reloads++;}};
+Object.assign(context,{
+  $:element,overlay:element(),editForm:element(),wireCardActions(){},
+  clearOwnerOnlyClientState(){clears++;},currentRoute:()=>'inventory-tools'
+});
+context.supabaseClient.auth.onAuthStateChange=callback=>{onChange=callback;};
+initializeEditor(context);
+for(const next of [null,{user:{id:'different'}}]){
+  mobile=!mobile;
+  context.ownerSession={user:{id:'owner'}};
+  context.ownerVerified=true;
+  onChange(next?'SIGNED_IN':'SIGNED_OUT',next);
+  assert.equal(context.isOwnerAuthenticated(),false);
+}
+assert.equal(clears,2);
+assert.equal(reloads,2);
+console.log('Previous owner screen invalidation passed for sign-out and account changes.');

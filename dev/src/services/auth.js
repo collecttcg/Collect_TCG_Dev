@@ -500,19 +500,21 @@ async function openOwnerAccess(){
       return;
     }
 
-    const email = prompt("Owner email:");
-    if(email === null) return;
-    const password = prompt("Owner password:");
-    if(password === null) return;
-
-    if(await signInOwner(email,password)) await finishOwnerSignIn();
+    return openOwnerLoginDialog();
   }
 
 function openOwnerLoginFromUrl(){
     if(location.hash !== "#/owner-login") return;
 
     history.replaceState(history.state,"","#/home");
+    return openOwnerLoginDialog();
+  }
+
+function openOwnerLoginDialog(){
     if(appContext.isOwnerAuthenticated() || document.getElementById("ownerLoginDialog")) return;
+    let finish;
+    const completed=new Promise(resolve=>{finish=resolve;});
+    let signedIn=false;
 
     const dialog=document.createElement("dialog");
     dialog.id="ownerLoginDialog";
@@ -554,6 +556,7 @@ function openOwnerLoginFromUrl(){
       status.hidden=true;
       try{
         if(!await signInOwner(form.elements.email.value,password.value,showError)) return;
+        signedIn=true;
         dialog.close();
       }catch(error){
         console.error("Owner sign-in error:",error);
@@ -564,11 +567,16 @@ function openOwnerLoginFromUrl(){
         password.value="";
         if(dialog.open) password.focus();
       }
-      await finishOwnerSignIn();
+      try{await finishOwnerSignIn();}finally{finish();}
     });
-    dialog.addEventListener("close",()=>dialog.remove(),{once:true});
+    dialog.addEventListener("close",()=>{
+      password.value="";
+      dialog.remove();
+      if(!signedIn) finish();
+    },{once:true});
     document.body.append(dialog);
     dialog.showModal();
+    return completed;
   }
 
 async function signInOwner(email,password,showError=appContext.showToast){

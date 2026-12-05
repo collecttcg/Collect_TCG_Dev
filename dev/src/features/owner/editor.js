@@ -327,6 +327,14 @@ appContext.supabaseClient.auth.onAuthStateChange((_event,session)=>{
     const wasOwner=appContext.isOwnerMode();
 
     appContext.ownerSession=session;
+    if(appContext.ownerVerified && previousUserId && previousUserId!==session?.user?.id){
+      appContext.ownerVerified=false;
+      appContext.clearOwnerOnlyClientState();
+      appContext.applyOwnerMode();
+      // Discard rendered owner records and pending work from the previous account.
+      window.location.reload();
+      return;
+    }
 
     if(appContext.isMobileOwnerBlocked()){
       if(!session){

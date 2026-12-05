@@ -12,6 +12,10 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
+## Development 2026-12-05-v01 · Owner session security
+
+Owner login buttons reuse the masked sign-in dialog. When the signed-in identity disappears or changes, the app reloads to discard the previous account’s rendered views and pending work. Existing owner RPC verification remains required. Read-only policy inspection confirmed owner-only card mutations and private card data access. No migration. Release validation and ZIP checksums are recorded by the Development release workflow.
+
 ## Development Total sold value — 2026-12-04-v01
 
 - Replaces Development 2026-12-02-v04. Owner Overview sums the saved MYR price once per live Sold listing, shows the count and missing-price coverage, and links to Sold. No SQL required.
