@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `dc833529015333ca1fb52a97b0640d6a518d0d08`.
-- Production latest non-baseline commit: `34e972bc4bcd903442c5194d6731d81b22e3a070`.
+- Development latest non-baseline commit: `eb1293962133289f83d431c3425a22908506749c`.
+- Production latest non-baseline commit: `b228a82ac41580bf05c29f82159714b44fc952f1`.
 - Production rollback ref: `34e972bc4bcd903442c5194d6731d81b22e3a070`.
-- Latest local release manifest: [`2026-12-04-v01`](release-manifests/2026-12-04-v01.txt) from `6b655ba15de8ad53a6db58a11fa60615e4631126`.
-- Latest local change: `dc833529015333ca1fb52a97b0640d6a518d0d08` · Development 2026-12-05-v01: protect owner sign-in and discard previous-account screens.
+- Latest local release manifest: [`2026-12-05-v01`](release-manifests/2026-12-05-v01.txt) from `dc833529015333ca1fb52a97b0640d6a518d0d08`.
+- Latest local change: `eb1293962133289f83d431c3425a22908506749c` · Development 2026-12-05-v01: record package validation.
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
