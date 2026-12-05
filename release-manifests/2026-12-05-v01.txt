@@ -1,0 +1,13 @@
+Version: 2026-12-05-v01
+Previous version: 2026-12-04-v01
+Source commit: dc833529015333ca1fb52a97b0640d6a518d0d08
+Purpose: Protect Owner sign-in and clear previous-account screens.
+Full ZIP: Collect-TCG-Dev-2026-12-05-v01-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-12-04-v01-to-2026-12-05-v01-patch.zip
+Changed files: Owner authentication, auth listener, login fixture, cache references, baseline and release workflow.
+SQL required: No new migration.
+Validation: Owner sign-in interaction and verification fixtures; npm run validate; SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.
+Validation limitations: Interactive desktop, mobile and Safari rendering checks were not exercised by CI.
+
+c363c8e06f205706aab1e10a6649b1195fae4ad22d6d8aca12ad4bfb2a0285df  release/Collect-TCG-Dev-2026-12-05-v01-full.zip
+eb4e10ce1547e3eb2325848c50abbfd60a7cd38b5bb5e41ea089f74d5cc38abe  release/Collect-TCG-Dev-2026-12-04-v01-to-2026-12-05-v01-patch.zip
