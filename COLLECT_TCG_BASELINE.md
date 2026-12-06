@@ -16,6 +16,7 @@ This section records GitHub state. The release manifest and workflow results det
 
 Selecting Newly Added defaults Inventory to Newest Added (creation time descending). Direct links without a sort use the same default. Explicit alternate sorts persist on refresh. No SQL required. Previous version 2026-12-06-v01.
 
+The Inventory browser fixture exercised newest-first card ordering, the seven-day filter, direct entry and manual sort persistence at 1280px and 390px in Chromium. Dev and Production release checks and ZIP integrity checks passed. Production deployment comparisons passed and last-known-good advanced to `42596d68785e85e8116543fe3bc02307fec02d79`. Native Safari was not exercised. [Production release](https://github.com/collecttcg/Collect_TCG/actions/runs/47671028344).
 
 ## Shared privacy migrations and Production verification · 2026-12-06
 
