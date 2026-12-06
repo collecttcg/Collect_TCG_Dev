@@ -1,0 +1,13 @@
+Version: 2026-12-07-v01
+Previous version: 2026-12-06-v01
+Source commit: 23880337d5132d6b9b02d0e9a9e3b51be0413379
+Purpose: Default Newly Added Inventory to newest creation time first.
+Full ZIP: Collect-TCG-Dev-2026-12-07-v01-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-12-06-v01-to-2026-12-07-v01-patch.zip
+Changed files: Inventory page, routing, cache references, baseline and release workflow.
+SQL required: None.
+Validation: Owner sign-in interaction and verification fixtures; npm run validate; SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.
+Validation limitations: Invoice checks use synthetic storage and a stub PDF reader in Chromium. Native Safari and live owner sessions were not exercised.
+
+83a06c423def9eb190d6649afd706c8fdb03e663a7cd60910b8dfcce6804746e  release/Collect-TCG-Dev-2026-12-07-v01-full.zip
+2505f2cc965e53485c14f6b6ee06a860bc66a09b4f6eefe68311cac89f04a5e5  release/Collect-TCG-Dev-2026-12-06-v01-to-2026-12-07-v01-patch.zip
