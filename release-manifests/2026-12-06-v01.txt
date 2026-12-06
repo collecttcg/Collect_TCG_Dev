@@ -1,0 +1,13 @@
+Version: 2026-12-06-v01
+Previous version: 2026-12-05-v01
+Source commit: c7758b963c6c7898afa077354f0b27ac6bd680b0
+Purpose: Protect hidden listings, invoice caches and Owner Insights.
+Full ZIP: Collect-TCG-Dev-2026-12-06-v01-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-12-05-v01-to-2026-12-06-v01-patch.zip
+Changed files: SEO generator and generated files, owner routing, invoice history, browser cache handling, SQL migrations, workflows, tests and baseline.
+SQL required: Two migrations prepared; shared database application tracked separately.
+Validation: Owner sign-in interaction and verification fixtures; npm run validate; SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.
+Validation limitations: Invoice checks use synthetic storage and a stub PDF reader in Chromium. Native Safari and live owner sessions were not exercised.
+
+524aea91d80d36eb0c78d63db289bd9158e60b0e0e6d978ffd4e2fc237c9bfae  release/Collect-TCG-Dev-2026-12-06-v01-full.zip
+fdce510e093d52236af7ea74163e936951d612df0e2f5a9ba7d66cd9bbf8822f  release/Collect-TCG-Dev-2026-12-05-v01-to-2026-12-06-v01-patch.zip
