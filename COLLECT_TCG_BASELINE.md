@@ -12,6 +12,13 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
+## Shared privacy migrations and Production verification · 2026-12-06
+
+Production 2026-12-06-v02 promotes Dev 2026-12-06-v01. Both shared migrations were applied and verified in Supabase (20261206112008 and 20261206112011). All 11 reviewed Owner RPCs reject anonymous execution at the grant level. The private-route function is unavailable to anonymous and authenticated clients, while the service role retains access. The three public ordering and trending feeds returned zero private card IDs in the post-migration check. Public catalogue access remains enabled.
+
+The deployed private route index returned HTTP 404. Invoice and routing modules matched the promoted bytes. Production SQL fixtures, desktop/mobile Chromium invoice fixtures, SEO regeneration, both ZIP integrity checks and deployment comparisons passed. Native Safari and live owner sessions were not exercised. Production last-known-good advanced to `0e568ede1c70137707fbc6600a989a46ff4c44bc`. [Release and packages](https://github.com/collecttcg/Collect_TCG/actions/runs/47643202115). Rolling back to the former SEO generator requires coordinating its retired RPC dependency.
+
+
 ## Development 2026-12-06-v01 · Listing and invoice privacy
 
 The Dev SEO build publishes only public card pages. The private route index and 27 private pages from the previous build were removed. Private cards use the existing owner-authorized hash route. Previous releases and repository history still contain historical paths. The invoice list keeps display fields in memory and clears obsolete invoice tab-cache entries at startup. Owners can remove a legacy browser PDF after verifying a readable, byte-identical cloud PDF. Manual deletion remains available.
