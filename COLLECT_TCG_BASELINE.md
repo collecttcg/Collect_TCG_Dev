@@ -12,6 +12,11 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
+## Development 2026-12-07-v01 · Newly Added Inventory
+
+Selecting Newly Added defaults Inventory to Newest Added (creation time descending). Direct links without a sort use the same default. Explicit alternate sorts persist on refresh. No SQL required. Previous version 2026-12-06-v01.
+
+
 ## Shared privacy migrations and Production verification · 2026-12-06
 
 Production 2026-12-06-v02 promotes Dev 2026-12-06-v01. Both shared migrations were applied and verified in Supabase (20261206112008 and 20261206112011). All 11 reviewed Owner RPCs reject anonymous execution at the grant level. The private-route function is unavailable to anonymous and authenticated clients, while the service role retains access. The three public ordering and trending feeds returned zero private card IDs in the post-migration check. Public catalogue access remains enabled.

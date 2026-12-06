@@ -501,7 +501,7 @@ function updateListingUrlFromControls(){
     const defaultSort = route === "sold"
       ? "recent-sold"
       : (["inventory","collection"].includes(route) ? "custom" : "name");
-    if(sort && sort !== defaultSort) params.set("sort", sort);
+    if(sort && (sort !== defaultSort || (route==="inventory" && appContext.activeQuickFilter==="new"))) params.set("sort", sort);
 
     if(appContext.activeQuickFilter && appContext.activeQuickFilter !== "all"){
       params.set("quick", appContext.activeQuickFilter);

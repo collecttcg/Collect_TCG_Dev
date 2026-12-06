@@ -378,7 +378,14 @@ function renderInventoryPage(scope = "inventory"){
       {value:"",label:"All Series"},
       ...series.map(s=>({value:s,label:s}))
     ]);
-    setupOverviewSelect("sortBy",appContext.inventorySortOptions(appContext.listingAvailabilityScope));
+    const sortOptions=appContext.inventorySortOptions(appContext.listingAvailabilityScope);
+    setupOverviewSelect("sortBy",sortOptions);
+
+    function selectListingSort(value, fallback){
+      const option=sortOptions.find(option=>option.value===value) || sortOptions.find(option=>option.value===fallback);
+      appContext.$("sortBy").value=option.value;
+      appContext.$("sortByBtn").querySelector("span").textContent=option.label;
+    }
 
     function restoreListingFiltersFromUrl(){
       const params = appContext.currentHashParams();
@@ -432,38 +439,11 @@ function renderInventoryPage(scope = "inventory"){
 
       if(appContext.$("filterAvailability")) appContext.$("filterAvailability").value="";
 
-      const allowedSort=new Set(
-        appContext.listingAvailabilityScope==="sold"
-          ? ["recent-sold","name","name-desc","newest","oldest","year-new","year-old","grade-high","grade-low","price-low","price-high"]
-          : (appContext.listingAvailabilityScope==="collection"
-              ? ["custom","name","name-desc","newest","oldest","year-new","year-old","grade-high","grade-low"]
-              : (appContext.listingAvailabilityScope==="inventory"
-                  ? ["custom","name","name-desc","newest","oldest","year-new","year-old","grade-high","grade-low","price-low","price-high"]
-                  : ["name","name-desc","newest","oldest","year-new","year-old","grade-high","grade-low","price-low","price-high"]))
-      );
       const defaultSort = appContext.listingAvailabilityScope === "sold"
         ? "recent-sold"
         : (["inventory","collection"].includes(appContext.listingAvailabilityScope) ? "custom" : "name");
-      const sort = appContext.safeUrlFilterText(params.get("sort"), 24);
-      appContext.$("sortBy").value = allowedSort.has(sort) ? sort : defaultSort;
-      const sortLabel = {
-        "recent-sold":"Sort: Recently Sold",
-        custom:"Custom Order",
-        name:"Name: A → Z",
-        "name-desc":"Name: Z → A",
-        newest:"Newest Added",
-        oldest:"Oldest Added",
-        "year-new":"Year: Newest → Oldest",
-        "year-old":"Year: Oldest → Newest",
-        "grade-high":"Grade: High → Low",
-        "grade-low":"Grade: Low → High",
-        "price-low":"Price: Lowest → Highest",
-        "price-high":"Price: Highest → Lowest"
-      }[appContext.$("sortBy").value];
-      appContext.$("sortByBtn").querySelector("span").textContent = sortLabel;
-
-      const quick = appContext.safeUrlFilterText(params.get("quick"), 24);
-      appContext.activeQuickFilter = normalizeInventoryQuickFilter(quick);
+      const newlyAdded=appContext.listingAvailabilityScope==="inventory" && appContext.activeQuickFilter==="new";
+      selectListingSort(appContext.safeUrlFilterText(params.get("sort"),24),newlyAdded ? "newest" : defaultSort);
 
       // Clear old in-memory pill state before restoring this URL.
       Object.values(appContext.pillFilterState).forEach(set=>set.clear());
@@ -1961,6 +1941,9 @@ function renderInventoryPage(scope = "inventory"){
         appContext.activeQuickFilter=(nextQuickFilter===appContext.activeQuickFilter && nextQuickFilter!=="all")
           ? "all"
           : nextQuickFilter;
+        if(appContext.listingAvailabilityScope==="inventory" && appContext.activeQuickFilter==="new"){
+          selectListingSort("newest");
+        }
         appContext.syncQuickFilterUI();
         appContext.updateListingUrlFromControls();
 
