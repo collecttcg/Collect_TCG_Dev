@@ -1,5 +1,5 @@
 name: Development Release
-# 2026-12-05-v01 — Protect Owner sign-in and clear previous-account screens.
+# 2026-12-06-v01 — Protect hidden listings, invoice caches and Owner Insights.
 on:
   workflow_dispatch:
   push:
@@ -21,6 +21,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Check privacy migrations using a disposable database
+        run: |
+          PG_BIN="$(pg_config --bindir)"
+          PG_DIR="$(mktemp -d)"
+          "$PG_BIN/initdb" -D "$PG_DIR/data" --auth=trust
+          "$PG_BIN/pg_ctl" -D "$PG_DIR/data" -o "-k $PG_DIR -p 55432 -c listen_addresses=''" -w start
+          trap '"$PG_BIN/pg_ctl" -D "$PG_DIR/data" -m fast stop' EXIT
+          "$PG_BIN/psql" -X -h "$PG_DIR" -p 55432 -v ON_ERROR_STOP=1 -d postgres -f tests/privacy-migrations.sql
+      - name: Check invoice privacy at desktop and mobile widths
+        run: |
+          python -m venv "$RUNNER_TEMP/invoice-browser"
+          "$RUNNER_TEMP/invoice-browser/bin/pip" install playwright==1.55.0
+          "$RUNNER_TEMP/invoice-browser/bin/python" tests/invoice-privacy-browser.py
       - name: Development validation
         run: |
           npm run validate
@@ -40,9 +53,9 @@ jobs:
           grep -q '/dev/collections/one-piece-carddass-hyper-battle/' dev/sitemap.xml
       - name: Create and verify packages
         env:
-          RELEASE_VERSION: 2026-12-05-v01
-          PREVIOUS_VERSION: 2026-12-04-v01
-          PREVIOUS_COMMIT: 07f732371497ee08b4f596a97d7b5e02e3238f64
+          RELEASE_VERSION: 2026-12-06-v01
+          PREVIOUS_VERSION: 2026-12-05-v01
+          PREVIOUS_COMMIT: dc833529015333ca1fb52a97b0640d6a518d0d08
         run: |
           set -euo pipefail
           rm -rf .release-patch release
@@ -59,35 +72,35 @@ jobs:
       - name: Upload packages
         uses: actions/upload-artifact@v4
         with:
-          name: Collect-TCG-Dev-2026-12-05-v01-packages
+          name: Collect-TCG-Dev-2026-12-06-v01-packages
           path: |
-            release/Collect-TCG-Dev-2026-12-05-v01-full.zip
-            release/Collect-TCG-Dev-2026-12-04-v01-to-2026-12-05-v01-patch.zip
+            release/Collect-TCG-Dev-2026-12-06-v01-full.zip
+            release/Collect-TCG-Dev-2026-12-05-v01-to-2026-12-06-v01-patch.zip
             release/checksums.txt
           if-no-files-found: error
           retention-days: 30
       - name: Record immutable release manifest
         run: |
           set -euo pipefail
-          MANIFEST='release-manifests/2026-12-05-v01.txt'
+          MANIFEST='release-manifests/2026-12-06-v01.txt'
           test ! -e "$MANIFEST"
           {
-            echo 'Version: 2026-12-05-v01'
-            echo 'Previous version: 2026-12-04-v01'
+            echo 'Version: 2026-12-06-v01'
+            echo 'Previous version: 2026-12-05-v01'
             echo "Source commit: $(git rev-parse HEAD)"
-            echo 'Purpose: Protect Owner sign-in and clear previous-account screens.'
-            echo 'Full ZIP: Collect-TCG-Dev-2026-12-05-v01-full.zip'
-            echo 'Patch ZIP: Collect-TCG-Dev-2026-12-04-v01-to-2026-12-05-v01-patch.zip'
-            echo 'Changed files: Owner authentication, auth listener, login fixture, cache references, baseline and release workflow.'
-            echo 'SQL required: No new migration.'
+            echo 'Purpose: Protect hidden listings, invoice caches and Owner Insights.'
+            echo 'Full ZIP: Collect-TCG-Dev-2026-12-06-v01-full.zip'
+            echo 'Patch ZIP: Collect-TCG-Dev-2026-12-05-v01-to-2026-12-06-v01-patch.zip'
+            echo 'Changed files: SEO generator and generated files, owner routing, invoice history, browser cache handling, SQL migrations, workflows, tests and baseline.'
+            echo 'SQL required: Two migrations prepared; shared database application tracked separately.'
             echo 'Validation: Owner sign-in interaction and verification fixtures; npm run validate; SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.'
-            echo 'Validation limitations: Interactive desktop, mobile and Safari rendering checks were not exercised by CI.'
+            echo 'Validation limitations: Invoice checks use synthetic storage and a stub PDF reader in Chromium. Native Safari and live owner sessions were not exercised.'
             echo
             cat release/checksums.txt
           } > "$MANIFEST"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add "$MANIFEST"
-          git commit -m 'Development 2026-12-05-v01: record package validation'
+          git commit -m 'Development 2026-12-06-v01: record package validation'
           git pull --rebase origin main
           git push

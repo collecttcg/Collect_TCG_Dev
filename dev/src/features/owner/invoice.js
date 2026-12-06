@@ -385,18 +385,12 @@ export function renderInvoiceGenerator(appContext) {
         : `browser:${invoice.sequence}`;
       try {
         let details = detailsByFile.get(key);
-        if (!details && invoice.revision) {
-          try { details = JSON.parse(sessionStorage.getItem(key)); } catch {}
-        }
         if (!details) {
           const { data, error } = invoice.pdf ? { data: invoice.pdf } : await bucket.download(invoice.path);
           if (error) throw error;
           if (run !== detailsRun || !rows.isConnected || !appContext.isOwnerMode()) return;
           details = await readInvoiceDetails(data, [...sellers, "Daniel Lim Poh Yeap"]);
           detailsByFile.set(key, details);
-          if (invoice.revision) {
-            try { sessionStorage.setItem(key, JSON.stringify(details)); } catch {}
-          }
         }
         if (run !== detailsRun || !rows.isConnected || !appContext.isOwnerMode()) return;
         invoice.details = details;
@@ -493,6 +487,9 @@ export function renderInvoiceGenerator(appContext) {
       actions.className = "invoice-actions";
       actions.append(actionButton("View", () => openSavedInvoice(invoice)));
       if (invoice.path || invoice.pdf) actions.append(actionButton("Download PDF", () => openSavedInvoice(invoice, true)));
+      if (invoice.pdf && !invoice.path && records.some(file => file.path && file.sequence === invoice.sequence)) {
+        actions.append(actionButton("Remove verified browser copy", () => removeBrowserCopy(invoice)));
+      }
       actions.append(actionButton("Delete", () => removeSavedInvoice(invoice)));
       row.append(summary, actions);
       rowsByInvoice.set(invoice, { row, title, subtitle });
@@ -526,6 +523,22 @@ export function renderInvoiceGenerator(appContext) {
     renderHistory();
     void loadPDFDetails();
     if (!cloudReady) throw cloud.reason;
+  }
+
+  async function removeBrowserCopy(invoice) {
+    if (writing || !appContext.requireOwner("remove a browser invoice copy")) return;
+    if (!window.confirm("Remove this browser copy after verifying the saved PDF is identical?")) return;
+    await updateHistory(async () => {
+      const path = invoiceNumber(invoice.sequence) + ".pdf";
+      const { data, error } = await bucket.download(path);
+      if (error || !data?.size || data.size !== invoice.pdf.size) throw new Error("Different PDF");
+      const [saved, local] = await Promise.all([data.arrayBuffer(), invoice.pdf.arrayBuffer()]);
+      const bytes = new Uint8Array(local);
+      if (!new Uint8Array(saved).every((byte, index) => byte === bytes[index])) throw new Error("Different PDF");
+      await readInvoiceDetails(data, sellers);
+      if (!rows.isConnected || !appContext.isOwnerMode()) throw new Error("Session changed");
+      await changeHistory(db, store => store.delete(invoice.sequence));
+    }, "Verified browser copy removed.", "Could not verify the saved PDF. Browser copy retained.");
   }
 
   async function removeSavedInvoice(invoice) {

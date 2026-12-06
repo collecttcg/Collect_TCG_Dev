@@ -12,6 +12,12 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
+## Development 2026-12-06-v01 · Listing and invoice privacy
+
+The Dev SEO build publishes only public card pages. The private route index and 27 private pages from the previous build were removed. Private cards use the existing owner-authorized hash route. Previous releases and repository history still contain historical paths. The invoice list keeps display fields in memory and clears obsolete invoice tab-cache entries at startup. Owners can remove a legacy browser PDF after verifying a readable, byte-identical cloud PDF. Manual deletion remains available.
+
+Two versioned migrations cover public card feeds and Owner Insights grants, then retirement of private-route access. Shared SQL was not applied as part of this repository change. The private-route migration depends on updating the Production SEO generator. Local repository validation and a synthetic SEO rebuild exercised stale-page cleanup and visibility. See the release workflow for disposable PostgreSQL, invoice fixture and packaging results. Native Safari and live owner data were not exercised.
+
 ## Development 2026-12-05-v01 · Owner session security
 
 Owner login buttons reuse the masked sign-in dialog. When the signed-in identity disappears or changes, the app reloads to discard the previous account’s rendered views and pending work. Existing owner RPC verification remains required. Read-only policy inspection confirmed owner-only card mutations and private card data access. No migration. Release validation and ZIP checksums are recorded by the Development release workflow.

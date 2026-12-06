@@ -1,4 +1,4 @@
-import { renderInvoiceGenerator } from './invoice.js?v=2026-11-27-v03';
+import { renderInvoiceGenerator } from './invoice.js?v=2026-12-06-v01';
 
 /** Module: features/owner/dashboard. Routes Owner inventory entry to the established Inventory Tools workspace. */
 export function register(appContext){

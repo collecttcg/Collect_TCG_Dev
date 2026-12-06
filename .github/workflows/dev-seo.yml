@@ -66,7 +66,7 @@ jobs:
           test -s dev/sitemap.xml
           test -s dev/robots.txt
           test -s dev/seo-slugs.json
-          test -s dev/owner-card-routes.json
+          test ! -e dev/owner-card-routes.json
           grep -q '<urlset' dev/sitemap.xml
           grep -q 'Disallow: /' dev/robots.txt
           grep -q 'noindex,nofollow,noarchive' dev/cards/*/index.html
@@ -80,7 +80,7 @@ jobs:
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add dev/collections/one-piece-carddass-hyper-battle/index.html dev/cards dev/reviews/index.html dev/sitemap.xml dev/robots.txt dev/seo-slugs.json dev/owner-card-routes.json
+          git add dev/collections/one-piece-carddass-hyper-battle/index.html dev/cards dev/reviews/index.html dev/sitemap.xml dev/robots.txt dev/seo-slugs.json
           if git diff --cached --quiet; then
             echo 'SEO output already current.'
           else
