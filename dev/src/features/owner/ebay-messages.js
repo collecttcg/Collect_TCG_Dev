@@ -46,7 +46,7 @@ export function register(appContext){
 
   function basePage(title,description,body,activeSub){
     const baseSwitcher=typeof appContext.inventoryToolsSwitcher==='function'
-      ? appContext.inventoryToolsSwitcher('activity','recent')
+      ? appContext.inventoryToolsSwitcher('ebay','messages')
       : '';
     appContext.view.innerHTML=`<div class="inventory-tools-page">
       <div class="eyebrow">Owner Tools</div>

@@ -12,6 +12,19 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
+## Development 2026-12-08-v01 · Inventory Tools declutter
+
+The owner Inventory Tools page (`#/inventory-tools`) keeps every existing tool and hash route. Zero-count alert tiles are hidden. The remaining counts sit in one To fix row above four tool groups: Bulk Edit, Data Quality (audit, images, duplicates, reprocess, drafts and archive), eBay, and Records (activity plus invoices). Storage is behind Settings. Bulk Edit shows Prices, Metadata, Status, Images and PSA; PSA opens PSA POP and Missing Certs. Unassigned Owners appears only when that count is above zero. Inventory Health is one score until its details are opened. Available inventory value and Total sold value are one summary line. Previous version 2026-12-07-v01. No SQL.
+
+Local validation covered the new layout and the public owner-tool boundary at 1280px and 390px in Chromium with synthetic cards. `npm test`, `npm run check`, CSS checks and release contracts passed. Native Safari and a live owner session were not exercised. Owner tools stay closed at 800px and below because of the existing mobile owner gate. Package checksums are recorded by the Development release workflow.
+
+Refactoring:
+- Reviewed: Inventory Tools switcher, alert renderer, value summary injector and the owner/public route gate.
+- Refactoring performed: Grouped the existing tool modes in the current switcher so old hashes still select the merged group.
+- Reason: One navigation renderer keeps deep links and the new four-group layout together.
+- Files affected: `dev/src/features/owner/tools.js`.
+- Deferred refactoring: Splitting `tools.js` into smaller modules would touch storage, health and audit code that this layout change does not need to move.
+
 ## Development 2026-12-07-v01 · Newly Added Inventory
 
 Selecting Newly Added defaults Inventory to Newest Added (creation time descending). Direct links without a sort use the same default. Explicit alternate sorts persist on refresh. No SQL required. Previous version 2026-12-06-v01.

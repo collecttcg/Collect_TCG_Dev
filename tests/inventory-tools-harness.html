@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventory Tools fixture</title>
+  <link rel="stylesheet" href="/dev/src/styles/01-foundation.css?v=2026-09-29-v09&amp;tools=2026-12-08-v01">
+  <style>
+    body{margin:0;background:#101217;color:#f4f6f8;}
+    #view{box-sizing:border-box;max-width:1120px;margin:0 auto;padding:16px;}
+  </style>
+</head>
+<body>
+  <div id="view"></div>
+  <script type="module">
+    import { register as registerTools } from "/dev/src/features/owner/tools.js?v=2026-12-08-v01";
+    import { register as registerDashboard } from "/dev/src/features/owner/dashboard.js?v=2026-12-08-v01";
+    import { register as registerValues } from "/dev/src/features/owner/inventory-value-overview.js?v=2026-12-08-v01";
+    import { register as registerEbay } from "/dev/src/features/owner/ebay-messages.js?v=2026-12-08-v01";
+
+    const view=document.querySelector("#view");
+    const state={hash:"#/inventory-tools?mode=bulk&sub=prices",cards:[],priceIssues:0,missingPrice:0};
+    const appContext={
+      cards:[],
+      localStorage:window.localStorage,
+      view,
+      escapeHtml:value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[char])),
+      currentHashParams(){
+        const raw=state.hash.replace(/^#\/?/,"");
+        const query=raw.indexOf("?");
+        return new URLSearchParams(query>=0?raw.slice(query+1):"");
+      },
+      currentRoute:()=>"inventory-tools",
+      isOwnerMode:()=>true,
+      requireOwner:()=>true,
+      isLiveLifecycle:card=>String(card?.lifecycle_status||"live").toLowerCase()==="live",
+      normalizeFilterValue:value=>String(value||"").trim().toLowerCase(),
+      getImages:card=>Array.isArray(card?.images)?card.images:[],
+      hasListedPrice:value=>{const number=Number(value);return Number.isFinite(number)&&number>0;},
+      isNewCard:card=>{
+        const created=Date.parse(card?.created_at||"");
+        return Number.isFinite(created)&&Date.now()-created<=7*24*60*60*1000;
+      },
+      ownerRecentEditTime:card=>{
+        const edited=Date.parse(card?.updated_at||"");
+        return Number.isFinite(edited)?edited:0;
+      },
+      effectiveFormat:card=>card?.format||"Raw",
+      dataQualitySummary:()=>({missingPrice:state.missingPrice,priceIssues:state.priceIssues}),
+      formatOwnerTimestamp:value=>String(value||""),
+      cardMatchesListingScope:(card,scope)=>String(card?.availability||"").trim().toLowerCase()===scope,
+      sanitizeOwnerCategory:value=>String(value||"").trim(),
+      OWNER_CATEGORIES:["Yen"],
+      ownerPrivateSupported:true,
+      showToast(){},
+      $:id=>document.getElementById(id),
+      safeCardId:value=>String(value||""),
+      getCardById:id=>appContext.cards.find(card=>card.id===id)||null,
+      ownerReservedAgeCache:{loaded:true,loading:false,map:new Map()},
+      editHistorySupported:false
+    };
+
+    registerTools(appContext);
+    appContext.renderInventoryToolsPage=function(){
+      const mode=appContext.currentInventoryToolMode();
+      const submode=appContext.currentInventoryToolSubmode(mode);
+      view.innerHTML=`<div class="page-head"><div><div class="eyebrow">Owner Tools</div><h2>Inventory Tools</h2></div></div><section class="panel" id="toolBody">Tool body</section>`;
+      view.querySelector(".page-head").insertAdjacentHTML("afterend",appContext.ownerAlertsDashboardHTML()+appContext.inventoryToolsSwitcher(mode,submode));
+      appContext.refreshOwnerReservedAgeUI(false);
+    };
+    registerDashboard(appContext);
+    registerValues(appContext);
+    registerEbay(appContext);
+
+    function paint(hash){
+      state.hash=hash||"#/inventory-tools?mode=bulk&sub=prices";
+      appContext.cards=state.cards;
+      if(location.hash!==state.hash) location.hash=state.hash;
+      appContext.renderInventoryToolsPage();
+    }
+
+    window.addEventListener("hashchange",()=>{
+      if(location.hash===state.hash) return;
+      paint(location.hash);
+    });
+
+    window.setInventoryFixture=function(next){
+      state.cards=Array.isArray(next.cards)?next.cards:[];
+      state.priceIssues=Number(next.priceIssues||0);
+      state.missingPrice=Number(next.missingPrice||0);
+      if(next.broken==null) localStorage.removeItem(appContext.IMAGE_HEALTH_SUMMARY_KEY);
+      else appContext.saveStoredImageHealthSummary({broken:next.broken,issues:next.broken});
+      paint(next.hash||location.hash||state.hash);
+    };
+
+    paint(location.hash.includes("inventory-tools")?location.hash:state.hash);
+  </script>
+</body>
+</html>

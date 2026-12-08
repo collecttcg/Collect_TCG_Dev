@@ -54,17 +54,11 @@ export function register(appContext){
       const soldValueMYR=priced.reduce((total,card)=>total+Number(card.price_myr),0);
       const missing=sold.length-priced.length;
       const soldNote=`${sold.length.toLocaleString()} sold listing${sold.length===1?"":"s"}${missing ? ` · ${missing.toLocaleString()} without MYR price` : ""}`;
-      const valueTile=(href,label,value,detail)=>`
-        <a href="${href}" class="owner-inventory-value-card">
-          <strong>${value===null ? "—" : appContext.escapeHtml(formatMYR(value))}</strong>
-          <span>${label}</span>
-          <small>${appContext.escapeHtml(detail)}</small>
-        </a>
-      `;
-      const overview=valueTile("#/inventory","Available inventory value",summary.valueMYR,note)
-        +valueTile("#/sold","Total sold value",sold.length && !priced.length ? null : soldValueMYR,soldNote);
-      const marker='<div class="owner-alerts-grid">';
-      return html.includes(marker) ? html.replace(marker,`${marker}${overview}`) : html;
+      const money=value=>value===null ? "—" : appContext.escapeHtml(formatMYR(value));
+      const soldValue=sold.length && !priced.length ? null : soldValueMYR;
+      const overview=`<p class="owner-value-summary"><a href="#/inventory">Available inventory <strong>${money(summary.valueMYR)}</strong></a><span aria-hidden="true">·</span><a href="#/sold">Total sold <strong>${money(soldValue)}</strong></a><small>${appContext.escapeHtml(note)} · ${appContext.escapeHtml(soldNote)}</small></p>`;
+      const marker='<div class="owner-value-summary-slot"></div>';
+      return html.includes(marker) ? html.replace(marker,overview) : `${html}${overview}`;
     };
   }
 

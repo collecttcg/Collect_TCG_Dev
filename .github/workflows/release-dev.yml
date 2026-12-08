@@ -1,5 +1,5 @@
 name: Development Release
-# 2026-12-07-v01 — Newly Added Inventory sorting.
+# 2026-12-08-v01 — Inventory Tools declutter.
 on:
   workflow_dispatch:
   push:
@@ -35,6 +35,7 @@ jobs:
           "$RUNNER_TEMP/invoice-browser/bin/pip" install playwright==1.55.0
           "$RUNNER_TEMP/invoice-browser/bin/python" tests/invoice-privacy-browser.py
           "$RUNNER_TEMP/invoice-browser/bin/python" tests/newly-added-sort.py dev
+          "$RUNNER_TEMP/invoice-browser/bin/python" tests/inventory-tools-layout.py .
       - name: Development validation
         run: |
           npm run validate
@@ -54,9 +55,9 @@ jobs:
           grep -q '/dev/collections/one-piece-carddass-hyper-battle/' dev/sitemap.xml
       - name: Create and verify packages
         env:
-          RELEASE_VERSION: 2026-12-07-v01
-          PREVIOUS_VERSION: 2026-12-06-v01
-          PREVIOUS_COMMIT: c7758b963c6c7898afa077354f0b27ac6bd680b0
+          RELEASE_VERSION: 2026-12-08-v01
+          PREVIOUS_VERSION: 2026-12-07-v01
+          PREVIOUS_COMMIT: 70914a71fe491870fcdfc0993dacea1699586b02
         run: |
           set -euo pipefail
           rm -rf .release-patch release
@@ -73,35 +74,35 @@ jobs:
       - name: Upload packages
         uses: actions/upload-artifact@v4
         with:
-          name: Collect-TCG-Dev-2026-12-07-v01-packages
+          name: Collect-TCG-Dev-2026-12-08-v01-packages
           path: |
-            release/Collect-TCG-Dev-2026-12-07-v01-full.zip
-            release/Collect-TCG-Dev-2026-12-06-v01-to-2026-12-07-v01-patch.zip
+            release/Collect-TCG-Dev-2026-12-08-v01-full.zip
+            release/Collect-TCG-Dev-2026-12-07-v01-to-2026-12-08-v01-patch.zip
             release/checksums.txt
           if-no-files-found: error
           retention-days: 30
       - name: Record immutable release manifest
         run: |
           set -euo pipefail
-          MANIFEST='release-manifests/2026-12-07-v01.txt'
+          MANIFEST='release-manifests/2026-12-08-v01.txt'
           test ! -e "$MANIFEST"
           {
-            echo 'Version: 2026-12-07-v01'
-            echo 'Previous version: 2026-12-06-v01'
+            echo 'Version: 2026-12-08-v01'
+            echo 'Previous version: 2026-12-07-v01'
             echo "Source commit: $(git rev-parse HEAD)"
-            echo 'Purpose: Default Newly Added Inventory to newest creation time first.'
-            echo 'Full ZIP: Collect-TCG-Dev-2026-12-07-v01-full.zip'
-            echo 'Patch ZIP: Collect-TCG-Dev-2026-12-06-v01-to-2026-12-07-v01-patch.zip'
-            echo 'Changed files: Inventory page, routing, cache references, baseline and release workflow.'
+            echo 'Purpose: Declutter the owner Inventory Tools page without removing tools.'
+            echo 'Full ZIP: Collect-TCG-Dev-2026-12-08-v01-full.zip'
+            echo 'Patch ZIP: Collect-TCG-Dev-2026-12-07-v01-to-2026-12-08-v01-patch.zip'
+            echo 'Changed files: Inventory Tools navigation, alerts, value summary, cache references, baseline and release workflow.'
             echo 'SQL required: None.'
-            echo 'Validation: Owner sign-in interaction and verification fixtures; npm run validate; SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.'
-            echo 'Validation limitations: Invoice checks use synthetic storage and a stub PDF reader in Chromium. Native Safari and live owner sessions were not exercised.'
+            echo 'Validation: npm run validate; Inventory Tools desktop and mobile Chromium fixture; public owner-tool boundary; invoice, Newly Added, SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.'
+            echo 'Validation limitations: Inventory Tools checks use synthetic cards. Native Safari and a live owner session were not exercised. Owner tools remain desktop-only under the existing 800px owner gate.'
             echo
             cat release/checksums.txt
           } > "$MANIFEST"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add "$MANIFEST"
-          git commit -m 'Development 2026-12-07-v01: record package validation'
+          git commit -m 'Development 2026-12-08-v01: record package validation'
           git pull --rebase origin main
           git push

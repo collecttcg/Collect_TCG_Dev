@@ -47,6 +47,7 @@ Collect TCG`;
     const subnav=appContext.view?.querySelector?.('.inventory-tools-subnav');
     if(!subnav || subnav.querySelector('[data-owner-unassigned]')) return;
     const count=unassignedOwnerCards().length;
+    if(count<=0) return;
     const link=document.createElement('a');
     link.href='#/inventory-tools?mode=bulk&sub=unassigned';
     link.dataset.ownerUnassigned='true';
@@ -106,7 +107,7 @@ Collect TCG`;
       </div>`;
 
     const subnav=appContext.view.querySelector('.inventory-tools-subnav');
-    if(subnav){
+    if(subnav && cards.length>0){
       const link=document.createElement('a');
       link.href='#/inventory-tools?mode=bulk&sub=unassigned';
       link.className='active';
@@ -267,6 +268,7 @@ Collect TCG`;
     appContext.view.innerHTML='<div class="empty"><strong>Inventory Tools unavailable.</strong><span>The established Owner inventory workspace could not be loaded.</span></div>';
   }
 
+  appContext.unassignedOwnerCards=unassignedOwnerCards;
   appContext.renderInventoryToolsPage=renderOwnerInventoryTools;
   appContext.renderOwnerDashboard=renderOwnerInventoryTools;
 }

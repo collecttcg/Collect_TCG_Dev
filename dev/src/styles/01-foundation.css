@@ -18530,7 +18530,7 @@ body.light-mode .inventory-game-tile{background:#fffdf8;}
 /* ---------- Inventory Tools screenshot correction ---------- */
 .inventory-tools-category-switcher{
   display:grid!important;
-  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
 }
 .inventory-tools-subnav{
   gap:8px;
@@ -18584,6 +18584,111 @@ body.light-mode .inventory-game-tile{background:#fffdf8;}
   .inventory-tools-subnav{
     grid-template-columns:1fr;
   }
+}
+
+/* Inventory Tools declutter: four groups, compact alerts, settings for storage. */
+.inventory-tools-settings{
+  display:flex;
+  justify-content:flex-end;
+  margin:-6px 4px 8px;
+}
+.inventory-tools-settings a{
+  min-height:32px;
+  padding:6px 2px;
+  color:var(--text-muted);
+  font-size:11px;
+  font-weight:650;
+  line-height:1.2;
+  text-decoration:none;
+}
+.inventory-tools-settings a.active,
+.inventory-tools-settings a:hover{color:var(--accent-teal);}
+.inventory-tools-psa-choice{margin-top:-8px;}
+.owner-to-fix{margin:0 0 10px;}
+.owner-to-fix-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.owner-to-fix-row a{
+  display:inline-flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:4px 6px;
+  max-width:100%;
+  min-height:36px;
+  padding:8px 12px;
+  border:1px solid rgba(227,179,65,.28);
+  border-radius:999px;
+  background:rgba(227,179,65,.06);
+  color:var(--text);
+  text-decoration:none;
+}
+.owner-to-fix-row a:hover{border-color:var(--accent-teal);}
+.owner-to-fix-row strong{
+  color:var(--accent-gold);
+  font-family:"JetBrains Mono",monospace;
+  font-size:13px;
+  line-height:1.2;
+}
+.owner-to-fix-row span{font-size:11px;font-weight:750;line-height:1.3;}
+.owner-to-fix-row small{
+  flex-basis:100%;
+  color:var(--text-muted);
+  font-size:9px;
+  line-height:1.35;
+}
+.owner-to-fix-empty{
+  margin:0;
+  color:var(--text-muted);
+  font-size:12px;
+}
+details.owner-health-overview{
+  display:block;
+  margin:0;
+}
+details.owner-health-overview > summary{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:4px 10px;
+  cursor:pointer;
+  list-style:none;
+}
+details.owner-health-overview > summary::-webkit-details-marker{display:none;}
+details.owner-health-overview > summary strong,
+details.owner-health-overview > summary span,
+details.owner-health-overview > summary small{display:inline;margin-top:0;}
+details.owner-health-overview > summary::after{
+  content:"Details";
+  color:var(--text-muted);
+  font-size:10px;
+  font-weight:650;
+}
+details.owner-health-overview[open] > summary::after{content:"Hide details";}
+details.owner-health-overview[open] .owner-health-breakdown{margin-top:8px;}
+.owner-value-summary{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:4px 8px;
+  margin:10px 0 0;
+  color:var(--text-muted);
+  font-size:12px;
+  line-height:1.45;
+}
+.owner-value-summary a{color:var(--text);text-decoration:none;}
+.owner-value-summary a:hover{color:var(--accent-teal);}
+.owner-value-summary strong{
+  font-family:"JetBrains Mono",monospace;
+  font-size:13px;
+  font-weight:700;
+}
+.owner-value-summary small{flex-basis:100%;font-size:10px;line-height:1.4;}
+@media(max-width:600px){
+  .inventory-tools-settings{justify-content:flex-start;margin:0 2px 8px;}
+  .inventory-tools-settings a{min-height:40px;padding:10px 2px;}
+  details.owner-health-overview[open] .owner-health-breakdown{grid-template-columns:repeat(2,minmax(0,1fr));}
 }
 
 /* Owner QR generator: reusable links without storing a separate QR record. */

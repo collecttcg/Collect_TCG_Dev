@@ -35,41 +35,90 @@ function currentInventoryToolSubmode(mode){
     return allowed[mode]?.[0] || "prices";
   }
 
-function inventoryToolsSwitcher(mode,submode){
-    const tabs=[
-      ["bulk","Bulk Edit","Prices · metadata · status · images","prices"],
-      ["activity","Activity","Recent · history","recent"],
-      ["invoices","Invoices","Generator · saved PDFs","invoice"],
-      ["quality","Quality","Audit · images · duplicates · reprocess","audit"],
-      ["lifecycle","Lifecycle","Drafts · archive","lifecycle"],
-      ["storage","Storage","Capacity · audit · optimizer · migration · backup","health"]
-    ];
+function inventoryToolsGroup(mode){
+    if(mode==="quality" || mode==="lifecycle") return "quality";
+    if(mode==="activity" || mode==="invoices") return "records";
+    if(mode==="ebay") return "ebay";
+    if(mode==="storage") return "storage";
+    return "bulk";
+  }
 
+function inventoryToolsSwitcher(mode,submode){
+    const group=inventoryToolsGroup(mode);
+    const tabs=[
+      ["bulk","Bulk Edit","Prices · metadata · status · images","#/inventory-tools?mode=bulk&sub=prices",""],
+      ["quality","Data Quality","Audit · images · duplicates · reprocess · drafts","#/inventory-tools?mode=quality&sub=audit",""],
+      ["ebay","eBay","Messages · ban list · listing status","#/inventory-tools?mode=ebay&sub=messages","data-owner-ebay-tools=\"true\""],
+      ["records","Records","Recent · history · invoices","#/inventory-tools?mode=activity&sub=recent",""]
+    ];
     const subtabs={
-      bulk:[["prices","Bulk Prices"],["metadata","Bulk Metadata"],["status","Bulk Status"],["images","Bulk Images"],["psa","PSA POP"],["missing-certs","Missing Certs"]],
-      activity:[["recent","Recently Edited"],["history","Edit History"],["qr","QR Generator"],["buyer-messages","Buyer Messages"]],
-      quality:[["audit","Catalogue Audit"],["images","Image Health"],["duplicates","Duplicates"],["reprocess","Reprocess Images"]],
-      lifecycle:[["lifecycle","Drafts & Archive"]],
-      storage:[["health","Database & Storage"],["storage-audit","Storage Audit"],["storage-optimizer","Storage Optimizer"],["migration","Image Migration"],["backup","Backup"]]
+      bulk:[
+        ["prices","Prices","#/inventory-tools?mode=bulk&sub=prices"],
+        ["metadata","Metadata","#/inventory-tools?mode=bulk&sub=metadata"],
+        ["status","Status","#/inventory-tools?mode=bulk&sub=status"],
+        ["images","Images","#/inventory-tools?mode=bulk&sub=images"]
+      ],
+      quality:[
+        ["audit","Catalogue Audit","#/inventory-tools?mode=quality&sub=audit"],
+        ["images","Image Health","#/inventory-tools?mode=quality&sub=images"],
+        ["duplicates","Duplicates","#/inventory-tools?mode=quality&sub=duplicates"],
+        ["reprocess","Reprocess Images","#/inventory-tools?mode=quality&sub=reprocess"],
+        ["lifecycle","Drafts & Archive","#/inventory-tools?mode=lifecycle&sub=lifecycle"]
+      ],
+      records:[
+        ["recent","Recently Edited","#/inventory-tools?mode=activity&sub=recent"],
+        ["history","Edit History","#/inventory-tools?mode=activity&sub=history"],
+        ["qr","QR Generator","#/inventory-tools?mode=activity&sub=qr"],
+        ["buyer-messages","Buyer Messages","#/inventory-tools?mode=activity&sub=buyer-messages"],
+        ["invoice","Invoices","#/inventory-tools?mode=invoices&sub=invoice"]
+      ],
+      ebay:[
+        ["messages","eBay Messages","#/inventory-tools?mode=ebay&sub=messages"],
+        ["banlist","eBay Ban List","#/inventory-tools?mode=ebay&sub=banlist"],
+        ["listing-status","eBay Listing Status","#/inventory-tools?mode=ebay&sub=listing-status"]
+      ],
+      storage:[
+        ["health","Database & Storage","#/inventory-tools?mode=storage&sub=health"],
+        ["storage-audit","Storage Audit","#/inventory-tools?mode=storage&sub=storage-audit"],
+        ["storage-optimizer","Storage Optimizer","#/inventory-tools?mode=storage&sub=storage-optimizer"],
+        ["migration","Image Migration","#/inventory-tools?mode=storage&sub=migration"],
+        ["backup","Backup","#/inventory-tools?mode=storage&sub=backup"]
+      ]
     };
+    const activeSub=group==="records" && (mode==="invoices" || submode==="invoice")
+      ? "invoice"
+      : (group==="quality" && mode==="lifecycle" ? "lifecycle" : submode);
+    const psaActive=group==="bulk" && (submode==="psa" || submode==="missing-certs");
+    const links=subtabs[group]||[];
 
     return `
       <div class="inventory-tools-switcher inventory-tools-category-switcher" role="tablist" aria-label="Inventory tool categories">
-        ${tabs.map(([key,title,desc,defaultSub])=>`
-          <a href="#/inventory-tools?mode=${key}&sub=${defaultSub}"
-             class="${mode===key?"active":""}"
+        ${tabs.map(([key,title,desc,href,attrs])=>`
+          <a href="${href}"
+             class="${group===key?"active":""}"
              role="tab"
-             aria-selected="${mode===key?"true":"false"}">
+             aria-selected="${group===key?"true":"false"}"
+             ${attrs}>
             <strong>${title}</strong>
             <span>${desc}</span>
           </a>
         `).join("")}
       </div>
-      <div class="inventory-tools-subnav">
-        ${(subtabs[mode]||[]).map(([key,label])=>`
-          <a href="#/inventory-tools?mode=${mode}&sub=${key}" class="${submode===key?"active":""}">${label}</a>
-        `).join("")}
+      <div class="inventory-tools-settings">
+        <a href="#/inventory-tools?mode=storage&sub=health" class="${group==="storage"?"active":""}">Settings</a>
       </div>
+      <div class="inventory-tools-subnav">
+        ${links.map(([key,label,href])=>`
+          <a href="${href}" class="${activeSub===key?"active":""}">${label}</a>
+        `).join("")}
+        ${group==="bulk"?`<a href="#/inventory-tools?mode=bulk&sub=psa" class="${psaActive?"active":""}">PSA</a>`:""}
+      </div>
+      ${psaActive?`
+        <div class="inventory-tools-subnav inventory-tools-psa-choice" role="tablist" aria-label="PSA tools">
+          <a href="#/inventory-tools?mode=bulk&sub=psa" class="${submode==="psa"?"active":""}">PSA POP</a>
+          <a href="#/inventory-tools?mode=bulk&sub=missing-certs" class="${submode==="missing-certs"?"active":""}">Missing Certs</a>
+        </div>
+      `:""}
     `;
   }
 
@@ -363,81 +412,75 @@ function ownerAlertSummary(){
     };
   }
 
+function unassignedOwnerAlertCount(){
+    if(typeof appContext.unassignedOwnerCards!=="function") return 0;
+    try{
+      const cards=appContext.unassignedOwnerCards();
+      return Array.isArray(cards)?cards.length:0;
+    }catch{
+      return 0;
+    }
+  }
+
+function ownerFixItems(){
+    const s=appContext.ownerAlertSummary();
+    const scanned=s.imageHealth;
+    const broken=scanned ? Number(scanned.broken)||0 : 0;
+    const items=[
+      {count:s.priceIssues,href:"#/quality?filter=price",label:"Price issues"},
+      {count:s.missingImage,href:"#/quality?filter=image",label:"Missing images"},
+      {count:broken,href:"#/inventory-tools?mode=quality&sub=images&filter=broken",label:"Broken images",show:!!(scanned && broken>0)},
+      {count:s.singleImage,href:"#/inventory-tools?mode=quality&sub=images&filter=single",label:"One-photo listings"},
+      {count:s.metadataIssues,href:"#/quality?filter=metadata",label:"Metadata issues"},
+      {count:s.reserved,href:"#/reserved",label:"Reserved",reservedAge:true},
+      {count:unassignedOwnerAlertCount(),href:"#/inventory-tools?mode=bulk&sub=unassigned",label:"Unassigned Owners"},
+      {count:s.newThisWeek,href:"#/inventory?quick=new",label:"New this week"},
+      {count:s.editedRecently,href:"#/inventory-tools?mode=activity&sub=recent",label:"Edited this week"}
+    ];
+    return items.filter(item=>item.show!==false && Number(item.count)>0);
+  }
+
 function ownerAlertsDashboardHTML(){
     const s=appContext.ownerAlertSummary();
     const health=appContext.ownerInventoryHealthSummary();
-    const scanned=s.imageHealth;
-    const brokenLabel=scanned ? String(scanned.broken) : "—";
-    const brokenSub=scanned
-      ? `Latest scan · ${appContext.formatOwnerTimestamp(scanned.scanned_at)}`
-      : "Run Image Health to scan";
+    const items=ownerFixItems();
+    const chips=items.map(item=>`
+      <a href="${item.href}">
+        <strong>${item.count}</strong>
+        <span>${item.label}</span>
+        ${item.reservedAge?`<small data-owner-reserved-age-summary>Loading reservation age…</small>`:""}
+      </a>
+    `).join("");
 
     return `
       <section class="owner-alerts-dashboard">
-        <div class="owner-alerts-head">
-          <div>
-            <div class="eyebrow">Owner Overview</div>
-            <h3>Inventory Alerts</h3>
+        <div class="owner-to-fix">
+          <div class="owner-alerts-head">
+            <div>
+              <div class="eyebrow">Owner Overview</div>
+              <h3>To fix</h3>
+            </div>
+            <span>${s.active} active listings</span>
           </div>
-          <span>${s.active} active listings</span>
+          ${items.length
+            ? `<div class="owner-to-fix-row">${chips}</div>`
+            : `<p class="owner-to-fix-empty">Nothing to fix right now.</p>`}
         </div>
 
-        <div class="owner-health-overview ${appContext.ownerHealthClass(health.overall)}">
-          <div class="owner-health-score">
+        <details class="owner-health-overview ${appContext.ownerHealthClass(health.overall)}">
+          <summary class="owner-health-score">
             <strong>${health.overall}%</strong>
             <span>Inventory Health</span>
             <small>${health.count} active listings · quantity is not part of this score</small>
-          </div>
+          </summary>
           <div class="owner-health-breakdown">
             <div><span>Images</span><strong>${health.images}%</strong></div>
             <div><span>Pricing</span><strong>${health.pricing}%</strong></div>
             <div><span>Metadata</span><strong>${health.metadata}%</strong></div>
             <div><span>Grading</span><strong>${health.grading}%</strong></div>
           </div>
-        </div>
-
-        <div class="owner-alerts-grid">
-          <a href="#/quality?filter=price" class="${s.priceIssues?"needs-attention":""}">
-            <strong>${s.priceIssues}</strong>
-            <span>Price issues</span>
-            <small>${s.missingPrice} with no price at all</small>
-          </a>
-          <a href="#/quality?filter=image" class="${s.missingImage?"needs-attention":""}">
-            <strong>${s.missingImage}</strong>
-            <span>Missing images</span>
-            <small>Open Data Quality</small>
-          </a>
-          <a href="#/inventory-tools?mode=quality&sub=images&filter=broken" class="${scanned&&scanned.broken?"needs-attention":""}">
-            <strong>${brokenLabel}</strong>
-            <span>Broken images</span>
-            <small>${appContext.escapeHtml(brokenSub)}</small>
-          </a>
-          <a href="#/inventory-tools?mode=quality&sub=images&filter=single" class="${s.singleImage?"needs-attention":""}">
-            <strong>${s.singleImage}</strong>
-            <span>One-photo listings</span>
-            <small>Review image coverage</small>
-          </a>
-          <a href="#/quality?filter=metadata" class="${s.metadataIssues?"needs-attention":""}">
-            <strong>${s.metadataIssues}</strong>
-            <span>Metadata issues</span>
-            <small>Open Data Quality</small>
-          </a>
-          <a href="#/reserved" class="${appContext.ownerReservedAgeSummary().over14?"needs-attention":""}">
-            <strong>${s.reserved}</strong>
-            <span>Reserved</span>
-            <small data-owner-reserved-age-summary>Loading reservation age…</small>
-          </a>
-          <a href="#/inventory?quick=new">
-            <strong>${s.newThisWeek}</strong>
-            <span>New this week</span>
-            <small>View new listings</small>
-          </a>
-          <a href="#/inventory-tools?mode=activity&sub=recent">
-            <strong>${s.editedRecently}</strong>
-            <span>Edited this week</span>
-            <small>Open Recently Edited</small>
-          </a>
-        </div>
+        </details>
+        <div class="owner-value-summary-slot"></div>
       </section>
     `;
   }

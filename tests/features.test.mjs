@@ -638,7 +638,7 @@ test('Beta cleanup keeps migrations centralized and retained owner tools wired',
  assert.match(dashboard,/27-insights-dashboard\.css/);
  assert.match(bulkStatus,/function renderQrGeneratorPage\(\)/);
  assert.match(bulkStatus,/submode==="qr"/);
- assert.match(tools,/\["qr","QR Generator"\]/);
+ assert.match(tools,/\["qr","QR Generator","#\/inventory-tools\?mode=activity&sub=qr"\]/);
  assert.match(index,/qrcodejs\/1\.0\.0\/qrcode\.min\.js/);
 });
 
