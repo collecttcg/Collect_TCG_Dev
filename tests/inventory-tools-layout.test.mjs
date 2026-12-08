@@ -112,8 +112,16 @@ test('inventory tools keep every existing destination behind four groups', ()=>{
   assert.match(records,/href="#\/inventory-tools\?mode=activity&sub=recent"/);
   assert.match(records,/href="#\/inventory-tools\?mode=activity&sub=history"/);
   assert.match(records,/href="#\/inventory-tools\?mode=activity&sub=qr"/);
-  assert.match(records,/href="#\/inventory-tools\?mode=activity&sub=buyer-messages"/);
+  assert.doesNotMatch(records,/buyer-messages|Buyer Messages/);
   assert.match(records,/href="#\/inventory-tools\?mode=invoices&sub=invoice"[^>]*class="active"/);
+  const ebayFrame=appContext.inventoryToolsFrame('ebay','messages');
+  assert.match(ebayFrame,/<h3>To fix<\/h3>/);
+  assert.match(ebayFrame,/Inventory Health/);
+  assert.match(ebayFrame,/class="active"[^>]*>\s*<strong>eBay<\/strong>/);
+  assert.doesNotMatch(ebayFrame,/Buyer Messages/);
+  const ebaySource=readFileSync(new URL('../dev/src/features/owner/ebay-messages.js',import.meta.url),'utf8');
+  assert.match(ebaySource,/location\.hash='#\/inventory-tools\?mode=ebay&sub=messages'/);
+  assert.match(ebaySource,/inventoryToolsFrame\('ebay',activeSub\)/);
 
   const storage=appContext.inventoryToolsSwitcher('storage','migration');
   assert.match(storage,/inventory-tools-settings[\s\S]*class="active">Settings/);

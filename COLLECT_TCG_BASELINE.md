@@ -12,6 +12,19 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
+## Development 2026-12-08-v02 · Inventory Tools overview stays put
+
+The Owner Overview stays above the four Inventory Tools cards on Bulk Edit, Data Quality, eBay, Records, invoices, unassigned owners and Settings. eBay uses the same page heading style as the other tools. The Records Buyer Messages tab is removed. `#/inventory-tools?mode=activity&sub=buyer-messages` opens eBay Messages. Previous version 2026-12-08-v01. No SQL.
+
+Chromium checked the overview on eBay messages, eBay listing status, invoices, storage, back navigation and the old Buyer Messages address at 1280px and 390px with synthetic cards. The public owner-tool boundary was checked at both widths. Native Safari and a live owner session were not exercised.
+
+Refactoring:
+- Reviewed: eBay, invoice and unassigned page headers against the shared Inventory Tools frame.
+- Refactoring performed: One frame helper places the overview and tool cards together, and the unused Records buyer-message renderer was removed.
+- Reason: The duplicate page was the source of the different header.
+- Files affected: `dev/src/features/owner/tools.js`, `dev/src/features/owner/dashboard.js`.
+- Deferred refactoring: Splitting `tools.js` remains broader than this layout fix.
+
 ## Development 2026-12-08-v01 · Inventory Tools declutter
 
 The owner Inventory Tools page (`#/inventory-tools`) keeps every existing tool and hash route. Zero-count alert tiles are hidden. The remaining counts sit in one To fix row above four tool groups: Bulk Edit, Data Quality (audit, images, duplicates, reprocess, drafts and archive), eBay, and Records (activity plus invoices). Storage is behind Settings. Bulk Edit shows Prices, Metadata, Status, Images and PSA; PSA opens PSA POP and Missing Certs. Unassigned Owners appears only when that count is above zero. Inventory Health is one score until its details are opened. Available inventory value and Total sold value are one summary line. Previous version 2026-12-07-v01. No SQL.

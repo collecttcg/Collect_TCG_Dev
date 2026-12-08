@@ -69,7 +69,6 @@ function inventoryToolsSwitcher(mode,submode){
         ["recent","Recently Edited","#/inventory-tools?mode=activity&sub=recent"],
         ["history","Edit History","#/inventory-tools?mode=activity&sub=history"],
         ["qr","QR Generator","#/inventory-tools?mode=activity&sub=qr"],
-        ["buyer-messages","Buyer Messages","#/inventory-tools?mode=activity&sub=buyer-messages"],
         ["invoice","Invoices","#/inventory-tools?mode=invoices&sub=invoice"]
       ],
       ebay:[
@@ -120,6 +119,13 @@ function inventoryToolsSwitcher(mode,submode){
         </div>
       `:""}
     `;
+  }
+
+function inventoryToolsFrame(mode,submode){
+    const overview=typeof appContext.ownerAlertsDashboardHTML==="function"
+      ? appContext.ownerAlertsDashboardHTML()
+      : "";
+    return overview+inventoryToolsSwitcher(mode,submode);
   }
 
 function getStoredImageHealthSummary(){
@@ -1469,7 +1475,7 @@ function renderSupabaseHealthPage(){
     refresh();
   }
 
-  Object.assign(appContext,{currentInventoryToolMode,currentInventoryToolSubmode,inventoryToolsSwitcher,getStoredImageHealthSummary,saveStoredImageHealthSummary,ownerInventoryHealthSummary,ownerHealthClass,invalidateOwnerReservedAgeCache,ownerReservedAgeDays,ownerReservedAgeLabel,loadOwnerReservedAges,ownerReservedAgeSummary,hydrateOwnerReservedAgeUI,refreshOwnerReservedAgeUI,ownerAlertSummary,ownerAlertsDashboardHTML,storageAuditFileSize,storageAuditResolveFileSize,storageAuditFileEtag,listOwnerCardStorageObjects,ownerCardStorageReferencePaths,storageAuditDuplicateGroups,buildOwnerStorageAudit,storageAuditTableRows,renderStorageAuditPage,ownerCardStorageReferenceMap,storageOptimizerTargetBytes,storageOptimizerSavingsBytes,storageOptimizerReferenceLabel,storageOptimizerCardGroups,storageOptimizerVariantPairs,buildOwnerStorageOptimizer,storageOptimizerTableRows,renderStorageOptimizerPage,renderSupabaseHealthPage});
+  Object.assign(appContext,{currentInventoryToolMode,currentInventoryToolSubmode,inventoryToolsSwitcher,inventoryToolsFrame,getStoredImageHealthSummary,saveStoredImageHealthSummary,ownerInventoryHealthSummary,ownerHealthClass,invalidateOwnerReservedAgeCache,ownerReservedAgeDays,ownerReservedAgeLabel,loadOwnerReservedAges,ownerReservedAgeSummary,hydrateOwnerReservedAgeUI,refreshOwnerReservedAgeUI,ownerAlertSummary,ownerAlertsDashboardHTML,storageAuditFileSize,storageAuditResolveFileSize,storageAuditFileEtag,listOwnerCardStorageObjects,ownerCardStorageReferencePaths,storageAuditDuplicateGroups,buildOwnerStorageAudit,storageAuditTableRows,renderStorageAuditPage,ownerCardStorageReferenceMap,storageOptimizerTargetBytes,storageOptimizerSavingsBytes,storageOptimizerReferenceLabel,storageOptimizerCardGroups,storageOptimizerVariantPairs,buildOwnerStorageOptimizer,storageOptimizerTableRows,renderStorageOptimizerPage,renderSupabaseHealthPage});
 }
 
 /** State and event initialization; called in preserved startup order. */

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Inventory Tools fixture</title>
-  <link rel="stylesheet" href="/dev/src/styles/01-foundation.css?v=2026-09-29-v09&amp;tools=2026-12-08-v01">
+  <link rel="stylesheet" href="/dev/src/styles/01-foundation.css?v=2026-09-29-v09&amp;tools=2026-12-08-v02">
   <style>
     body{margin:0;background:#101217;color:#f4f6f8;}
     #view{box-sizing:border-box;max-width:1120px;margin:0 auto;padding:16px;}
@@ -13,10 +13,10 @@
 <body>
   <div id="view"></div>
   <script type="module">
-    import { register as registerTools } from "/dev/src/features/owner/tools.js?v=2026-12-08-v01";
-    import { register as registerDashboard } from "/dev/src/features/owner/dashboard.js?v=2026-12-08-v01";
+    import { register as registerTools } from "/dev/src/features/owner/tools.js?v=2026-12-08-v02";
+    import { register as registerDashboard } from "/dev/src/features/owner/dashboard.js?v=2026-12-08-v02";
     import { register as registerValues } from "/dev/src/features/owner/inventory-value-overview.js?v=2026-12-08-v01";
-    import { register as registerEbay } from "/dev/src/features/owner/ebay-messages.js?v=2026-12-08-v01";
+    import { register as registerEbay } from "/dev/src/features/owner/ebay-messages.js?v=2026-12-08-v02";
 
     const view=document.querySelector("#view");
     const state={hash:"#/inventory-tools?mode=bulk&sub=prices",cards:[],priceIssues:0,missingPrice:0};
@@ -57,7 +57,8 @@
       safeCardId:value=>String(value||""),
       getCardById:id=>appContext.cards.find(card=>card.id===id)||null,
       ownerReservedAgeCache:{loaded:true,loading:false,map:new Map()},
-      editHistorySupported:false
+      editHistorySupported:false,
+      supabaseClient:{storage:{from(){return {list:async()=>({data:[],error:null}),download:async()=>({data:new Blob(["%PDF"]),error:null}),remove:async()=>({data:[],error:null}),upload:async()=>({data:null,error:null})};}}}
     };
 
     registerTools(appContext);

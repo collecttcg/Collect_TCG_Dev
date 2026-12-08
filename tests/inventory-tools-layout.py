@@ -3,6 +3,7 @@ from pathlib import Path
 from shutil import which
 from urllib.parse import urlsplit
 import mimetypes
+import re
 import sys
 
 from playwright.sync_api import expect, sync_playwright
@@ -85,12 +86,36 @@ with sync_playwright() as automation:
         page.evaluate("(cards) => window.setInventoryFixture({cards, hash:'#/inventory-tools?mode=quality&sub=images&filter=single'})", sample_cards())
         expect(page.get_by_role("link", name="Image Health")).to_have_class("active")
         page.evaluate("(cards) => window.setInventoryFixture({cards, hash:'#/inventory-tools?mode=bulk&sub=unassigned'})", sample_cards())
-        expect(page.get_by_role("heading", name="Unassigned Owners")).to_be_visible()
+        expect(page.locator(".page-head h2")).to_have_text("Unassigned Owners")
         expect(page.locator("[data-owner-unassigned]")).to_be_visible()
         page.goto("http://fixture.test/tests/inventory-tools-harness.html#/inventory-tools?mode=activity&sub=recent")
         page.evaluate("(cards) => window.setInventoryFixture({cards, hash:'#/inventory-tools?mode=activity&sub=recent'})", sample_cards())
         expect(page.locator('.inventory-tools-category-switcher a.active strong')).to_have_text("Records")
         expect(page.get_by_role("link", name="Recently Edited")).to_have_class("active")
+        expect(page.get_by_role("link", name="Buyer Messages")).to_have_count(0)
+        expect(page.locator(".owner-alerts-dashboard")).to_be_visible()
+        page.locator(".inventory-tools-category-switcher").get_by_role("tab", name=re.compile(r"eBay")).click()
+        expect(page.locator(".owner-alerts-dashboard")).to_be_visible()
+        expect(page.locator(".owner-value-summary")).to_be_visible()
+        expect(page.locator(".page-head")).to_contain_text("Inventory Tools · eBay")
+        expect(page.locator('.inventory-tools-category-switcher a.active strong')).to_have_text("eBay")
+        page.get_by_role("link", name="eBay Listing Status").click()
+        expect(page.locator(".owner-alerts-dashboard")).to_be_visible()
+        expect(page.locator(".page-head h2")).to_have_text("eBay Listing Status")
+        page.go_back()
+        expect(page.locator(".page-head h2")).to_have_text("eBay Messages")
+        expect(page.locator(".owner-alerts-dashboard")).to_be_visible()
+        page.goto("http://fixture.test/tests/inventory-tools-harness.html#/inventory-tools?mode=activity&sub=buyer-messages")
+        page.evaluate("(cards) => window.setInventoryFixture({cards, hash:'#/inventory-tools?mode=activity&sub=buyer-messages'})", sample_cards())
+        expect(page).to_have_url(re.compile(r"mode=ebay&sub=messages"))
+        expect(page.locator(".owner-alerts-dashboard")).to_be_visible()
+        expect(page.get_by_role("link", name="Buyer Messages")).to_have_count(0)
+        page.evaluate("(cards) => window.setInventoryFixture({cards, hash:'#/inventory-tools?mode=invoices&sub=invoice'})", sample_cards())
+        expect(page.locator(".owner-alerts-dashboard")).to_be_visible()
+        expect(page.locator(".page-head h2")).to_have_text("Invoice Generator")
+        page.evaluate("(cards) => window.setInventoryFixture({cards, hash:'#/inventory-tools?mode=storage&sub=health'})", sample_cards())
+        expect(page.locator(".owner-alerts-dashboard")).to_be_visible()
+        expect(page.get_by_role("link", name="Settings")).to_have_class("active")
         page.evaluate("() => window.setInventoryFixture({cards:[], priceIssues:0, missingPrice:0, broken:0, hash:'#/inventory-tools?mode=bulk&sub=prices'})")
         expect(page.get_by_text("Nothing to fix right now.")).to_be_visible()
         expect(page.get_by_role("link", name="Unassigned Owners (0)")).to_have_count(0)

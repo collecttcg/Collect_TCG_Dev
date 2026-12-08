@@ -45,17 +45,20 @@ export function register(appContext){
   }
 
   function basePage(title,description,body,activeSub){
-    const baseSwitcher=typeof appContext.inventoryToolsSwitcher==='function'
-      ? appContext.inventoryToolsSwitcher('ebay','messages')
-      : '';
+    const frame=typeof appContext.inventoryToolsFrame==='function'
+      ? appContext.inventoryToolsFrame('ebay',activeSub)
+      : (typeof appContext.inventoryToolsSwitcher==='function' ? appContext.inventoryToolsSwitcher('ebay',activeSub) : '');
     appContext.view.innerHTML=`<div class="inventory-tools-page">
-      <div class="eyebrow">Owner Tools</div>
-      <h2>${appContext.escapeHtml(title)}</h2>
-      <p class="muted">${appContext.escapeHtml(description)}</p>
-      ${baseSwitcher}
+      <div class="page-head"><div>
+        <div class="eyebrow">Inventory Tools · eBay</div>
+        <h2>${appContext.escapeHtml(title)}</h2>
+        <p>${appContext.escapeHtml(description)}</p>
+      </div></div>
+      ${frame}
       ${body}
     </div>`;
     renderEbayToolsNav(activeSub);
+    appContext.refreshOwnerReservedAgeUI?.(false);
   }
 
   function copyHandler(buttonId,textareaId,message){
@@ -129,7 +132,8 @@ export function register(appContext){
       renderEbayMessages(); return;
     }
     if(params.get('mode')==='activity' && params.get('sub')==='buyer-messages'){
-      renderEbayMessages(); return;
+      location.hash='#/inventory-tools?mode=ebay&sub=messages';
+      return;
     }
     if(previousRender) previousRender();
     cleanLegacyActivityLink();
