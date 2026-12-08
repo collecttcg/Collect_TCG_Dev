@@ -1,0 +1,13 @@
+Version: 2026-12-08-v02
+Previous version: 2026-12-08-v01
+Source commit: 060fc1a6c0a9445a5311bc47f16b770aa4b2bdff
+Purpose: Keep the Owner Overview on every Inventory Tools tab and remove the duplicate Buyer Messages tab.
+Full ZIP: Collect-TCG-Dev-2026-12-08-v02-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-12-08-v01-to-2026-12-08-v02-patch.zip
+Changed files: Inventory Tools eBay, invoice, unassigned and Records navigation, cache references, baseline and release workflow.
+SQL required: None.
+Validation: npm run validate; Inventory Tools desktop and mobile Chromium fixture including eBay, invoices, storage and the buyer-messages redirect; public owner-tool boundary; invoice, Newly Added, SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.
+Validation limitations: Inventory Tools checks use synthetic cards. Native Safari and a live owner session were not exercised. Owner tools remain desktop-only under the existing 800px owner gate.
+
+6865f9cf58721ef12862f8a8ddd3bb999e9a9c04a84c7eb86526cc143ca2ce6f  release/Collect-TCG-Dev-2026-12-08-v02-full.zip
+08e4d93f1a8fcfbf5117f7f944f52e94eb227fc0b7b0b11921bd3871fb378750  release/Collect-TCG-Dev-2026-12-08-v01-to-2026-12-08-v02-patch.zip
