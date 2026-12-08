@@ -1,0 +1,13 @@
+Version: 2026-12-08-v01
+Previous version: 2026-12-07-v01
+Source commit: b4707c4ebf6263c3f5e1112862a6c58aaf1883b2
+Purpose: Declutter the owner Inventory Tools page without removing tools.
+Full ZIP: Collect-TCG-Dev-2026-12-08-v01-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-12-07-v01-to-2026-12-08-v01-patch.zip
+Changed files: Inventory Tools navigation, alerts, value summary, cache references, baseline and release workflow.
+SQL required: None.
+Validation: npm run validate; Inventory Tools desktop and mobile Chromium fixture; public owner-tool boundary; invoice, Newly Added, SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.
+Validation limitations: Inventory Tools checks use synthetic cards. Native Safari and a live owner session were not exercised. Owner tools remain desktop-only under the existing 800px owner gate.
+
+68b856ce495f0f9989140d4f747dbcbad559d4fd3974f65b6ce793eddf0a5529  release/Collect-TCG-Dev-2026-12-08-v01-full.zip
+44c5e331f929a423d06bcc306c13b2878f17b9ca6a81dd2043adfd8bfce84083  release/Collect-TCG-Dev-2026-12-07-v01-to-2026-12-08-v01-patch.zip
