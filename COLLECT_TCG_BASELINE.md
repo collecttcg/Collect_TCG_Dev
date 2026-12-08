@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `b4707c4ebf6263c3f5e1112862a6c58aaf1883b2`.
+- Development latest non-baseline commit: `e5b67046b4da6e30c49386c39a37434440d4c10a`.
 - Production latest non-baseline commit: `c1a440dbeb1bafe98c7e766ffdab2fe48c2cb1c0`.
 - Production rollback ref: `42596d68785e85e8116543fe3bc02307fec02d79`.
-- Latest local release manifest: [`2026-12-07-v01`](release-manifests/2026-12-07-v01.txt) from `23880337d5132d6b9b02d0e9a9e3b51be0413379`.
-- Latest local change: `b4707c4ebf6263c3f5e1112862a6c58aaf1883b2` · Development 2026-12-08-v01: declutter owner Inventory Tools.
+- Latest local release manifest: [`2026-12-08-v01`](release-manifests/2026-12-08-v01.txt) from `b4707c4ebf6263c3f5e1112862a6c58aaf1883b2`.
+- Latest local change: `e5b67046b4da6e30c49386c39a37434440d4c10a` · chore: refresh Development SEO card pages [skip ci].
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
@@ -16,7 +16,7 @@ This section records GitHub state. The release manifest and workflow results det
 
 The owner Inventory Tools page (`#/inventory-tools`) keeps every existing tool and hash route. Zero-count alert tiles are hidden. The remaining counts sit in one To fix row above four tool groups: Bulk Edit, Data Quality (audit, images, duplicates, reprocess, drafts and archive), eBay, and Records (activity plus invoices). Storage is behind Settings. Bulk Edit shows Prices, Metadata, Status, Images and PSA; PSA opens PSA POP and Missing Certs. Unassigned Owners appears only when that count is above zero. Inventory Health is one score until its details are opened. Available inventory value and Total sold value are one summary line. Previous version 2026-12-07-v01. No SQL.
 
-Chromium exercised the new layout, direct tool links, back navigation, the empty To fix state, and the public owner-tool boundary at 1280px and 390px with synthetic cards. `npm test`, `npm run check`, CSS checks and release contracts passed. [Development release](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/47982224329) and [SEO refresh](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/47982224328) succeeded. [Pages deployment](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/47982320125) published `de184fd17093db02518b89d733c8fe43115b156c`. The live Dev homepage, Reviews shell, cache-busted Inventory Tools modules and stylesheet matched that commit. [Manifest](release-manifests/2026-12-08-v01.txt). Full ZIP `68b856ce495f0f9989140d4f747dbcbad559d4fd3974f65b6ce793eddf0a5529`. Patch ZIP `44c5e331f929a423d06bcc306c13b2878f17b9ca6a81dd2043adfd8bfce84083`. [PR #2](https://github.com/collecttcg/Collect_TCG_Dev/pull/2) is merged. Native Safari and a live owner session were not exercised. Owner tools stay closed at 800px and below because of the existing mobile owner gate.
+Chromium exercised the new layout, direct tool links, back navigation, the empty To fix state, and the public owner-tool boundary at 1280px and 390px with synthetic cards. `npm test`, `npm run check`, CSS checks and release contracts passed. [Development release](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/47982224329) succeeded. SEO refreshes [47982224328](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/47982224328) and [47982560214](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/47982560214) succeeded. The second refresh removed two generated card pages the generator no longer publishes. [Pages deployment](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/47982320125) published the release commit. [Follow-up Pages deployment](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/47982591506) published `e5b67046b4da6e30c49386c39a37434440d4c10a`. The live Dev homepage, Reviews shell, cache-busted Inventory Tools modules and stylesheet matched that commit. [Manifest](release-manifests/2026-12-08-v01.txt). Full ZIP `68b856ce495f0f9989140d4f747dbcbad559d4fd3974f65b6ce793eddf0a5529`. Patch ZIP `44c5e331f929a423d06bcc306c13b2878f17b9ca6a81dd2043adfd8bfce84083`. [PR #2](https://github.com/collecttcg/Collect_TCG_Dev/pull/2) is merged. Native Safari and a live owner session were not exercised. Owner tools stay closed at 800px and below because of the existing mobile owner gate.
 
 Refactoring:
 - Reviewed: Inventory Tools switcher, alert renderer, value summary injector and the owner/public route gate.
