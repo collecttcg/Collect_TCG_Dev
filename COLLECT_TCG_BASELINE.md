@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `251cc6d84b8da097885392260d11102178689af0`.
-- Production latest non-baseline commit: `c1a440dbeb1bafe98c7e766ffdab2fe48c2cb1c0`.
-- Production rollback ref: `42596d68785e85e8116543fe3bc02307fec02d79`.
-- Latest local release manifest: [`2026-12-08-v02`](release-manifests/2026-12-08-v02.txt) from `060fc1a6c0a9445a5311bc47f16b770aa4b2bdff`.
-- Latest local change: `5ed003079453c3474e87004fa61e62780b7e387d` · Development 2026-12-08-v03: keep per-photo watermark style.
+- Development latest non-baseline commit: `869a66593c6e0ed7ae363daab4ccf52372f43840`.
+- Production latest non-baseline commit: `126cc6be40ef2b86b066ed7e4f6319f8a3479f12`.
+- Production rollback ref: `126cc6be40ef2b86b066ed7e4f6319f8a3479f12`.
+- Latest local release manifest: [`2026-12-08-v03`](release-manifests/2026-12-08-v03.txt) from `251cc6d84b8da097885392260d11102178689af0`.
+- Latest local change: `869a66593c6e0ed7ae363daab4ccf52372f43840` · Development 2026-12-08-v03: record package validation.
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
