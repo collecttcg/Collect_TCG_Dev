@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `060fc1a6c0a9445a5311bc47f16b770aa4b2bdff`.
+- Development latest non-baseline commit: `19d118a2da71d95b0a267a9f088e37438f8ab06f`.
 - Production latest non-baseline commit: `c1a440dbeb1bafe98c7e766ffdab2fe48c2cb1c0`.
 - Production rollback ref: `42596d68785e85e8116543fe3bc02307fec02d79`.
-- Latest local release manifest: [`2026-12-08-v01`](release-manifests/2026-12-08-v01.txt) from `b4707c4ebf6263c3f5e1112862a6c58aaf1883b2`.
-- Latest local change: `060fc1a6c0a9445a5311bc47f16b770aa4b2bdff` · Development 2026-12-08-v02: keep Inventory Tools overview on every tab.
+- Latest local release manifest: [`2026-12-08-v02`](release-manifests/2026-12-08-v02.txt) from `060fc1a6c0a9445a5311bc47f16b770aa4b2bdff`.
+- Latest local change: `19d118a2da71d95b0a267a9f088e37438f8ab06f` · Development 2026-12-08-v02: record package validation.
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
@@ -16,7 +16,7 @@ This section records GitHub state. The release manifest and workflow results det
 
 The Owner Overview stays above the four Inventory Tools cards on Bulk Edit, Data Quality, eBay, Records, invoices, unassigned owners and Settings. eBay uses the same page heading style as the other tools. The Records Buyer Messages tab is removed. `#/inventory-tools?mode=activity&sub=buyer-messages` opens eBay Messages. Previous version 2026-12-08-v01. No SQL.
 
-Chromium checked the overview on eBay messages, eBay listing status, invoices, storage, back navigation and the old Buyer Messages address at 1280px and 390px with synthetic cards. The public owner-tool boundary was checked at both widths. Native Safari and a live owner session were not exercised.
+Chromium checked the overview on eBay messages, eBay listing status, invoices, storage, back navigation and the old Buyer Messages address at 1280px and 390px with synthetic cards. The public owner-tool boundary was checked at both widths. [Development release](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/47984124233), [SEO refresh](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/47984124202) and [Pages deployment](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/47984273604) succeeded. Live Dev `index.html`, Reviews, and the cache-busted Inventory Tools modules matched `19d118a2da71d95b0a267a9f088e37438f8ab06f`. [Manifest](release-manifests/2026-12-08-v02.txt). Full ZIP `6865f9cf58721ef12862f8a8ddd3bb999e9a9c04a84c7eb86526cc143ca2ce6f`. Patch ZIP `08e4d93f1a8fcfbf5117f7f944f52e94eb227fc0b7b0b11921bd3871fb378750`. Native Safari and a live owner session were not exercised.
 
 Refactoring:
 - Reviewed: eBay, invoice and unassigned page headers against the shared Inventory Tools frame.
