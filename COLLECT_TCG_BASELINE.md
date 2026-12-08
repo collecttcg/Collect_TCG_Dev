@@ -12,6 +12,13 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
+## Production promotion of Development 2026-12-08-v03
+
+Production 2026-12-08-v01 promotes this Development release (`251cc6d84b8da097885392260d11102178689af0`) over Production 2026-12-07-v01. The Owner Overview, four-group Inventory Tools, Buyer Messages redirect and per-photo watermark style are on Production. SQL status remains applied and verified (shared, applied 2026-12-08 before promotion). Production did not run the migration again.
+
+Production release, SEO refresh, baseline reconcile and the final Pages deployment succeeded. Live Production files matched manifest commit `126cc6be40ef2b86b066ed7e4f6319f8a3479f12`, and `production-last-known-good` advanced there from `42596d68785e85e8116543fe3bc02307fec02d79`. [Production release](https://github.com/collecttcg/Collect_TCG/actions/runs/47987873991). [Production manifest](https://github.com/collecttcg/Collect_TCG/blob/main/release-manifests/2026-12-08-v01.txt). Native Safari and a live owner session were not exercised.
+
+
 ## Development 2026-12-08-v03 · Per-photo watermark choice
 
 Owner Add/Edit keeps CTA + QR only and Logo + CTA + QR on each photo after save and reopen. The choice is stored on `card_image_variants.watermark_style`. Original clears it. A watermarked photo saved before the column existed has a null style, so Edit shows Watermarked and a later save that does not pick a style leaves that null in place. Rotate, PSA privacy and banner move use the saved or chosen style. Bulk reapply regenerates only photos that already have a style, so an unknown photo does not gain the corner logo. Lots and singles use the same editor. Previous version 2026-12-08-v02.
