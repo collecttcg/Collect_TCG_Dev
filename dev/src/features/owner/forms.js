@@ -395,10 +395,10 @@ function wireImageControls(p, formState){
 
     formState.imageWatermarkModes=Array.isArray(formState.imageWatermarkModes)
       ? formState.imageWatermarkModes.slice(0,formState.images.length)
-      : formState.imageWatermarkStates.map(state=>state ? "full" : "original");
+      : formState.imageWatermarkStates.map(state=>state ? "unknown" : "original");
     while(formState.imageWatermarkModes.length<formState.images.length){
       const i=formState.imageWatermarkModes.length;
-      formState.imageWatermarkModes.push(formState.imageWatermarkStates[i] ? "full" : "original");
+      formState.imageWatermarkModes.push(formState.imageWatermarkStates[i] ? "unknown" : "original");
     }
 
     // Temporary, edit-session-only undo source for PSA privacy masks.
@@ -408,6 +408,12 @@ function wireImageControls(p, formState){
       : Array(formState.images.length).fill(null);
     while(formState.imagePrivacyUndoSources.length<formState.images.length){
       formState.imagePrivacyUndoSources.push(null);
+    }
+    formState.imagePrivacyWatermarkUndoSources=Array.isArray(formState.imagePrivacyWatermarkUndoSources)
+      ? formState.imagePrivacyWatermarkUndoSources.slice(0,formState.images.length)
+      : Array(formState.images.length).fill(null);
+    while(formState.imagePrivacyWatermarkUndoSources.length<formState.images.length){
+      formState.imagePrivacyWatermarkUndoSources.push(null);
     }
 
     if(psaPrivacyAuto){
@@ -442,6 +448,7 @@ function wireImageControls(p, formState){
       moveParallelArray(formState.imageWatermarkStates,from,to);
       moveParallelArray(formState.imageWatermarkModes,from,to);
       moveParallelArray(formState.imagePrivacyUndoSources,from,to);
+      moveParallelArray(formState.imagePrivacyWatermarkUndoSources,from,to);
       refreshPreview();
     }
 
@@ -455,6 +462,7 @@ function wireImageControls(p, formState){
       formState.imageWatermarkStates.splice(index,1);
       formState.imageWatermarkModes.splice(index,1);
       formState.imagePrivacyUndoSources.splice(index,1);
+      formState.imagePrivacyWatermarkUndoSources.splice(index,1);
       refreshPreview();
     }
 
@@ -528,7 +536,7 @@ function wireImageControls(p, formState){
       if(!cleanSource) return;
 
       const wasWatermarked=formState.imageWatermarkStates[index]===true;
-      const watermarkMode=formState.imageWatermarkModes[index]==="website" ? "website" : "full";
+      const watermarkMode=appContext.watermarkRenderStyle(formState.imageWatermarkModes[index]);
 
       if(!apply && !formState.imagePrivacyUndoSources[index]){
         appContext.showToast("No unsaved PSA privacy edit to undo");
@@ -553,9 +561,8 @@ function wireImageControls(p, formState){
 
         formState.imageVariantKeys[index]=appContext.newCardImageVariantKey();
         formState.imageCleanSources[index]=nextClean;
-        formState.imageWatermarkedSources[index]=null;
 
-        if(wasWatermarked){
+        if(wasWatermarked && watermarkMode){
           const refreshed=watermarkMode==="website"
             ? await appContext.applyWebsiteWatermarkToCardImageSource(nextClean,1800,0.94,watermarkPositions[index])
             : await appContext.applyWatermarkToCardImageSource(nextClean,1800,0.94,watermarkPositions[index]);
@@ -563,6 +570,21 @@ function wireImageControls(p, formState){
           formState.images[index]=refreshed;
           formState.imageWatermarkStates[index]=true;
           formState.imageWatermarkModes[index]=watermarkMode;
+        }else if(wasWatermarked){
+          let shown;
+          if(apply){
+            if(!formState.imagePrivacyWatermarkUndoSources[index]){
+              formState.imagePrivacyWatermarkUndoSources[index]=formState.images[index];
+            }
+            shown=await appContext.applyPsaPrivacyMaskToCardImageSource(formState.images[index] || nextClean,0.94);
+          }else{
+            shown=formState.imagePrivacyWatermarkUndoSources[index] || nextClean;
+            formState.imagePrivacyWatermarkUndoSources[index]=null;
+          }
+          formState.imageWatermarkedSources[index]=shown;
+          formState.images[index]=shown;
+          formState.imageWatermarkStates[index]=true;
+          formState.imageWatermarkModes[index]="unknown";
         }else{
           formState.images[index]=nextClean;
           formState.imageWatermarkStates[index]=false;
@@ -590,7 +612,8 @@ function wireImageControls(p, formState){
       if(!cleanSource) return;
 
       const wasWatermarked=formState.imageWatermarkStates[index]===true;
-      const watermarkMode=formState.imageWatermarkModes[index]==="website" ? "website" : "full";
+      const watermarkMode=appContext.watermarkRenderStyle(formState.imageWatermarkModes[index]);
+      const shownBeforeRotate=formState.images[index];
 
       formState.processingImages=Number(formState.processingImages||0)+1;
       refreshPreview();
@@ -602,9 +625,8 @@ function wireImageControls(p, formState){
         // old stored original/watermarked files can be cleaned after Save.
         formState.imageVariantKeys[index]=appContext.newCardImageVariantKey();
         formState.imageCleanSources[index]=rotatedClean;
-        formState.imageWatermarkedSources[index]=null;
 
-        if(wasWatermarked){
+        if(wasWatermarked && watermarkMode){
           const rotatedWatermarked=watermarkMode==="website"
             ? await appContext.applyWebsiteWatermarkToCardImageSource(rotatedClean,1800,0.94,watermarkPositions[index])
             : await appContext.applyWatermarkToCardImageSource(rotatedClean,1800,0.94,watermarkPositions[index]);
@@ -612,7 +634,14 @@ function wireImageControls(p, formState){
           formState.images[index]=rotatedWatermarked;
           formState.imageWatermarkStates[index]=true;
           formState.imageWatermarkModes[index]=watermarkMode;
+        }else if(wasWatermarked){
+          const rotatedShown=await appContext.rotateCardImageSource(shownBeforeRotate || rotatedClean,quarterTurns,0.94);
+          formState.imageWatermarkedSources[index]=rotatedShown;
+          formState.images[index]=rotatedShown;
+          formState.imageWatermarkStates[index]=true;
+          formState.imageWatermarkModes[index]="unknown";
         }else{
+          formState.imageWatermarkedSources[index]=null;
           formState.images[index]=rotatedClean;
           formState.imageWatermarkStates[index]=false;
           formState.imageWatermarkModes[index]="original";
@@ -829,9 +858,10 @@ function wireImageControls(p, formState){
       formState.images.forEach((image, index)=>{
         const box = document.createElement("div");
         const state=formState.imageWatermarkStates[index]===true;
-        const watermarkMode=state
-          ? (formState.imageWatermarkModes[index]==="website" ? "website" : "full")
-          : "original";
+        const storedMode=formState.imageWatermarkModes[index];
+        const watermarkMode=!state ? "original"
+          : storedMode==="website" || storedMode==="full" ? storedMode
+          : "unknown";
         const cleanAvailable=Boolean(formState.imageCleanSources[index]);
 
         box.className = "image-preview-box";
@@ -845,13 +875,7 @@ function wireImageControls(p, formState){
           <div class="owner-only image-preview-watermark-actions">
             <span class="image-watermark-state ${
               state ? "with-mark" : "without-mark"
-            }">${
-              watermarkMode==="website"
-                ? "CTA + QR only"
-                : watermarkMode==="full"
-                  ? "Logo + CTA + QR"
-                  : "Original"
-            }</span>
+            }">${appContext.watermarkChoiceLabel(watermarkMode)}</span>
 
             <button type="button"
                     class="image-preview-watermark-btn"
@@ -875,7 +899,7 @@ function wireImageControls(p, formState){
               Original
             </button>
 
-            ${state && cleanAvailable ? `<button type="button" class="image-preview-watermark-btn" data-move-watermark>Move watermark</button>` : ""}
+            ${state && cleanAvailable && watermarkMode!=="unknown" ? `<button type="button" class="image-preview-watermark-btn" data-move-watermark>Move watermark</button>` : ""}
 
             <span class="image-preview-action-divider" aria-hidden="true"></span>
 
@@ -915,7 +939,7 @@ function wireImageControls(p, formState){
 
           <button type="button" class="image-remove" title="Remove image">×</button>`;
 
-        if(state && cleanAvailable) enableWatermarkPlacement(box,index,watermarkMode);
+        if(state && cleanAvailable && watermarkMode!=="unknown") enableWatermarkPlacement(box,index,watermarkMode);
 
         box.querySelector(".image-remove").addEventListener("pointerdown", e=>e.stopPropagation());
         box.querySelector(".image-remove").addEventListener("click", e=>{

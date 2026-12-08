@@ -12,6 +12,21 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
+## Development 2026-12-08-v03 · Per-photo watermark choice
+
+Owner Add/Edit keeps CTA + QR only and Logo + CTA + QR on each photo after save and reopen. The choice is stored on `card_image_variants.watermark_style`. Original clears it. A watermarked photo saved before the column existed has a null style, so Edit shows Watermarked and a later save that does not pick a style leaves that null in place. Rotate, PSA privacy and banner move use the saved or chosen style. Bulk reapply regenerates only photos that already have a style, so an unknown photo does not gain the corner logo. Lots and singles use the same editor. Previous version 2026-12-08-v02.
+
+Shared migration `20261208040908` (`add_card_image_variants_watermark_style`) was applied and verified before this release. The column is nullable text with no default. The check allows null, `full` or `website`. All 5,022 existing rows were null. RLS, policies and grants were unchanged. This release records that SQL and does not run it again.
+
+The watermark fixture covers a mixed save, null style preservation, Edit reopen labels, the variant upsert, and bulk reapply. `npm run validate` is recorded by the release workflow. Interactive desktop, mobile and Safari owner sessions were not exercised.
+
+Refactoring:
+- Reviewed: watermark upload, Edit reload, rotate, PSA privacy, banner move and bulk reapply.
+- Refactoring performed: One style helper decides what is saved, redrawn or labeled.
+- Reason: Those paths were each assuming a watermarked photo meant Logo + CTA + QR.
+- Files affected: `dev/src/features/media/images.js`, `dev/src/features/owner/forms.js`, `dev/src/features/owner/editor.js`, `dev/src/features/owner/image-maintenance.js`, `dev/src/services/catalogue.js`.
+- Deferred refactoring: None for this change.
+
 ## Development 2026-12-08-v02 · Inventory Tools overview stays put
 
 The Owner Overview stays above the four Inventory Tools cards on Bulk Edit, Data Quality, eBay, Records, invoices, unassigned owners and Settings. eBay uses the same page heading style as the other tools. The Records Buyer Messages tab is removed. `#/inventory-tools?mode=activity&sub=buyer-messages` opens eBay Messages. Previous version 2026-12-08-v01. No SQL.

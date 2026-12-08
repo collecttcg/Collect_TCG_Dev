@@ -696,6 +696,29 @@ function cardStorageExtensionForMime(mime){
     return "jpg";
   }
 
+function watermarkRenderStyle(mode){
+    return mode==="website" ? "website" : mode==="full" ? "full" : "";
+  }
+
+function watermarkStyleToSave(mode,active){
+    if(active!==true) return null;
+    return mode==="website" ? "website" : mode==="full" ? "full" : null;
+  }
+
+function watermarkModeForSavedPhoto(imageUrl,stored){
+    if(!stored || stored.watermarked_url!==imageUrl) return "original";
+    return stored.watermark_style==="website" ? "website"
+      : stored.watermark_style==="full" ? "full"
+      : "unknown";
+  }
+
+function watermarkChoiceLabel(mode){
+    return mode==="website" ? "CTA + QR only"
+      : mode==="full" ? "Logo + CTA + QR"
+      : mode==="unknown" ? "Watermarked"
+      : "Original";
+  }
+
 async function uploadPendingCardImage(dataUrl,index){
     if(!appContext.requireOwner("upload card image")) throw new Error("Owner login required");
 
@@ -818,10 +841,15 @@ async function prepareCardImagesForStorage(formState,onProgress){
       ? formState.imageWatermarkStates.slice(0,originalImages.length)
       : [];
 
+    const modes=Array.isArray(formState?.imageWatermarkModes)
+      ? formState.imageWatermarkModes.slice(0,originalImages.length)
+      : [];
+
     while(cleanSources.length<originalImages.length) cleanSources.push(null);
     while(watermarkedSources.length<originalImages.length) watermarkedSources.push(null);
     while(variantKeys.length<originalImages.length) variantKeys.push(appContext.newCardImageVariantKey());
     while(states.length<originalImages.length) states.push(false);
+    while(modes.length<originalImages.length) modes.push("");
 
     // Every reversible image needs a persistent clean source. For a legacy
     // photo without stored metadata, treat the currently stored image as the
@@ -869,14 +897,16 @@ async function prepareCardImagesForStorage(formState,onProgress){
         return resolvedClean[index] || resolveSource(image);
       });
 
-      const variantRecords=resultImages.map((_,index)=>({
-        image_key:variantKeys[index] || appContext.newCardImageVariantKey(),
-        original_url:resolvedClean[index],
-        watermarked_url:resolvedWatermarked[index] || "",
-        active_variant:states[index]===true && resolvedWatermarked[index]
-          ? "watermarked"
-          : "original"
-      }));
+      const variantRecords=resultImages.map((_,index)=>{
+        const active=states[index]===true && Boolean(resolvedWatermarked[index]);
+        return {
+          image_key:variantKeys[index] || appContext.newCardImageVariantKey(),
+          original_url:resolvedClean[index],
+          watermarked_url:resolvedWatermarked[index] || "",
+          active_variant:active ? "watermarked" : "original",
+          watermark_style:watermarkStyleToSave(modes[index],active)
+        };
+      });
 
       return {
         images:resultImages,
@@ -971,7 +1001,7 @@ function setupCardImageRecovery(){
     },true);
   }
 
-  Object.assign(appContext,{isNearWhiteBackgroundPixel,createTransparentWatermarkLogo,loadWatermarkLogo,loadWebsiteWatermarkBanner,drawWebsiteWatermarkCta,websiteWatermarkBounds,drawWebsiteWatermark,drawWatermark,shouldApplySoldDownloadWatermark,drawSoldDownloadWatermark,canvasToBlob,loadImageElementFromSource,renderSoldDownloadBlob,renderCardImage,renderWatermarkedImage,rotateCardImageSource,loadImageFromDataUrl,normalizedImageMime,imageExtensionMatchesMime,verifyImageDecodes,validateOwnerImageFile,resizeImageFile,processCardImageUrl,applyWatermarkToCardImageSource,applyWebsiteWatermarkToCardImageSource,watermarkImageUrl,applyPsaPrivacyMaskToCardImageSource,isPendingCardImage,dataUrlToImageBlob,cardStorageExtensionForMime,uploadPendingCardImage,removeCardStoragePaths,cardStoragePathFromUrl,prepareCardImagesForStorage,cleanupRemovedCardStorageImages,cardImageStorageErrorText,setupCardImageRecovery});
+  Object.assign(appContext,{isNearWhiteBackgroundPixel,createTransparentWatermarkLogo,loadWatermarkLogo,loadWebsiteWatermarkBanner,drawWebsiteWatermarkCta,websiteWatermarkBounds,drawWebsiteWatermark,drawWatermark,shouldApplySoldDownloadWatermark,drawSoldDownloadWatermark,canvasToBlob,loadImageElementFromSource,renderSoldDownloadBlob,renderCardImage,renderWatermarkedImage,rotateCardImageSource,loadImageFromDataUrl,normalizedImageMime,imageExtensionMatchesMime,verifyImageDecodes,validateOwnerImageFile,resizeImageFile,processCardImageUrl,applyWatermarkToCardImageSource,applyWebsiteWatermarkToCardImageSource,watermarkImageUrl,applyPsaPrivacyMaskToCardImageSource,isPendingCardImage,dataUrlToImageBlob,cardStorageExtensionForMime,watermarkRenderStyle,watermarkStyleToSave,watermarkModeForSavedPhoto,watermarkChoiceLabel,uploadPendingCardImage,removeCardStoragePaths,cardStoragePathFromUrl,prepareCardImagesForStorage,cleanupRemovedCardStorageImages,cardImageStorageErrorText,setupCardImageRecovery});
 }
 
 /** State and event initialization; called in preserved startup order. */
