@@ -1,5 +1,5 @@
 name: Development Release
-# 2026-12-08-v02 — Keep the Inventory Tools overview on every tab.
+# 2026-12-08-v03 — Keep each photo's watermark style.
 on:
   workflow_dispatch:
   push:
@@ -55,9 +55,9 @@ jobs:
           grep -q '/dev/collections/one-piece-carddass-hyper-battle/' dev/sitemap.xml
       - name: Create and verify packages
         env:
-          RELEASE_VERSION: 2026-12-08-v02
-          PREVIOUS_VERSION: 2026-12-08-v01
-          PREVIOUS_COMMIT: b48eaee78a0b81f7038e05bcdbcf9b21f6596b03
+          RELEASE_VERSION: 2026-12-08-v03
+          PREVIOUS_VERSION: 2026-12-08-v02
+          PREVIOUS_COMMIT: d1d37cac628014bbdaecc0ab8fde63870d455e8f
         run: |
           set -euo pipefail
           rm -rf .release-patch release
@@ -74,35 +74,35 @@ jobs:
       - name: Upload packages
         uses: actions/upload-artifact@v4
         with:
-          name: Collect-TCG-Dev-2026-12-08-v02-packages
+          name: Collect-TCG-Dev-2026-12-08-v03-packages
           path: |
-            release/Collect-TCG-Dev-2026-12-08-v02-full.zip
-            release/Collect-TCG-Dev-2026-12-08-v01-to-2026-12-08-v02-patch.zip
+            release/Collect-TCG-Dev-2026-12-08-v03-full.zip
+            release/Collect-TCG-Dev-2026-12-08-v02-to-2026-12-08-v03-patch.zip
             release/checksums.txt
           if-no-files-found: error
           retention-days: 30
       - name: Record immutable release manifest
         run: |
           set -euo pipefail
-          MANIFEST='release-manifests/2026-12-08-v02.txt'
+          MANIFEST='release-manifests/2026-12-08-v03.txt'
           test ! -e "$MANIFEST"
           {
-            echo 'Version: 2026-12-08-v02'
-            echo 'Previous version: 2026-12-08-v01'
+            echo 'Version: 2026-12-08-v03'
+            echo 'Previous version: 2026-12-08-v02'
             echo "Source commit: $(git rev-parse HEAD)"
-            echo 'Purpose: Keep the Owner Overview on every Inventory Tools tab and remove the duplicate Buyer Messages tab.'
-            echo 'Full ZIP: Collect-TCG-Dev-2026-12-08-v02-full.zip'
-            echo 'Patch ZIP: Collect-TCG-Dev-2026-12-08-v01-to-2026-12-08-v02-patch.zip'
-            echo 'Changed files: Inventory Tools eBay, invoice, unassigned and Records navigation, cache references, baseline and release workflow.'
-            echo 'SQL required: None.'
-            echo 'Validation: npm run validate; Inventory Tools desktop and mobile Chromium fixture including eBay, invoices, storage and the buyer-messages redirect; public owner-tool boundary; invoice, Newly Added, SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.'
-            echo 'Validation limitations: Inventory Tools checks use synthetic cards. Native Safari and a live owner session were not exercised. Owner tools remain desktop-only under the existing 800px owner gate.'
+            echo 'Purpose: Keep each photo watermark choice when a listing is reopened.'
+            echo 'Full ZIP: Collect-TCG-Dev-2026-12-08-v03-full.zip'
+            echo 'Patch ZIP: Collect-TCG-Dev-2026-12-08-v02-to-2026-12-08-v03-patch.zip'
+            echo 'Changed files: Owner image save and edit reload, watermark style migration record, cache references, baseline and release workflow.'
+            echo 'SQL required: None in this release. Shared column watermark_style was already applied as 20261208040908.'
+            echo 'Validation: npm run validate; per-photo watermark save, reopen, upsert and bulk reapply fixtures; Inventory Tools, invoice, Newly Added, SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.'
+            echo 'Validation limitations: Watermark checks use synthetic image URLs. Native Safari and a live owner session were not exercised.'
             echo
             cat release/checksums.txt
           } > "$MANIFEST"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add "$MANIFEST"
-          git commit -m 'Development 2026-12-08-v02: record package validation'
+          git commit -m 'Development 2026-12-08-v03: record package validation'
           git pull --rebase origin main
           git push

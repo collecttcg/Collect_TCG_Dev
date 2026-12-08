@@ -73,7 +73,8 @@ async function openEditModal(card){
           key:stored.image_key,
           original:stored.original_url,
           watermarked:stored.watermarked_url||null,
-          active:stored.watermarked_url===image ? true : false
+          active:stored.watermarked_url===image ? true : false,
+          mode:appContext.watermarkModeForSavedPhoto(image,stored)
         };
       }
 
@@ -83,7 +84,8 @@ async function openEditModal(card){
         key:appContext.newCardImageVariantKey(),
         original:image,
         watermarked:null,
-        active:false
+        active:false,
+        mode:"original"
       };
     });
 
@@ -94,6 +96,7 @@ async function openEditModal(card){
       imageWatermarkedSources: mappedVariants.map(v=>v.watermarked),
       imageVariantKeys: mappedVariants.map(v=>v.key),
       imageWatermarkStates: mappedVariants.map(v=>v.active),
+      imageWatermarkModes: mappedVariants.map(v=>v.mode),
       watermarkEnabled:false,
       processingImages: 0,
       grading: Array.isArray(card.grading) ? card.grading.map(g=>({

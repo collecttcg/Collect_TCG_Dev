@@ -50,6 +50,7 @@ async function switchCardWatermarkVariant(card,target,onProgress){
             : await appContext.applyWatermarkToCardImageSource(original,1800,0.94);
           const stored=await appContext.uploadPendingCardImage(processed,i);
           variant.watermarked_url=stored.url;
+          variant.watermark_style=target==="website" ? "website" : "full";
           newlyUploadedPaths.push(stored.path);
           if(previousWatermarked){
             const oldPath=appContext.cardStoragePathFromUrl(previousWatermarked);
@@ -58,6 +59,7 @@ async function switchCardWatermarkVariant(card,target,onProgress){
         }
 
         variant.active_variant=target==="original" ? "original" : "watermarked";
+        if(target==="original") variant.watermark_style=null;
         prepared.push(variant);
 
         if(typeof onProgress==="function") onProgress(i+1,currentImages.length);
@@ -165,7 +167,18 @@ async function reapplyCardWatermarkVariants(card,onProgress){
         if(!original) throw new Error(`Original image unavailable for image ${i+1}`);
 
         const previousWatermarked=appContext.safeHttpUrl(variant.watermarked_url)||"";
-        const processed=await appContext.applyWatermarkToCardImageSource(original,1800,0.94);
+        const style=variant.watermark_style==="website" ? "website"
+          : variant.watermark_style==="full" ? "full"
+          : "";
+        if(!style){
+          variant.watermark_style=null;
+          prepared.push(variant);
+          if(typeof onProgress==="function") onProgress(i+1,currentImages.length);
+          continue;
+        }
+        const processed=style==="website"
+          ? await appContext.applyWebsiteWatermarkToCardImageSource(original,1800,0.94)
+          : await appContext.applyWatermarkToCardImageSource(original,1800,0.94);
         const stored=await appContext.uploadPendingCardImage(processed,i);
 
         newlyUploadedPaths.push(stored.path);
@@ -175,6 +188,7 @@ async function reapplyCardWatermarkVariants(card,onProgress){
         }
 
         variant.watermarked_url=stored.url;
+        variant.watermark_style=style;
         prepared.push(variant);
 
         if(typeof onProgress==="function") onProgress(i+1,currentImages.length);
@@ -473,8 +487,8 @@ function renderImageReprocessPage(fromBulkEdit=false){
       }
 
       const ok=confirm(
-        `Reapply the current logo + website watermark to ${eligibleCount} card listing${eligibleCount===1?"":"s"}?\n\n`+
-        `This regenerates each watermarked copy from its saved original image. You do not need to re-upload the pictures. Clean originals are not modified.`
+        `Reapply each photo's saved watermark style to ${eligibleCount} card listing${eligibleCount===1?"":"s"}?\n\n`+
+        `Logo + CTA + QR and CTA + QR only are regenerated from the clean original. Photos with no saved style are left unchanged. Clean originals are not modified.`
       );
       if(!ok) return;
 

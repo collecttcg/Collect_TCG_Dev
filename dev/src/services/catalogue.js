@@ -470,7 +470,7 @@ async function fetchOwnerCardImageVariants(cardId){
 
     const {data,error}=await appContext.supabaseClient
       .from("card_image_variants")
-      .select("card_id,image_key,original_url,watermarked_url,active_variant")
+      .select("card_id,image_key,original_url,watermarked_url,active_variant,watermark_style")
       .eq("card_id",id);
 
     if(error){
@@ -482,7 +482,8 @@ async function fetchOwnerCardImageVariants(cardId){
       image_key:String(row.image_key||"").slice(0,80),
       original_url:appContext.safeHttpUrl(row.original_url)||"",
       watermarked_url:appContext.safeHttpUrl(row.watermarked_url)||"",
-      active_variant:row.active_variant==="watermarked" ? "watermarked" : "original"
+      active_variant:row.active_variant==="watermarked" ? "watermarked" : "original",
+      watermark_style:row.watermark_style==="website" ? "website" : row.watermark_style==="full" ? "full" : null
     })).filter(row=>row.image_key && row.original_url);
   }
 
@@ -503,6 +504,9 @@ async function saveOwnerCardImageVariants(cardId,variantRecords){
       original_url:appContext.safeHttpUrl(v.original_url)||"",
       watermarked_url:appContext.safeHttpUrl(v.watermarked_url)||null,
       active_variant:v.active_variant==="watermarked" ? "watermarked" : "original",
+      watermark_style:v.active_variant==="watermarked"
+        ? (v.watermark_style==="website" ? "website" : v.watermark_style==="full" ? "full" : null)
+        : null,
       updated_at:new Date().toISOString()
     })).filter(v=>v.image_key && v.original_url);
 
