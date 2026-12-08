@@ -1,0 +1,13 @@
+Version: 2026-12-08-v03
+Previous version: 2026-12-08-v02
+Source commit: 251cc6d84b8da097885392260d11102178689af0
+Purpose: Keep each photo watermark choice when a listing is reopened.
+Full ZIP: Collect-TCG-Dev-2026-12-08-v03-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-12-08-v02-to-2026-12-08-v03-patch.zip
+Changed files: Owner image save and edit reload, watermark style migration record, cache references, baseline and release workflow.
+SQL required: None in this release. Shared column watermark_style was already applied as 20261208040908.
+Validation: npm run validate; per-photo watermark save, reopen, upsert and bulk reapply fixtures; Inventory Tools, invoice, Newly Added, SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.
+Validation limitations: Watermark checks use synthetic image URLs. Native Safari and a live owner session were not exercised.
+
+709ef731de2488b34ce17103b5b736e1d0f83c0a8f32b0d553d1f4b7b2c8db27  release/Collect-TCG-Dev-2026-12-08-v03-full.zip
+c04c85db7421b419feccb722f59b4d8a3fc6c7b7e837a54d234e29aa66e502b7  release/Collect-TCG-Dev-2026-12-08-v02-to-2026-12-08-v03-patch.zip
