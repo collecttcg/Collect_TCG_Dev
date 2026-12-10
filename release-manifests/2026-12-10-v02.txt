@@ -1,0 +1,13 @@
+Version: 2026-12-10-v02
+Previous version: 2026-12-10-v01
+Source commit: 5ddc6e5b3fbe565c7f094d29b91851d01979c804
+Purpose: Replace the default Insights dashboard with four figures and recent card activity.
+Full ZIP: Collect-TCG-Dev-2026-12-10-v02-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-12-10-v01-to-2026-12-10-v02-patch.zip
+Changed files: Insights page, dashboard, stylesheet and browser fixture, module cache references, baseline and release workflow.
+SQL required: None.
+Validation: npm run validate; Insights overview and report disclosure fixtures; Inventory Tools, invoice, Newly Added, SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.
+Validation limitations: Insights browser checks use synthetic data. Native Safari and a live owner session were not exercised.
+
+f000f941d383bfe98c1b45bff23fec5b174cc564c91ab6424380bea3efd0b327  release/Collect-TCG-Dev-2026-12-10-v02-full.zip
+c59a33444dd75211199903e80013dfa765f84a04a189e7ff46753baa2e15d634  release/Collect-TCG-Dev-2026-12-10-v01-to-2026-12-10-v02-patch.zip
