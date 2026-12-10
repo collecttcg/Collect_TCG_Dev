@@ -1,0 +1,13 @@
+Version: 2026-12-10-v03
+Previous version: 2026-12-10-v02
+Source commit: 34ccdd7d4bf6d250a0f2b463b4faa0fc87fc8a25
+Purpose: Remove the shopping Compare feature across desktop and mobile.
+Full ZIP: Collect-TCG-Dev-2026-12-10-v03-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-12-10-v02-to-2026-12-10-v03-patch.zip
+Changed files: Card tiles, Compare module removal, card details, pricing, related cards, inventory, catalogue, theme, entry points, release checks and baseline.
+SQL required: None.
+Validation: npm run validate; Insights overview and report disclosure fixtures; Inventory Tools, invoice, Newly Added, SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.
+Validation limitations: Insights browser checks use synthetic data. Native Safari and a live owner session were not exercised.
+
+71187790a1c59bbabf40b1783ca93960ea75ae8881cd521cef5bf7473b2e5739  release/Collect-TCG-Dev-2026-12-10-v03-full.zip
+003b47002e5173bbd285ea8f40ee963590a41a85bdc7a4b3ed8942978c7bd96c  release/Collect-TCG-Dev-2026-12-10-v02-to-2026-12-10-v03-patch.zip
