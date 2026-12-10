@@ -1865,46 +1865,6 @@
     "originalLine": 30547
   },
   {
-    "name": "isCompareSelected",
-    "file": "src/features/cards/compare.js",
-    "originalLine": 30610
-  },
-  {
-    "name": "compareSelectedCards",
-    "file": "src/features/cards/compare.js",
-    "originalLine": 30614
-  },
-  {
-    "name": "updateCompareTray",
-    "file": "src/features/cards/compare.js",
-    "originalLine": 30621
-  },
-  {
-    "name": "toggleCompareCard",
-    "file": "src/features/cards/compare.js",
-    "originalLine": 30647
-  },
-  {
-    "name": "compareGradeLabel",
-    "file": "src/features/cards/compare.js",
-    "originalLine": 30668
-  },
-  {
-    "name": "comparePriceText",
-    "file": "src/features/cards/compare.js",
-    "originalLine": 30675
-  },
-  {
-    "name": "closeCompareModal",
-    "file": "src/features/cards/compare.js",
-    "originalLine": 30683
-  },
-  {
-    "name": "renderCompareModal",
-    "file": "src/features/cards/compare.js",
-    "originalLine": 30692
-  },
-  {
     "name": "relatedCardHTML",
     "file": "src/features/cards/tiles.js",
     "originalLine": 30757

@@ -54,7 +54,7 @@ test('Related Cards preserve availability/diversity while prioritizing stronger 
  assert.ok(ranked.findIndex(card=>card.id==='same-event') < ranked.findIndex(card=>card.id==='generic'));
 });
 test('feature registry has no missing cross-module dependencies',()=>{
- const a=app();const map=JSON.parse(fs.readFileSync(new URL('../docs/function-map.json',import.meta.url),'utf8'));for(const row of map)assert.equal(typeof a[row.name],'function',row.name);assert.equal(map.length,667);
+ const a=app();const map=JSON.parse(fs.readFileSync(new URL('../docs/function-map.json',import.meta.url),'utf8'));for(const row of map)assert.equal(typeof a[row.name],'function',row.name);assert.equal(map.length,659);
 });
 
 test('critical retained features remain registered and their public intents remain available',()=>{
@@ -506,7 +506,6 @@ test('2026-09-25-v06 visitor UX keeps discovery, recovery, sharing and keyboard 
  const filtering=source('../dev/src/features/inventory/filtering.js');
  const details=source('../dev/src/features/cards/details.js');
  const home=source('../dev/src/features/content/home.js');
- const compare=source('../dev/src/features/cards/compare.js');
 
  assert.match(inventory,/id="pillFilterSummary"/);
  assert.match(inventory,/id="inventoryResultCount"/);
@@ -519,9 +518,6 @@ test('2026-09-25-v06 visitor UX keeps discovery, recovery, sharing and keyboard 
  assert.match(details,/detailsLastFocusedElement/);
  assert.match(home,/premiumShelf\("Recently Viewed"/);
  assert.match(home,/source:"recently-viewed"/);
- assert.match(compare,/function handleCompareModalKeydown\(event\)/);
- assert.match(compare,/event\.key==="Escape"/);
- assert.match(compare,/compareCloseBtn/);
 });
 
 

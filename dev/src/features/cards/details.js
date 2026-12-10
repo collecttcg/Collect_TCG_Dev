@@ -1,6 +1,14 @@
 import { createModalKeyboardController } from './modal-keyboard.js?v=2026-09-25-v07';
 /** Module: features/cards/details. Shared dependencies are explicit on appContext. */
 export function register(appContext){
+function cardGradeConditionLabel(card){
+    const grades=appContext.validGradingEntries(card);
+    if(grades.length) return appContext.gradingSummaryLabel(card);
+    if(appContext.effectiveFormat(card)==="Sealed") return "Sealed";
+    return appContext.CONDITION_LABEL[card.condition]||card.condition||"—";
+  }
+
+
 function syncDetailsStatusCornerToVisibleImage(){
     const stage=appContext.detailsMount?.querySelector(".detail-slider-stage");
     const img=stage?.querySelector(".detail-slider-image");
@@ -670,7 +678,7 @@ async function createPublicCardSharePreviewBlob(card){
 
     ctx.fillStyle="#9da0aa";
     ctx.font="500 31px Arial,sans-serif";
-    ctx.fillText([card.card_code,card.year,appContext.compareGradeLabel(card)].filter(Boolean).join(" · "),70,1255);
+    ctx.fillText([card.card_code,card.year,cardGradeConditionLabel(card)].filter(Boolean).join(" · "),70,1255);
 
     ctx.fillStyle="#e3b341";
     ctx.font="800 50px Arial,sans-serif";
@@ -754,7 +762,7 @@ function contactCardReferenceLines(card){
     if(!card) return [];
 
     const status=appContext.canonicalAvailability(card.availability);
-    const gradeCondition=appContext.compareGradeLabel(card);
+    const gradeCondition=cardGradeConditionLabel(card);
     const prices=appContext.orderedCardPrices(card);
     const priceText=status==="Collection (NFS)"
       ? "NOT FOR SALE"
@@ -1927,24 +1935,6 @@ document.addEventListener("click",e=>{
   });
 
 appContext.$("detailsWhatsAppBtn").addEventListener("click",appContext.shareCurrentCardWhatsApp);
-
-appContext.$("compareOpenBtn").addEventListener("click",appContext.renderCompareModal);
-
-appContext.$("compareClearBtn").addEventListener("click",()=>{
-    appContext.closeCompareModal({clearSelection:true});
-  });
-
-appContext.$("compareCloseBtn").addEventListener("click",()=>{
-    appContext.closeCompareModal({clearSelection:true});
-  });
-
-appContext.$("compareOverlay").addEventListener("click",e=>{
-    if(e.target===appContext.$("compareOverlay")){
-      appContext.closeCompareModal({clearSelection:true});
-    }
-  });
-
-
 
 appContext.$("detailsDownloadBtn").addEventListener("click", ()=>{
     const card = appContext.getDetailsCard();

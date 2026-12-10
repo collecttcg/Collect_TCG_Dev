@@ -196,10 +196,3 @@ function getRelatedCards(card, limit = 4, options = {}){
 
   Object.assign(appContext,{relatedCardNameTokens,relatedCardNamesMatch,relatedSeriesTokens,relatedSeriesAffinity,relatedGradeAffinity,relatedCardIdentityKey,getRelatedCards});
 }
-
-/** State and event initialization; called in preserved startup order. */
-export function initialize(appContext,runtime){
-  appContext.COMPARE_MAX = 4;
-
-  appContext.compareSelectedIds = new Set();
-}

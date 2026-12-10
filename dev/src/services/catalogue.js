@@ -710,8 +710,6 @@ async function deleteListingPermanently(card){
     // Remove stale local references immediately.
     appContext.cards=appContext.cards.filter(c=>String(c.id)!==id);
     appContext.invalidateCardLookup();
-    appContext.compareSelectedIds.delete(id);
-    appContext.updateCompareTray();
 
     const favorites=appContext.getFavoriteIds();
     if(favorites.delete(id)) appContext.saveFavoriteIds(favorites);

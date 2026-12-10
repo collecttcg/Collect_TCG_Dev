@@ -12,6 +12,10 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
+## Development 2026-12-10-v03 · Remove shopping Compare
+
+Retires the card tile Compare control, selection tray, comparison modal, keyboard handlers and selection state across desktop and mobile. Favorites, card details and image export grade/condition labels are retained. No SQL required. Replaces 2026-12-10-v02.
+
 ## Production promotion of Dev 2026-12-10-v02
 
 Production 2026-12-10-v02 promotes the Owner Insights redesign from Dev `5ddc6e5b3fbe565c7f094d29b91851d01979c804` over Production 2026-12-10-v01. Release run 48491136512 passed the mobile and desktop Chromium fixtures, public access guard, package integrity checks and deployed file checks. Production main and production-last-known-good matched at `35f94a0e6bdacff959c31c661c563fffb11226da` after release. No SQL required. Native Safari and a live Owner session were not exercised.

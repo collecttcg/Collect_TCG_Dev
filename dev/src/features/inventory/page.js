@@ -975,7 +975,6 @@ function renderInventoryPage(scope = "inventory"){
       appContext.wireShimmer(grid);
       requestAnimationFrame(()=>maybeShowFavoriteDiscoveryHint(grid));
 
-      appContext.updateCompareTray();
       if(appContext.isOwnerMode() && appContext.listingAvailabilityScope==="reserved"){
         appContext.refreshOwnerReservedAgeUI(false);
       }

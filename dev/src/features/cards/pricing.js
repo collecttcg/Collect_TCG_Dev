@@ -98,12 +98,6 @@ function syncCurrencyEverywhere(currency=appContext.getPriceCurrencyPreference()
       }
     });
 
-    // If Compare is open, refresh its price order too.
-    const compareOverlay=appContext.$("compareOverlay");
-    if(compareOverlay && !compareOverlay.hidden && appContext.compareSelectedCards().length>=2){
-      appContext.renderCompareModal();
-    }
-
     window.dispatchEvent(new CustomEvent("collecttcg:pricecurrencychange",{
       detail:{currency:safe}
     }));

@@ -94,7 +94,6 @@ function setupMobilePullToRefresh(){
       if(!isMobile() || refreshing || shell.scrollTop>0) return false;
       if(modalIsOpen("detailsOverlay") ||
          modalIsOpen("modalOverlay") ||
-         modalIsOpen("compareOverlay") ||
          modalIsOpen("imageLightbox") ||
          modalIsOpen("videoOverlay")) return false;
       if(document.body.classList.contains("mobile-filter-open")) return false;

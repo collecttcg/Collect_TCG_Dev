@@ -41,7 +41,7 @@ function cardTileHTML(c, renderIndex=999){
 
     const seriesText = appContext.normalizeStoredLabel(c.series || "");
     return `
-      <div class="card ${shimmer ? "shimmer" : ""} ${appContext.isCompareSelected(c.id) ? "compare-selected" : ""} ${appContext.normalizeFilterValue(c.availability)==="collection (nfs)" ? "nfs-collection-card" : ""}" style="--stripe:${appContext.normalizeFilterValue(c.availability)==="collection (nfs)" ? "#a855f7" : color}" data-shimmer="${shimmer}" data-card-id="${appContext.escapeHtml(c.id)}" tabindex="0" role="button" aria-label="View details for ${appContext.escapeHtml(c.name)}">
+      <div class="card ${shimmer ? "shimmer" : ""} ${appContext.normalizeFilterValue(c.availability)==="collection (nfs)" ? "nfs-collection-card" : ""}" style="--stripe:${appContext.normalizeFilterValue(c.availability)==="collection (nfs)" ? "#a855f7" : color}" data-shimmer="${shimmer}" data-card-id="${appContext.escapeHtml(c.id)}" tabindex="0" role="button" aria-label="View details for ${appContext.escapeHtml(c.name)}">
         ${appContext.cardThumbHTML(c, renderIndex)}
         <div class="card-body clean-card-body">
           <div class="card-actions owner-only quick-card-actions">
@@ -85,13 +85,6 @@ function cardTileHTML(c, renderIndex=999){
                 ? `<span class="owner-hidden-listing-badge" title="Hidden from normal visitors">HIDDEN</span>`
                 : ""}
               <div class="card-title-actions">
-                <button type="button"
-                  class="compare-card-btn ${appContext.isCompareSelected(c.id) ? "active" : ""}"
-                  data-compare-id="${appContext.escapeHtml(c.id)}"
-                  aria-pressed="${appContext.isCompareSelected(c.id) ? "true" : "false"}"
-                  title="Compare ${appContext.escapeHtml(c.name)}">
-                  ⇄ <span>${appContext.isCompareSelected(c.id) ? "Selected" : "Compare"}</span>
-                </button>
                 <button type="button"
                   class="favorite-btn title-favorite-btn ${appContext.isFavorite(c.id) ? "active" : ""}"
                   data-favorite-id="${appContext.escapeHtml(c.id)}"
@@ -296,19 +289,6 @@ function wireCardActions(container){
           pillToggle.title=nextOpen?"Hide card metadata":"Show card metadata";
           pillRow.hidden=!nextOpen;
         }
-        return;
-      }
-
-      const compareBtn=e.target.closest(".compare-card-btn[data-compare-id]");
-      if(compareBtn){
-        e.stopPropagation();
-        const id=String(compareBtn.dataset.compareId||"");
-        const active=appContext.toggleCompareCard(id);
-        compareBtn.classList.toggle("active",active);
-        compareBtn.setAttribute("aria-pressed",active?"true":"false");
-        const label=compareBtn.querySelector("span");
-        if(label) label.textContent=active ? "Selected" : "Compare";
-        compareBtn.closest(".card")?.classList.toggle("compare-selected",active);
         return;
       }
 

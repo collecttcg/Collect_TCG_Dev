@@ -114,11 +114,8 @@ set -euo pipefail
 node --check dev/src/features/content/home.js
 node --check dev/src/features/content/information.js
 node --check dev/src/features/media/collage.js
-node --check dev/src/features/cards/compare.js
 grep -Fq 'premiumShelf("Recently Viewed"' dev/src/features/content/home.js
 grep -Fq 'source:"recently-viewed"' dev/src/features/content/home.js
-grep -q 'function handleCompareModalKeydown' dev/src/features/cards/compare.js
-grep -q 'compareLastFocusedElement' dev/src/features/cards/compare.js
 grep -q 'id="pillFilterSummary"' dev/src/features/inventory/page*.js
 grep -q 'function cardSearchScore' dev/src/features/inventory/filtering.js
 grep -q 'navigator.share' dev/src/features/cards/details.js
@@ -183,12 +180,9 @@ set -euo pipefail
 node --check dev/src/features/inventory/filtering.js
 node --check dev/src/features/content/home.js
 node --check dev/src/features/inventory/page.js
-node --check dev/src/features/cards/compare.js
 grep -Fq 'if(lifecycle!=="live") return false;' dev/src/features/inventory/filtering.js
 grep -Fq '.filter(c=>appContext.isLiveLifecycle(c) && appContext.cardMatchesListingScope(c,"inventory"))' dev/src/features/content/home.js
 grep -Fq 'const visibleCards=appContext.cards.filter(card=>appContext.isLiveLifecycle(card));' dev/src/features/inventory/page*.js
-grep -Fq '.filter(card=>card && appContext.isLiveLifecycle(card))' dev/src/features/cards/compare.js
-grep -Fq 'String(card.id)===safe && appContext.isLiveLifecycle(card)' dev/src/features/cards/compare.js
 
 echo "== Validate owner-only Hidden Listings page =="
 set -euo pipefail
