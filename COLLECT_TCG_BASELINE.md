@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `34ccdd7d4bf6d250a0f2b463b4faa0fc87fc8a25`.
-- Production latest non-baseline commit: `35f94a0e6bdacff959c31c661c563fffb11226da`.
-- Production rollback ref: `35f94a0e6bdacff959c31c661c563fffb11226da`.
-- Latest local release manifest: [`2026-12-10-v02`](release-manifests/2026-12-10-v02.txt) from `5ddc6e5b3fbe565c7f094d29b91851d01979c804`.
-- Latest local change: `34ccdd7d4bf6d250a0f2b463b4faa0fc87fc8a25` · Development 2026-12-10-v03: retire card comparison.
+- Development latest non-baseline commit: `6d1f929534f6c295458219dc41e2d261b29561f8`.
+- Production latest non-baseline commit: `a30734eda8dcd1ef24c3fcf3e9485bb6afc1efd1`.
+- Production rollback ref: `a30734eda8dcd1ef24c3fcf3e9485bb6afc1efd1`.
+- Latest local release manifest: [`2026-12-10-v03`](release-manifests/2026-12-10-v03.txt) from `34ccdd7d4bf6d250a0f2b463b4faa0fc87fc8a25`.
+- Latest local change: `6d1f929534f6c295458219dc41e2d261b29561f8` · Record verified Compare removal and restore validation script permissions.
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
