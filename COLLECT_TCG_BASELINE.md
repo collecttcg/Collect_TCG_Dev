@@ -12,6 +12,10 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
+## Production promotion of Development 2026-12-10-v03
+
+Production 2026-12-10-v03 promotes the shopping Compare removal over Production 2026-12-10-v02. Dev release run 48551379927 and Production run 48551932236 passed. Chromium fixtures at 390px and 1280px exercised Favorite and card opening and confirmed Compare controls were absent in both builds. Native Safari was not tested. Production deployed assets matched the release, both environments produced integrity-checked full and patch ZIPs, and the Production rollback branch matched main at `a30734eda8dcd1ef24c3fcf3e9485bb6afc1efd1`. No SQL required. The Dev release script runs via bash; its executable file mode was restored after packaging.
+
 ## Development 2026-12-10-v03 · Remove shopping Compare
 
 Retires the card tile Compare control, selection tray, comparison modal, keyboard handlers and selection state across desktop and mobile. Favorites, card details and image export grade/condition labels are retained. No SQL required. Replaces 2026-12-10-v02.
