@@ -80,25 +80,8 @@ async function renderInsightsPage(){
 
     appContext.view.innerHTML=`
       <div class="page-head insights-v4-page-head">
-        <div>
-          <div class="eyebrow">Owner analytics · V4</div>
-          <h2>Insights</h2>
-          <p>Simple buyer-interest analytics with clear recommendations, listing history and sale conversion data.</p>
-        </div>
-        <button type="button"
-                class="btn-ghost insights-reset-views-btn owner-only"
-                id="resetQualifiedViewsBtn">
-          Reset View Counts
-        </button>
+        <h2>Insights</h2>
       </div>
-
-      <nav class="insights-v4-tabs" id="insightsTabs" aria-label="Insights sections">
-        <button type="button" class="active" data-insights-tab="overview"><span>Overview</span><small>What is happening</small></button>
-        <button type="button" data-insights-tab="recommendations"><span>Recommendations</span><small>What to do next</small></button>
-        <button type="button" data-insights-tab="history"><span>Card History</span><small>Views, interest & price</small></button>
-        <button type="button" data-insights-tab="sales"><span>Sales</span><small>What converts</small></button>
-        <button type="button" data-insights-tab="health"><span>Health</span><small>Can I trust the data?</small></button>
-      </nav>
 
       <section class="insights-v4-filterbar">
         <div>
@@ -138,25 +121,41 @@ async function renderInsightsPage(){
 
       <div class="insights-v4-loading" id="insightsLoading">Loading analytics…</div>
 
-      <section class="insights-v4-tab-panel active" data-insights-panel="overview">
-        <div id="insightsOverview"></div>
-      </section>
+      <div id="insightsActivity" aria-label="Activity summary"></div>
+      <details class="insights-report-library">
+        <summary>Detailed reports</summary>
+        <nav class="insights-v4-tabs" id="insightsTabs" aria-label="Insights sections">
+          <button type="button" class="active" data-insights-tab="overview"><span>Overview</span><small>What is happening</small></button>
+          <button type="button" data-insights-tab="recommendations"><span>Recommendations</span><small>What to do next</small></button>
+          <button type="button" data-insights-tab="history"><span>Card History</span><small>Views, interest & price</small></button>
+          <button type="button" data-insights-tab="sales"><span>Sales</span><small>What converts</small></button>
+          <button type="button" data-insights-tab="health"><span>Health</span><small>Can I trust the data?</small></button>
+        </nav>
+        <section class="insights-v4-tab-panel active" data-insights-panel="overview">
+          <div id="insightsOverview"></div>
+        </section>
 
-      <section class="insights-v4-tab-panel" data-insights-panel="recommendations">
-        <div id="insightsRecommendations"></div>
-      </section>
+        <section class="insights-v4-tab-panel" data-insights-panel="recommendations">
+          <div id="insightsRecommendations"></div>
+        </section>
 
-      <section class="insights-v4-tab-panel" data-insights-panel="history">
-        <div id="insightsHistory"></div>
-      </section>
+        <section class="insights-v4-tab-panel" data-insights-panel="history">
+          <div id="insightsHistory"></div>
+        </section>
 
-      <section class="insights-v4-tab-panel" data-insights-panel="sales">
-        <div id="insightsSales"></div>
-      </section>
+        <section class="insights-v4-tab-panel" data-insights-panel="sales">
+          <div id="insightsSales"></div>
+        </section>
 
-      <section class="insights-v4-tab-panel" data-insights-panel="health">
-        <div id="insightsHealth"></div>
-      </section>
+        <section class="insights-v4-tab-panel" data-insights-panel="health">
+          <div id="insightsHealth"></div>
+          <button type="button"
+                  class="btn-ghost insights-reset-views-btn owner-only"
+                  id="resetQualifiedViewsBtn">
+            Reset View Counts
+          </button>
+        </section>
+      </details>
     `;
 
     const rangeSel=appContext.$("insightsRange");
@@ -656,6 +655,75 @@ async function renderInsightsPage(){
       const mostPhoto=rows.slice().sort((a,b)=>Number(b.overview_photo_interactions||0)-Number(a.overview_photo_interactions||0))[0];
       const mostContact=rows.slice().sort((a,b)=>b._contactIntent-a._contactIntent)[0];
 
+      const recentRows=state.recentQualifiedViews.filter(row=>appContext.getCardById(row.card_id));
+      function recentCard(row){
+        const card=appContext.getCardById(row.card_id);
+        if(!card) return "";
+
+        const image=appContext.getImages(card)[0]||"";
+        const views=Math.max(0,Number(row.views_in_period||0));
+        const visitors=Math.max(0,Number(row.unique_visitors||0));
+        const meta=appContext.insightRecentCardMeta(card);
+        const latest=(Array.isArray(state.latestQualifiedContext)?state.latestQualifiedContext:[]).find(item=>String(item.card_id)===String(card.id));
+        const country=latest?.country_code && /^[A-Z]{2}$/.test(latest.country_code) && latest.country_code!=="XX"
+          ? (appContext.visitorCountryName?.(latest.country_code)||latest.country_code)
+          : "Country unknown";
+        const device=latest?.device_type==="desktop"?"PC":latest?.device_type==="mobile"?"Mobile":"Device unknown";
+
+        const source=latest?.source_type==="Direct"?"Direct / no referrer":latest?.source_type||"Source unknown";
+
+        return `<button type="button"
+                        class="insights-recent-qualified-item"
+                        data-insights-open-card="${appContext.escapeHtml(card.id)}"
+                        aria-label="${appContext.escapeHtml(`Open details for ${card.name||"card"}`)}">
+          <span class="insights-recent-qualified-image">
+            ${image
+              ? `<img src="${appContext.escapeHtml(image)}" alt="" loading="lazy" decoding="async">`
+              : `<i aria-hidden="true">TCG</i>`}
+          </span>
+          <span class="insights-recent-qualified-copy">
+            <strong>${appContext.escapeHtml(card.name||"Untitled card")}</strong>
+            ${meta ? `<small>${appContext.escapeHtml(meta)}</small>` : ""}
+            <span>${appContext.escapeHtml(appContext.insightRecentViewTimeLabel(row.viewed_at))} · ${appContext.escapeHtml(country)} · ${appContext.escapeHtml(device)} · ${appContext.escapeHtml(source)}</span>
+          </span>
+          <span class="insights-recent-qualified-stats">
+            <strong>${views.toLocaleString()}</strong>
+            <small>${views===1?"view":"views"} · ${visitors.toLocaleString()} ${visitors===1?"visitor":"visitors"}</small>
+          </span>
+        </button>`;
+      }
+
+      const figures=[
+        ["Website visits",websiteVisits,"Sitewide sessions"],
+        ["Qualified card views",qualifiedViews,"Card open for 2+ seconds"],
+        ["Favorites added",state.engagementSupported?favorites:null,"Saves across selected cards"],
+        ["Contact actions",state.engagementSupported?contacts:null,"Tracked buyer contact intent"]
+      ];
+      appContext.$("insightsActivity").innerHTML=`
+        <dl class="insights-figures">${figures.map(([label,value,note])=>`
+          <div><dt>${label}</dt><dd>${value===null?"—":value.toLocaleString()}<small>${value===null?"Data unavailable":note}</small></dd></div>`).join("")}</dl>
+        <section class="insights-v4-card insights-recent-qualified-card">
+          <div class="insights-v4-card-head table-head">
+            <div>
+              <h3>Recently Viewed Cards</h3>
+              <span>Latest first · cards viewed for at least 2 seconds</span>
+            </div>
+            ${state.recentQualifiedViewsSupported
+              ? `<span class="insights-recent-qualified-count">${recentRows.length} in period</span>`
+              : ""}
+          </div>
+
+          ${
+            !state.recentQualifiedViewsSupported
+              ? `<div class="hint">Recent card activity is unavailable for this period.</div>`
+              : recentRows.length
+                ? `<div class="insights-recent-qualified-list">
+                    ${recentRows.slice(0,5).map(recentCard).join("")}
+                    ${recentRows.length>5 ? `<details class="insights-older-activity"><summary>Show ${recentRows.length-5} more cards</summary>${recentRows.slice(5).map(recentCard).join("")}</details>` : ""}
+                  </div>`
+                : `<div class="hint">No cards viewed for this period and filter selection.</div>`
+          }
+        </section>`;
       appContext.$("insightsOverview").innerHTML=`
         <div class="insights-v4-grid-2 insights-v4-traffic-primary">
           <section class="insights-v4-card">
@@ -938,62 +1006,7 @@ async function renderInsightsPage(){
           })() : `<div class="hint">Run <code>giveaway-growth-upgrade-migration.sql</code> to enable Giveaway Performance analytics.</div>`}
         </section>
 
-        <section class="insights-v4-card insights-recent-qualified-card">
-          <div class="insights-v4-card-head table-head">
-            <div>
-              <h3>Recently Viewed Cards</h3>
-              <span>Latest unique cards with a 2+ second Qualified Card View in this Insights period.</span>
-            </div>
-            ${state.recentQualifiedViewsSupported
-              ? `<span class="insights-recent-qualified-count">${state.recentQualifiedViews.length} shown</span>`
-              : ""}
-          </div>
 
-          ${
-            !state.recentQualifiedViewsSupported
-              ? `<div class="hint">Run <code>insights-recently-viewed-cards-migration.sql</code> in Supabase to enable this section.</div>`
-              : state.recentQualifiedViews.length
-                ? `<div class="insights-recent-qualified-list">
-                    ${state.recentQualifiedViews.map(row=>{
-                      const card=appContext.getCardById(row.card_id);
-                      if(!card) return "";
-
-                      const image=appContext.getImages(card)[0]||"";
-                      const views=Math.max(0,Number(row.views_in_period||0));
-                      const visitors=Math.max(0,Number(row.unique_visitors||0));
-                      const meta=appContext.insightRecentCardMeta(card);
-                      const latest=(Array.isArray(state.latestQualifiedContext)?state.latestQualifiedContext:[]).find(item=>String(item.card_id)===String(card.id));
-                      const country=latest?.country_code && /^[A-Z]{2}$/.test(latest.country_code) && latest.country_code!=="XX"
-                        ? (appContext.visitorCountryName?.(latest.country_code)||latest.country_code)
-                        : "Country unknown";
-                      const device=latest?.device_type==="desktop"?"PC":latest?.device_type==="mobile"?"Mobile":"Device unknown";
-
-                      const source=latest?.source_type==="Direct"?"Direct / no referrer":latest?.source_type||"Source unknown";
-
-                      return `<button type="button"
-                                      class="insights-recent-qualified-item"
-                                      data-insights-open-card="${appContext.escapeHtml(card.id)}"
-                                      aria-label="${appContext.escapeHtml(`Open details for ${card.name||"card"}`)}">
-                        <span class="insights-recent-qualified-image">
-                          ${image
-                            ? `<img src="${appContext.escapeHtml(image)}" alt="" loading="lazy" decoding="async">`
-                            : `<i aria-hidden="true">TCG</i>`}
-                        </span>
-                        <span class="insights-recent-qualified-copy">
-                          <strong>${appContext.escapeHtml(card.name||"Untitled card")}</strong>
-                          ${meta ? `<small>${appContext.escapeHtml(meta)}</small>` : ""}
-                          <span>${appContext.escapeHtml(appContext.insightRecentViewTimeLabel(row.viewed_at))} · ${appContext.escapeHtml(country)} · ${appContext.escapeHtml(device)} · ${appContext.escapeHtml(source)}</span>
-                        </span>
-                        <span class="insights-recent-qualified-stats">
-                          <strong>${views.toLocaleString()}</strong>
-                          <small>${views===1?"view":"views"} · ${visitors.toLocaleString()} ${visitors===1?"visitor":"visitors"}</small>
-                        </span>
-                      </button>`;
-                    }).join("")}
-                  </div>`
-                : `<div class="hint">No Qualified Card Views match the selected period and filters yet.</div>`
-          }
-        </section>
 
         <section class="insights-v4-card">
           <div class="insights-v4-card-head table-head insights-top-card-head">
@@ -1197,7 +1210,7 @@ async function renderInsightsPage(){
         }
       }
 
-      appContext.$("insightsOverview")?.querySelectorAll("[data-insights-open-card]").forEach(btn=>{
+      appContext.view.querySelectorAll("#insightsActivity [data-insights-open-card], #insightsOverview [data-insights-open-card]").forEach(btn=>{
         btn.addEventListener("click",()=>{
           const cardId=String(btn.dataset.insightsOpenCard||"").trim();
           if(!cardId) return;
@@ -1589,7 +1602,10 @@ async function renderInsightsPage(){
       });
     }
 
+    let refreshNumber=0;
     async function refresh(){
+      const request=++refreshNumber;
+      loading.textContent="Loading analytics…";
       loading.hidden=false;
 
       let startDate,endDate;
@@ -1640,6 +1656,7 @@ async function renderInsightsPage(){
         appContext.fetchSaleConversionSnapshots(),
         appContext.fetchFilteredQualifiedViewSeries(startDate,endDate,selectedStatus,selectedGame)
       ]);
+      if(request!==refreshNumber || !loading.isConnected) return;
 
       const engagementMap=new Map(engagement.rows.map(row=>[String(row.card_id||""),row]));
       const overviewPhotoMap=new Map(

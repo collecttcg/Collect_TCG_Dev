@@ -12,6 +12,12 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
+## Development 2026-12-10-v02 · Owner Insights overview
+
+The Owner Insights landing view shows website visits, qualified card views, favorites added, contact actions and Recently Viewed Cards. Five cards appear initially. Older activity and detailed reports expand on demand. Data Health contains the existing reset control. Existing filters, collection, authorization and database policies are retained. No SQL required. Release checks cover mobile and desktop Chromium fixtures. Native Safari and a live Owner session were not exercised.
+
+Production 2026-12-10-v01 promoted Dev 2026-12-10-v01 at `a6b5d8f86c41385c1653eebad9c3c900f2aa61e8` for the eBay condition wording. Production deployment and package checks passed in run 48461380557. Main and production-last-known-good matched at `951c19cff1d1bedf985f40a529fc2b09a4f8009a` after the release.
+
 ## Development 2026-12-10-v01 · eBay condition requests
 
 Generated Item Details invite buyers to identify an area of concern and request close-up photos or a short video to assess condition before purchase. Raw, graded and sealed descriptions retain their own disclosures. Copy-only change, no SQL. The release workflow records validation and package checksums in the immutable manifest. Native Safari and live eBay posting were not exercised.

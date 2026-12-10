@@ -23,7 +23,7 @@ export function register(appContext){
     const link=document.createElement("link");
     link.id="insights-dashboard-v14-styles";
     link.rel="stylesheet";
-    link.href="./src/styles/27-insights-dashboard.css?v=2026-09-29-v09";
+    link.href="./src/styles/27-insights-dashboard.css?v=2026-12-10-v02";
     document.head.appendChild(link);
   }
 
@@ -833,7 +833,7 @@ export function register(appContext){
         <div class="insights-v14-detail-body" data-insights-v14-group="audience"></div>
       </details>
       <details>
-        <summary><span>Discovery & campaigns</span><small>Search demand, giveaways and recently viewed cards</small></summary>
+        <summary><span>Discovery & campaigns</span><small>Search demand and giveaway activity</small></summary>
         <div class="insights-v14-detail-body" data-insights-v14-group="discovery"></div>
       </details>
       <details>
