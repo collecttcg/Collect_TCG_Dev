@@ -288,7 +288,7 @@ function ebayListingDescription(card){
       "Please review all photos carefully before purchasing, as the photos form part of the item description and condition assessment.",
       "Minor imperfections such as surface marks, edge/corner wear, print lines, factory defects, or other small flaws may not be fully visible in photos due to lighting, reflections, camera angle, or display differences.",
       ...conditionNotice,
-      "If condition is important to your purchase, please request additional photos or information before purchasing. We are happy to provide close-up photos where possible.",
+      "Condition can be subjective. If you’re concerned about scratches, wear, or other damage, please tell us which area you’d like to see. We can provide close-up photos or a short video where possible so you can judge the condition for yourself before buying.",
       "",
       "[NEGOTIATION]",
       "We welcome reasonable offers. However, please refrain from asking for our \"best price.\" If you wish to negotiate, kindly provide your best offer first.",

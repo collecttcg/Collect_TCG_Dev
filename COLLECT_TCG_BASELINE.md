@@ -12,6 +12,10 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
+## Development 2026-12-10-v01 · eBay condition requests
+
+Generated Item Details invite buyers to identify an area of concern and request close-up photos or a short video to assess condition before purchase. Raw, graded and sealed descriptions retain their own disclosures. Copy-only change, no SQL. The release workflow records validation and package checksums in the immutable manifest. Native Safari and live eBay posting were not exercised.
+
 ## Production promotion of Development 2026-12-08-v03
 
 Production 2026-12-08-v01 promotes this Development release (`251cc6d84b8da097885392260d11102178689af0`) over Production 2026-12-07-v01. The Owner Overview, four-group Inventory Tools, Buyer Messages redirect and per-photo watermark style are on Production. SQL status remains applied and verified (shared, applied 2026-12-08 before promotion). Production did not run the migration again.

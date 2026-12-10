@@ -771,7 +771,6 @@ test('Development v07 eBay descriptions include buyer-friendly condition disclos
   assert.match(raw,/photos form part of the item description and condition assessment/);
   assert.match(raw,/may not be fully visible in photos due to lighting, reflections, camera angle, or display differences/);
   assert.match(raw,/Raw card condition is a subjective assessment and does not guarantee any specific grade from PSA, BGS, CGC, or any other grading company\./);
-  assert.match(raw,/request additional photos or information before purchasing/);
   assert.match(raw,/Please ensure your delivery address is correct before completing your purchase\./);
   assert.doesNotMatch(raw,/holder\/slab/i);
   assert.doesNotMatch(raw,/Factory-sealed products/i);
@@ -786,6 +785,12 @@ test('Development v07 eBay descriptions include buyer-friendly condition disclos
   assert.match(sealed,/Factory-sealed products may have minor wear, dents, scratches, loose wrapping, or other imperfections to the outer packaging\./);
   assert.doesNotMatch(sealed,/Raw card condition is a subjective assessment/);
   assert.doesNotMatch(sealed,/holder\/slab/i);
+  for (const description of [raw, graded, sealed]) {
+    const details = description.split('[ITEM DETAILS]')[1].split('[NEGOTIATION]')[0];
+    assert.match(details, /concerned about scratches, wear, or other damage/);
+    assert.match(details, /close-up photos or a short video where possible so you can judge the condition for yourself before buying/);
+  }
+  assert.equal(a.ebayListingDescription(null), '');
 });
 
 
