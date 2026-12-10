@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `a6b5d8f86c41385c1653eebad9c3c900f2aa61e8`.
-- Production latest non-baseline commit: `8d94fb1fbf0b12e7f3a0d03426b164154792ffb9`.
-- Production rollback ref: `126cc6be40ef2b86b066ed7e4f6319f8a3479f12`.
-- Latest local release manifest: [`2026-12-08-v03`](release-manifests/2026-12-08-v03.txt) from `251cc6d84b8da097885392260d11102178689af0`.
-- Latest local change: `a6b5d8f86c41385c1653eebad9c3c900f2aa61e8` · Development 2026-12-10-v01: clarify eBay condition photo and video requests.
+- Development latest non-baseline commit: `5ddc6e5b3fbe565c7f094d29b91851d01979c804`.
+- Production latest non-baseline commit: `951c19cff1d1bedf985f40a529fc2b09a4f8009a`.
+- Production rollback ref: `951c19cff1d1bedf985f40a529fc2b09a4f8009a`.
+- Latest local release manifest: [`2026-12-10-v01`](release-manifests/2026-12-10-v01.txt) from `a6b5d8f86c41385c1653eebad9c3c900f2aa61e8`.
+- Latest local change: `5ddc6e5b3fbe565c7f094d29b91851d01979c804` · Development 2026-12-10-v02: rebuild Owner Insights around recent activity.
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
