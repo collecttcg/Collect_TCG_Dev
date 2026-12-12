@@ -12,6 +12,10 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
+## Production promotion of Development 2026-12-13-v01
+
+Production 2026-12-13-v01 promoted the Dev grid change over 2026-12-12-v01. No SQL or backend changes. [Production release](https://github.com/collecttcg/Collect_TCG/actions/runs/49001849770) passed including Chromium at 390px and 1280px with a saved compact preference, owner isolation, both ZIP integrity checks and deployed file comparisons. [Pages deployed](https://github.com/collecttcg/Collect_TCG/actions/runs/49001941613) and production-last-known-good advanced to 01859239. Native Safari and live owner sessions were not tested.
+
 ## Development 2026-12-13-v01 · Listing grid
 
 Replaces 2026-12-12-v01. Removed the shared Compact View / Grid View control, event handling and local preference helpers. Existing saved values are ignored and left intact. Standard grid and responsive mobile styling remain. No SQL, backend or Production change. Previous Dev source 75d6cbd8. The first validation caught three obsolete function-map entries. Updated the map and registry test. [Dev release](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/49001373450) passed on rerun including the 390px and 1280px Chromium fixture with a saved compact preference, sorting, reload, grid and page-size checks, and both ZIP integrity checks. [Pages](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/49001469908) deployed e88b4a80. Synthetic data only. Native Safari and live owner sessions were not tested.
