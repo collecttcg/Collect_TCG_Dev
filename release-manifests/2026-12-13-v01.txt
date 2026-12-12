@@ -1,0 +1,13 @@
+Version: 2026-12-13-v01
+Previous version: 2026-12-12-v01
+Source commit: d4f2639ce2bb942a05ae170556c4d1d273e3d83a
+Purpose: Remove the shared Compact View and Grid View toggle and ignore old compact preferences.
+Full ZIP: Collect-TCG-Dev-2026-12-13-v01-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-12-12-v01-to-2026-12-13-v01-patch.zip
+Changed files: Inventory shell and controller, pricing preferences, cache entry points, Inventory browser fixture, function map and registry test, Dev workflow and baseline.
+SQL required: None.
+Validation: npm run validate; Reviews connection states and Insights fixtures; Inventory Tools, invoice, Newly Added and saved compact preference, SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.
+Validation limitations: Reviews and Insights browser checks use synthetic data. Native Safari and a live owner session were not exercised.
+
+af9625888f35f5cebbec79131cf63a0c5a436b7302bfcb00801af2b7e58fd687  release/Collect-TCG-Dev-2026-12-13-v01-full.zip
+be6c2b9b70ccbbd9405b8915141f8fac6dfd5f81aaa7e827ab6cde1f53d1fbca  release/Collect-TCG-Dev-2026-12-12-v01-to-2026-12-13-v01-patch.zip
