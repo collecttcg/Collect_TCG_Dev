@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `75d6cbd866d1c5e3aef9454ebf07c2b5b5293886`.
-- Production latest non-baseline commit: `258d6177bacc90510fa265230ff4c3812fa4b82b`.
-- Production rollback ref: `a30734eda8dcd1ef24c3fcf3e9485bb6afc1efd1`.
-- Latest local release manifest: [`2026-12-10-v03`](release-manifests/2026-12-10-v03.txt) from `34ccdd7d4bf6d250a0f2b463b4faa0fc87fc8a25`.
-- Latest local change: `75d6cbd866d1c5e3aef9454ebf07c2b5b5293886` · Development 2026-12-12-v01: distinguish owner session failures from eBay connection status.
+- Development latest non-baseline commit: `ca8982925ab381d7031bbbd07549df2acfa6aaae`.
+- Production latest non-baseline commit: `1bc250b26efbba16c9f4b211868b3e0527ac4aed`.
+- Production rollback ref: `1bc250b26efbba16c9f4b211868b3e0527ac4aed`.
+- Latest local release manifest: [`2026-12-12-v01`](release-manifests/2026-12-12-v01.txt) from `75d6cbd866d1c5e3aef9454ebf07c2b5b5293886`.
+- Latest local change: `ca8982925ab381d7031bbbd07549df2acfa6aaae` · Development 2026-12-13-v01: remove Compact View toggle and retire saved view mode.
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
