@@ -12,6 +12,10 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
+## Development 2026-12-12-v01 · Reviews connection status
+
+Replaces 2026-12-10-v03. Reviews retries a rejected account status check once after refreshing the owner session. Only a complete status response enables account actions. Failed checks display a sign-in or retry message. The daily schedule and saved eBay grants are unchanged. No SQL or Edge Function deployment required. Local Node fixtures exercised success, recovery, denial, missing rows, offline and public states. See the Dev release workflow for browser, validation and package results. Live owner credentials and native Safari were not tested. Production unchanged.
+
 ## Production promotion of Development 2026-12-10-v03
 
 Production 2026-12-10-v03 promotes the shopping Compare removal over Production 2026-12-10-v02. Dev release run 48551379927 and Production run 48551932236 passed. Chromium fixtures at 390px and 1280px exercised Favorite and card opening and confirmed Compare controls were absent in both builds. Native Safari was not tested. Production deployed assets matched the release, both environments produced integrity-checked full and patch ZIPs, and the Production rollback branch matched main at `a30734eda8dcd1ef24c3fcf3e9485bb6afc1efd1`. No SQL required. The Dev release script runs via bash; its executable file mode was restored after packaging.

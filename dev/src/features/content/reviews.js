@@ -343,6 +343,34 @@ async function deleteReviewSubmission(id){
     await appContext.renderReviewsPage();
   }
 
+const ownerSignInMessage="Owner access could not be verified. Sign back in to Collect TCG and reopen Reviews.";
+
+function ownerAccessDenied(error){
+  return [401,403].includes(error?.context?.status ?? error?.status);
+}
+
+async function loadEbayConnections(accounts){
+  const client=appContext.supabaseClient;
+  const status=()=>client.functions.invoke("ebay-oauth-connect-dev",{body:{action:"status"}});
+  try{
+    let result=await status();
+    if(ownerAccessDenied(result.error) && appContext.isOwnerMode()){
+      // Retry only the read. Never repeat a sync or start an OAuth flow here.
+      const refreshed=await client.auth.refreshSession();
+      if(refreshed.data?.session && appContext.isOwnerMode()) result=await status();
+    }
+    if(result.error) throw result.error;
+    const rows=result.data?.accounts;
+    if(Array.isArray(rows) && rows.length===accounts.length &&
+      accounts.every(account=>rows.some(row=>row?.account===account && typeof row.connected==="boolean"))){
+      return {rows};
+    }
+  }catch(error){
+    if(ownerAccessDenied(error)) return {message:ownerSignInMessage};
+  }
+  return {message:"Could not check eBay connections. Reopen Reviews to try again."};
+}
+
 async function syncEbayFeedbackDev(seller){
     if(!appContext.requireOwner("sync eBay feedback")) return;
     const button=appContext.$("syncEbayFeedbackDevBtn");
@@ -356,7 +384,7 @@ async function syncEbayFeedbackDev(seller){
       await appContext.renderReviewsPage();
     }catch(error){
       console.error("Development eBay feedback sync error:",error);
-      appContext.showToast("eBay feedback sync failed. Check the Edge Function logs.");
+      appContext.showToast(ownerAccessDenied(error)?ownerSignInMessage:"eBay feedback sync failed. Check the Edge Function logs.");
     }finally{
       if(button){button.disabled=false;button.textContent="Sync eBay Feedback";}
     }
@@ -366,11 +394,12 @@ async function connectEbayAccountDev(account){
  if(!appContext.requireOwner("connect eBay account")) return;
  try{
  const {data,error}=await appContext.supabaseClient.functions.invoke("ebay-oauth-connect-dev",{body:{action:"connect",account}});
- if(error||!data?.authorization_url) throw new Error(data?.error||"Connection unavailable");
+ if(error) throw error;
+ if(!data?.authorization_url) throw new Error(data?.error||"Connection unavailable");
  const url=new URL(data.authorization_url);
  if(url.origin!=="https://auth.ebay.com") throw new Error("Unexpected authorization URL");
  window.location.assign(url.href);
- }catch(error){console.error("eBay connection error",error);appContext.showToast("eBay connection unavailable. Check OAuth configuration.");}
+ }catch(error){console.error("eBay connection error",error);appContext.showToast(ownerAccessDenied(error)?ownerSignInMessage:"Could not start the eBay connection. Try again later.");}
 }
 
 async function loadEbayFeedback(){
@@ -520,11 +549,7 @@ async function renderReviewsPage(){
     }
 
     const ebayAccounts=["collect_tcg_1","collect_tcg_2","collect_tcg_3","collect_tcg_4","collect_tcg_5"];
-    let ebayConnections=[];
-    if(appContext.isOwnerMode()){
-      try{const {data,error}=await appContext.supabaseClient.functions.invoke("ebay-oauth-connect-dev",{body:{action:"status"}});if(!error&&Array.isArray(data?.accounts))ebayConnections=data.accounts;}
-      catch(error){console.warn("eBay connection status unavailable",error);}
-    }
+    const connections=appContext.isOwnerMode()?await loadEbayConnections(ebayAccounts):null;
     if(appContext.currentRoute()!=="reviews") return;
 
     const ebayPositive=ebayFeedback.filter(item=>item.feedback_type==="positive").length;
@@ -582,7 +607,7 @@ async function renderReviewsPage(){
       </section>
 
       <section class="reviews-list-panel owner-only" aria-label="Owner eBay account management" style="margin-bottom:18px">
-        ${appContext.isOwnerMode() ? `<div style="padding:12px;display:grid;gap:10px"><div><strong>eBay Account Connections</strong> <button type="button" class="btn-ghost" id="syncEbayFeedbackDevBtn">Sync All Accounts</button></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px">${ebayAccounts.map(account=>{const connected=ebayConnections.find(row=>row.account===account)?.connected===true;return `<div style="border:1px solid #45464b;border-radius:10px;padding:10px;display:grid;gap:6px"><strong>${account}</strong><small>${connected?"Connected":"Not connected"}</small><button type="button" class="btn-ghost" data-ebay-connect="${account}">${connected?"Reconnect":"Connect"}</button></div>`;}).join("")}</div></div>` : ""}
+        ${appContext.isOwnerMode() && connections ? connections.rows ? `<div style="padding:12px;display:grid;gap:10px"><div><strong>eBay Account Connections</strong> <button type="button" class="btn-ghost" id="syncEbayFeedbackDevBtn">Sync All Accounts</button></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:8px">${ebayAccounts.map(account=>{const connected=connections.rows.find(row=>row.account===account)?.connected===true;return `<div style="border:1px solid #45464b;border-radius:10px;padding:10px;display:grid;gap:6px"><strong>${account}</strong><small>${connected?"Connected":"Not connected"}</small><button type="button" class="btn-ghost" data-ebay-connect="${account}">${connected?"Reconnect":"Connect"}</button></div>`;}).join("")}</div></div>` : `<div style="padding:12px"><strong>eBay Account Connections</strong><p role="status">${appContext.escapeHtml(connections.message)}</p></div>` : ""}
       </section>
 
       <div class="reviews-public-layout">
