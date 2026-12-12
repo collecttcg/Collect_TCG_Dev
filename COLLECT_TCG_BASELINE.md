@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `ca8982925ab381d7031bbbd07549df2acfa6aaae`.
+- Development latest non-baseline commit: `d4f2639ce2bb942a05ae170556c4d1d273e3d83a`.
 - Production latest non-baseline commit: `1bc250b26efbba16c9f4b211868b3e0527ac4aed`.
 - Production rollback ref: `1bc250b26efbba16c9f4b211868b3e0527ac4aed`.
 - Latest local release manifest: [`2026-12-12-v01`](release-manifests/2026-12-12-v01.txt) from `75d6cbd866d1c5e3aef9454ebf07c2b5b5293886`.
-- Latest local change: `ca8982925ab381d7031bbbd07549df2acfa6aaae` · Development 2026-12-13-v01: remove Compact View toggle and retire saved view mode.
+- Latest local change: `d4f2639ce2bb942a05ae170556c4d1d273e3d83a` · Development 2026-12-13-v01: reconcile removed layout functions with registry checks.
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
