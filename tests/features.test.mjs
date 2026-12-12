@@ -54,7 +54,8 @@ test('Related Cards preserve availability/diversity while prioritizing stronger 
  assert.ok(ranked.findIndex(card=>card.id==='same-event') < ranked.findIndex(card=>card.id==='generic'));
 });
 test('feature registry has no missing cross-module dependencies',()=>{
- const a=app();const map=JSON.parse(fs.readFileSync(new URL('../docs/function-map.json',import.meta.url),'utf8'));for(const row of map)assert.equal(typeof a[row.name],'function',row.name);assert.equal(map.length,659);
+ const a=app();const map=JSON.parse(fs.readFileSync(new URL('../docs/function-map.json',import.meta.url),'utf8'));for(const row of map)assert.equal(typeof a[row.name],'function',row.name);assert.equal(map.length,656);
+ for(const name of ['getInventoryViewMode','setInventoryViewMode','effectiveInventoryViewMode'])assert.equal(a[name],undefined,name);
 });
 
 test('critical retained features remain registered and their public intents remain available',()=>{

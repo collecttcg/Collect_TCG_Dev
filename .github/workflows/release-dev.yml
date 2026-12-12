@@ -95,7 +95,7 @@ jobs:
             echo 'Purpose: Remove the shared Compact View and Grid View toggle and ignore old compact preferences.'
             echo 'Full ZIP: Collect-TCG-Dev-2026-12-13-v01-full.zip'
             echo 'Patch ZIP: Collect-TCG-Dev-2026-12-12-v01-to-2026-12-13-v01-patch.zip'
-            echo 'Changed files: Inventory shell and controller, pricing preferences, cache entry points, Inventory browser fixture, Dev workflow and baseline.'
+            echo 'Changed files: Inventory shell and controller, pricing preferences, cache entry points, Inventory browser fixture, function map and registry test, Dev workflow and baseline.'
             echo 'SQL required: None.'
             echo 'Validation: npm run validate; Reviews connection states and Insights fixtures; Inventory Tools, invoice, Newly Added and saved compact preference, SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.'
             echo 'Validation limitations: Reviews and Insights browser checks use synthetic data. Native Safari and a live owner session were not exercised.'

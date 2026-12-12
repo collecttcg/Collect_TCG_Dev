@@ -495,24 +495,9 @@
     "originalLine": 22836
   },
   {
-    "name": "getInventoryViewMode",
-    "file": "src/features/cards/pricing.js",
-    "originalLine": 22880
-  },
-  {
-    "name": "setInventoryViewMode",
-    "file": "src/features/cards/pricing.js",
-    "originalLine": 22888
-  },
-  {
     "name": "isMobileInventoryLayout",
     "file": "src/features/cards/pricing.js",
     "originalLine": 22894
-  },
-  {
-    "name": "effectiveInventoryViewMode",
-    "file": "src/features/cards/pricing.js",
-    "originalLine": 22898
   },
   {
     "name": "cardCurrencyValue",
