@@ -46,6 +46,7 @@ with sync_playwright() as automation:
     for width in (1280, 390):
         page = browser.new_page(viewport={"width": width, "height": 850})
         page.route("**/*", serve)
+        page.add_init_script("localStorage.setItem('collect_tcg_inventory_view_v1', 'compact')")
         page.goto("http://fixture.test/#/inventory?sort=name")
         sort = page.locator("#sortBy")
         expect(sort).to_have_value("name")
@@ -62,6 +63,9 @@ with sync_playwright() as automation:
         page.reload()
         expect(sort).to_have_value("custom")
         expect(cards).to_have_count(2)
+        expect(page.locator("#compactViewToggle, .desktop-compact-view-toggle")).to_have_count(0)
+        expect(page.locator("#invGrid.grid:not(.compact-list)")).to_have_count(1)
+        expect(page.locator("#listingPerPageSelect")).to_have_count(1)
         page.close()
         print(f"Inventory sort and URL checks passed at {width}px")
     browser.close()

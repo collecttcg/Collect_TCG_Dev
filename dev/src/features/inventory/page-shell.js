@@ -44,7 +44,6 @@ function inventoryQuickFiltersHTML(){
 function inventoryPageHTML(scopeMeta,scope){
     const isCollection=scope==="collection";
     const isHiddenListings=scope==="hidden-listings";
-    const compact=appContext.effectiveInventoryViewMode()==="compact";
     const mobileSortOptions=appContext.inventorySortOptions(scope);
 
     return `
@@ -94,13 +93,6 @@ function inventoryPageHTML(scopeMeta,scope){
               <span>per page</span>
             </label>
           ` : ""}
-
-          <button type="button"
-                  class="view-mode-toggle desktop-compact-view-toggle"
-                  id="compactViewToggle"
-                  aria-pressed="${compact?"true":"false"}">
-            ${compact?"▦ Grid View":"☷ Compact View"}
-          </button>
 
           ${isCollection && appContext.canManageCollectionOrder() ? `
             <button type="button"

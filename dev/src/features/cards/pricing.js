@@ -103,29 +103,8 @@ function syncCurrencyEverywhere(currency=appContext.getPriceCurrencyPreference()
     }));
   }
 
-function getInventoryViewMode(){
-    try{
-      return appContext.localStorage.getItem(appContext.INVENTORY_VIEW_KEY)==="compact" ? "compact" : "grid";
-    }catch{
-      return "grid";
-    }
-  }
-
-function setInventoryViewMode(mode){
-    const safe=mode==="compact" ? "compact" : "grid";
-    try{ appContext.localStorage.setItem(appContext.INVENTORY_VIEW_KEY,safe); }catch{}
-    return safe;
-  }
-
 function isMobileInventoryLayout(){
     return window.matchMedia("(max-width: 800px)").matches;
-  }
-
-function effectiveInventoryViewMode(){
-    // The existing mobile inventory layout is already intentionally compact:
-    // one horizontal card per row. Never apply the desktop compact-list
-    // transformation on phones/tablets at or below 800px.
-    return appContext.isMobileInventoryLayout() ? "grid" : appContext.getInventoryViewMode();
   }
 
 function cardCurrencyValue(card,currency){
@@ -202,14 +181,13 @@ function escapeHtml(str){ const d = document.createElement("div"); d.textContent
 
 function uid(){ return "c_" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 
-  Object.assign(appContext,{hasListedPrice,formatRoundedPrice,fmtMoney,fmtMYR,fmtSGD,defaultListingPerPage,getSavedListingPerPage,setSavedListingPerPage,safeListingPage,getPriceCurrencyPreference,setPriceCurrencyPreference,syncCurrencyEverywhere,getInventoryViewMode,setInventoryViewMode,isMobileInventoryLayout,effectiveInventoryViewMode,cardCurrencyValue,formatCurrencyValue,orderedCardPrices,cardUsdListedPrice,isHighValueDirectContactCard,highValueContactAlertHTML,cardPriceDisplayHTML,detailPriceDisplayHTML,escapeHtml,uid});
+  Object.assign(appContext,{hasListedPrice,formatRoundedPrice,fmtMoney,fmtMYR,fmtSGD,defaultListingPerPage,getSavedListingPerPage,setSavedListingPerPage,safeListingPage,getPriceCurrencyPreference,setPriceCurrencyPreference,syncCurrencyEverywhere,isMobileInventoryLayout,cardCurrencyValue,formatCurrencyValue,orderedCardPrices,cardUsdListedPrice,isHighValueDirectContactCard,highValueContactAlertHTML,cardPriceDisplayHTML,detailPriceDisplayHTML,escapeHtml,uid});
 }
 
 /** State and event initialization; called in preserved startup order. */
 export function initialize(appContext,runtime){
   appContext.PRICE_CURRENCY_KEY = "collect_tcg_price_currency_v1";
 
-  appContext.INVENTORY_VIEW_KEY = "collect_tcg_inventory_view_v1";
 
   appContext.LISTING_PER_PAGE_KEY = "collect_tcg_listing_per_page_v1";
 

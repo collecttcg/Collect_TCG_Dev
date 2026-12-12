@@ -1,5 +1,5 @@
 import { createInventoryPagination, fullRowPageSize } from './pagination.js?v=2026-11-30-v02';
-import { registerInventoryShell } from './page-shell.js?v=2026-12-01-v02';
+import { registerInventoryShell } from './page-shell.js?v=2026-12-13-v01';
 /** 2026-09-29-v09: inventory interaction controller. */
 export function register(appContext){
   registerInventoryShell(appContext);
@@ -695,7 +695,7 @@ function renderInventoryPage(scope = "inventory"){
       return normalized || "__other__";
     }
 
-    function groupedCollectionHTML(list,compact){
+    function groupedCollectionHTML(list){
       const groups=new Map();
 
       list.forEach((card,index)=>{
@@ -764,7 +764,7 @@ function renderInventoryPage(scope = "inventory"){
       }).join("");
     }
 
-    function groupedInventoryHTML(list,compact){
+    function groupedInventoryHTML(list){
       const groups=new Map();
       list.forEach((card,index)=>{
         const label=collectionGameLabel(card);
@@ -830,7 +830,7 @@ function renderInventoryPage(scope = "inventory"){
       const preferred=appContext.listingPerPage;
       if(!fillsGridRows || collectionRearrangeMode) return preferred;
       const grid=appContext.$("invGrid");
-      if(!grid || grid.classList.contains("compact-list")) return preferred;
+      if(!grid) return preferred;
       const style=getComputedStyle(grid);
       return style.display==="grid" ? fullRowPageSize(preferred,style.gridTemplateColumns) : preferred;
     }
@@ -927,7 +927,7 @@ function renderInventoryPage(scope = "inventory"){
         return;
       }
 
-      grid.className=appContext.effectiveInventoryViewMode()==="compact" ? "grid compact-list" : "grid";
+      grid.className="grid";
       if(["inventory","sold"].includes(appContext.listingAvailabilityScope)){
         grid.classList.add("gold-card-stripes");
       }
@@ -946,8 +946,8 @@ function renderInventoryPage(scope = "inventory"){
         if(groupedView){
           grid.classList.add("collection-game-grouped");
           grid.innerHTML=appContext.listingAvailabilityScope==="collection"
-            ? groupedCollectionHTML(list,appContext.effectiveInventoryViewMode()==="compact")
-            : groupedInventoryHTML(list,appContext.effectiveInventoryViewMode()==="compact");
+            ? groupedCollectionHTML(list)
+            : groupedInventoryHTML(list);
         }else{
           grid.innerHTML=list.map(appContext.cardTileHTML).join("");
         }
@@ -1719,16 +1719,6 @@ function renderInventoryPage(scope = "inventory"){
     appContext.$("listingPaginationTop")?.addEventListener("click",handlePaginationClick);
     appContext.$("listingPaginationBottom")?.addEventListener("click",handlePaginationClick);
 
-    appContext.$("compactViewToggle")?.addEventListener("click",()=>{
-      if(appContext.isMobileInventoryLayout()) return;
-      const next=appContext.getInventoryViewMode()==="compact" ? "grid" : "compact";
-      appContext.setInventoryViewMode(next);
-      const compact=next==="compact";
-      appContext.$("compactViewToggle").setAttribute("aria-pressed",compact?"true":"false");
-      appContext.$("compactViewToggle").textContent=compact ? "▦ Grid View" : "☷ Compact View";
-      draw();
-    });
-
     let lastMobileInventoryLayout=appContext.isMobileInventoryLayout();
     const inventoryLayoutResizeHandler=()=>{
       const mobileNow=appContext.isMobileInventoryLayout();
@@ -1742,12 +1732,6 @@ function renderInventoryPage(scope = "inventory"){
       lastPageSize=pageSize;
       lastMobileInventoryLayout=mobileNow;
 
-      const toggle=appContext.$("compactViewToggle");
-      if(toggle){
-        const compact=appContext.effectiveInventoryViewMode()==="compact";
-        toggle.setAttribute("aria-pressed",compact?"true":"false");
-        toggle.textContent=compact ? "▦ Grid View" : "☷ Compact View";
-      }
       draw();
     };
     window.addEventListener("resize",inventoryLayoutResizeHandler,{

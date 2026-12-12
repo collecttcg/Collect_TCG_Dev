@@ -12,6 +12,10 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
+## Development 2026-12-13-v01 · Listing grid
+
+Replaces 2026-12-12-v01. Removed the shared Compact View / Grid View control, event handling and local preference helpers. Existing saved values are ignored and left intact. Standard grid and responsive mobile styling remain. No SQL, backend or Production change. Previous Dev source 75d6cbd8. See release workflow for validation and packaging.
+
 ## Production promotion of Development 2026-12-12-v01
 
 Production 2026-12-12-v01 promotes the Dev Reviews fix over 2026-12-10-v03. No SQL or backend changes. [Production validation](https://github.com/collecttcg/Collect_TCG/actions/runs/48986946389) passed, including synthetic Chromium checks at 390px and 1280px, owner isolation, both ZIP integrity checks and deployed file comparisons. [Pages deployment](https://github.com/collecttcg/Collect_TCG/actions/runs/48987057469) succeeded. Verified production-last-known-good at 1bc250b2. Native Safari and live owner sessions were not tested.
