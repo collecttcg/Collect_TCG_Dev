@@ -12,6 +12,10 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
+## Production promotion of Development 2026-12-12-v01
+
+Production 2026-12-12-v01 promotes the Dev Reviews fix over 2026-12-10-v03. No SQL or backend changes. [Production validation](https://github.com/collecttcg/Collect_TCG/actions/runs/48986946389) passed, including synthetic Chromium checks at 390px and 1280px, owner isolation, both ZIP integrity checks and deployed file comparisons. [Pages deployment](https://github.com/collecttcg/Collect_TCG/actions/runs/48987057469) succeeded. Verified production-last-known-good at 1bc250b2. Native Safari and live owner sessions were not tested.
+
 ## Development 2026-12-12-v01 · Reviews connection status
 
 Replaces 2026-12-10-v03. Reviews retries a rejected account status check once after refreshing the owner session. Only a complete status response enables account actions. Failed checks display a sign-in or retry message. The daily schedule and saved eBay grants are unchanged. No SQL or Edge Function deployment required. Local Node fixtures exercised success, recovery, denial, missing rows, offline and public states. [Dev validation](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/48986405620) passed including Chromium fixtures at 390px and 1280px and integrity checks for both [packages](release-manifests/2026-12-12-v01.txt). [Pages deployed](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/48986494431) at ef0503f. Previous Dev source 34ccdd7d. Production rollback remained a30734ed. Live owner credentials and native Safari were not tested. Production unchanged.
