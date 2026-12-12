@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `df000b79f81a1ea406904446a2485c2f78bc4247`.
+- Development latest non-baseline commit: `75d6cbd866d1c5e3aef9454ebf07c2b5b5293886`.
 - Production latest non-baseline commit: `258d6177bacc90510fa265230ff4c3812fa4b82b`.
 - Production rollback ref: `a30734eda8dcd1ef24c3fcf3e9485bb6afc1efd1`.
 - Latest local release manifest: [`2026-12-10-v03`](release-manifests/2026-12-10-v03.txt) from `34ccdd7d4bf6d250a0f2b463b4faa0fc87fc8a25`.
-- Latest local change: `df000b79f81a1ea406904446a2485c2f78bc4247` · chore: refresh Development SEO card pages [skip ci].
+- Latest local change: `75d6cbd866d1c5e3aef9454ebf07c2b5b5293886` · Development 2026-12-12-v01: distinguish owner session failures from eBay connection status.
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
