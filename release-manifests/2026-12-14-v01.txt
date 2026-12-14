@@ -1,0 +1,13 @@
+Version: 2026-12-14-v01
+Previous version: 2026-12-13-v01
+Source commit: 28739dd666b3e5245721bc94fecf9b96ec6382a3
+Purpose: Show View on eBay beside Contact to Buy in the fixed mobile bar for eligible listings.
+Full ZIP: Collect-TCG-Dev-2026-12-14-v01-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-12-13-v01-to-2026-12-14-v01-patch.zip
+Changed files: Mobile purchase bar, component CSS, HTML and module entry points, browser fixture, Dev workflow and baseline.
+SQL required: None.
+Validation: Mobile eBay and contact actions, desktop fallback, npm run validate; Reviews connection states and Insights fixtures; Inventory Tools, invoice, Newly Added and saved compact preference, SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.
+Validation limitations: Reviews and Insights browser checks use synthetic data. Native Safari and a live owner session were not exercised.
+
+d4ece06e7b33897e99140b10491224c2b1f65465959d10bfad8e5ac3ffcfce4d  release/Collect-TCG-Dev-2026-12-14-v01-full.zip
+b62c81bbf34f474573aed92b5836b783744ad43f61fa9d4ebc861395193ff614  release/Collect-TCG-Dev-2026-12-13-v01-to-2026-12-14-v01-patch.zip
