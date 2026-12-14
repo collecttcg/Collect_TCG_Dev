@@ -12,6 +12,10 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
+## Production promotion of Development 2026-12-14-v01
+
+Production 2026-12-14-v01 promoted the mobile eBay button over 2026-12-13-v01. No SQL or backend change. [Production validation](https://github.com/collecttcg/Collect_TCG/actions/runs/49243421420) passed, including synthetic Chromium at 320, 390, 430 and 1280px, contact sheet, link removal on next unlinked card, both ZIP integrity checks and deployed file comparisons. [Pages deployed](https://github.com/collecttcg/Collect_TCG/actions/runs/49243579895) and production-last-known-good advanced to 8a0203a6. Native Safari, external eBay navigation and live owner sessions were not exercised.
+
 ## Development 2026-12-14-v01 · Mobile eBay purchase action
 
 Replaces 2026-12-13-v01. The fixed mobile purchase bar mirrors the available card's validated inline eBay link beside Contact to Buy. Cards without the link keep the existing bar. Removed links lose the destination as details change. No SQL, backend or Production changes. Previous Dev source d4f2639c. [Dev release](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/49242823114) passed with both ZIP integrity checks and synthetic Chromium checks at 320, 390, 430 and 1280px. Mobile tested the destination, side-by-side layout, contact sheet and removal on next unlinked card. Desktop kept the inline link. [Pages deployed](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/49242993137) at aa506ee3. Native Safari, live owner sessions and external eBay navigation were not tested. Production unchanged.
