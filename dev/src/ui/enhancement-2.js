@@ -8,6 +8,7 @@ export function setup(appContext){
   const bar=document.getElementById("mobileDetailCta");
   const priceEl=document.getElementById("mobileDetailCtaPrice");
   const action=document.getElementById("mobileDetailCtaAction");
+  const ebayAction=document.getElementById("mobileDetailEbay");
   const contactOverlay=document.getElementById("interestContactOverlay");
   const contactSheet=document.getElementById("interestContactSheet");
   const contactClose=document.getElementById("interestContactClose");
@@ -200,7 +201,24 @@ export function setup(appContext){
     return "";
   }
 
+  function syncEbayAction(){
+    if(!ebayAction) return;
+    // Only the current available listing renders a validated inline purchase link.
+    const href=mobileMedia.matches && !bar.hidden && bar.dataset.state==="available"
+      ? document.querySelector("#detailsMount .detail-purchase-actions > a.detail-ebay-cta[href]")?.href
+      : "";
+    if(href) ebayAction.href=href;
+    else ebayAction.removeAttribute("href");
+    ebayAction.hidden=!href;
+    bar.classList.toggle("has-ebay-link",!!href);
+  }
+
   function update(){
+    updatePurchaseState();
+    syncEbayAction();
+  }
+
+  function updatePurchaseState(){
     const mobile=mobileMedia.matches;
     const detailsOverlayEl=document.getElementById("detailsOverlay");
     const detailsVisible=detailsOverlayEl && !detailsOverlayEl.hidden;
@@ -363,7 +381,10 @@ export function setup(appContext){
 
   // Embedded Facebook/Instagram browsers may finish rendering card details
   // after the initial route event. Refresh the sticky bar when that content changes.
-  const detailsMountObserver=new MutationObserver(()=>scheduleUpdate(20));
+  const detailsMountObserver=new MutationObserver(()=>{
+    syncEbayAction();
+    scheduleUpdate(20);
+  });
   const detailsMount=document.getElementById("detailsMount");
   if(detailsMount){
     detailsMountObserver.observe(detailsMount,{childList:true,subtree:true,characterData:true});

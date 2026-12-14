@@ -12,7 +12,8 @@ client = """
 const rows = ["Alpha", "Zulu", "Expired"].map((name, index) => ({
   id: "00000000-0000-4000-8000-00000000000" + index, name,
   created_at: new Date(Date.now() - [3600000, 60000, 864000000][index]).toISOString(),
-  game: "One Piece", availability: "Available", lifecycle_status: "live", format: "Raw"
+  notes: index === 1 ? "eBay listing: https://www.ebay.com/itm/123456789012" : "",
+  price_usd: 5600, game: "One Piece", availability: "Available", lifecycle_status: "live", format: "Raw"
 }));
 function query(data) {
   const chain = new Proxy({}, {get(_, key) {
@@ -43,7 +44,7 @@ def serve(route):
 
 with sync_playwright() as automation:
     browser = automation.chromium.launch(executable_path=which("google-chrome") or which("chromium"))
-    for width in (1280, 390):
+    for width in (1280, 390, 320, 430):
         page = browser.new_page(viewport={"width": width, "height": 850})
         page.route("**/*", serve)
         page.add_init_script("localStorage.setItem('collect_tcg_inventory_view_v1', 'compact')")
@@ -66,6 +67,33 @@ with sync_playwright() as automation:
         expect(page.locator("#compactViewToggle, .desktop-compact-view-toggle")).to_have_count(0)
         expect(page.locator("#invGrid.grid:not(.compact-list)")).to_have_count(1)
         expect(page.locator("#listingPerPageSelect")).to_have_count(1)
+        page.goto("http://fixture.test/#/inventory?quick=new&sort=newest")
+        page.reload()
+        expect(cards.first).to_have_attribute("data-card-id", "00000000-0000-4000-8000-000000000001")
+        cards.first.dispatch_event("click")
+        inline = page.locator("#detailsMount .detail-ebay-cta")
+        ebay = page.locator("#mobileDetailEbay")
+        contact = page.locator("#mobileDetailCtaAction")
+        url = "https://www.ebay.com/itm/123456789012"
+        expect(inline).to_have_attribute("href", url)
+        if width <= 800:
+            expect(ebay).to_be_visible()
+            expect(ebay).to_have_attribute("href", url)
+            expect(ebay).to_have_attribute("target", "_blank")
+            expect(contact).to_be_visible()
+            left, right = ebay.bounding_box(), contact.bounding_box()
+            assert left["x"] + left["width"] <= right["x"] and right["x"] + right["width"] <= width
+            assert abs(left["y"] - right["y"]) < 2 and left["height"] >= 44
+            contact.click()
+            expect(page.locator("#interestContactOverlay")).to_be_visible()
+            page.locator("#interestContactClose").click()
+            page.locator('[aria-label="Next card in current filtered results"]').dispatch_event("click")
+            expect(inline).to_have_count(0)
+            expect(ebay).to_be_hidden()
+            assert ebay.get_attribute("href") is None
+            expect(contact).to_be_visible()
+        else:
+            expect(ebay).to_be_hidden()
         page.close()
         print(f"Inventory sort and URL checks passed at {width}px")
     browser.close()

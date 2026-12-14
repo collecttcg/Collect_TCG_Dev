@@ -7674,7 +7674,7 @@ body.light-mode .desktop-listing-currency-control select{
     gap:8px !important;
   }
 
-  /* The existing global fixed Contact-to-Buy bar is the single mobile CTA. */
+  /* The fixed purchase bar contains the mobile purchase actions. */
   #mobileDetailCta{
     min-height:66px !important;
     padding:8px 10px calc(8px + env(safe-area-inset-bottom)) !important;
@@ -13146,5 +13146,34 @@ body.light-mode .home-collector-spotlight-meta strong{
     padding:0 !important;
     margin:0 !important;
     box-sizing:border-box !important;
+  }
+}
+
+@media (max-width:800px){
+  #mobileDetailEbay[hidden]{display:none !important;}
+  #mobileDetailEbay:not([hidden]){
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    text-decoration:none;
+  }
+  #mobileDetailCta.has-ebay-link .mobile-detail-cta-action{
+    box-sizing:border-box;
+    flex:0 0 auto;
+    padding:0 clamp(7px,2.6vw,15px) !important;
+    font-family:inherit;
+    line-height:1.2;
+  }
+  #mobileDetailCta.has-ebay-link .mobile-detail-cta-price strong{
+    font-size:clamp(14px,4vw,18px) !important;
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+}
+@media (max-width:360px){
+  #mobileDetailCta.has-ebay-link{gap:5px !important;}
+  #mobileDetailCta.has-ebay-link .mobile-detail-cta-action{
+    padding:0 6px !important;
+    font-size:11px !important;
   }
 }

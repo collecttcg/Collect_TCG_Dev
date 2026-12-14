@@ -4,7 +4,7 @@ import { register as registerScannerStyle } from './features/owner/card-scanner-
 import { register as registerInventorySortToolbar } from './features/inventory/sort-toolbar.js?v=2026-10-31-v06';
 import { initializeApp } from './app/initialize.js?v=2026-12-10-v03';
 import { setup as setup1 } from './ui/enhancement-1.js';
-import { setup as setup2 } from './ui/enhancement-2.js';
+import { setup as setup2 } from './ui/enhancement-2.js?v=2026-12-14-v01';
 import { setup as setup3 } from './ui/enhancement-3.js';
 
 function registerDesktopFilterCompactStyle(){
