@@ -14,7 +14,7 @@ This section records GitHub state. The release manifest and workflow results det
 
 ## Development 2026-12-14-v01 · Mobile eBay purchase action
 
-Replaces 2026-12-13-v01. The fixed mobile purchase bar mirrors the available card's validated inline eBay link beside Contact to Buy. Cards without the link keep the existing bar. Removed links lose the destination as details change. No SQL, backend or Production changes. Previous Dev source d4f2639c. See the release workflow for validation.
+Replaces 2026-12-13-v01. The fixed mobile purchase bar mirrors the available card's validated inline eBay link beside Contact to Buy. Cards without the link keep the existing bar. Removed links lose the destination as details change. No SQL, backend or Production changes. Previous Dev source d4f2639c. [Dev release](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/49242823114) passed with both ZIP integrity checks and synthetic Chromium checks at 320, 390, 430 and 1280px. Mobile tested the destination, side-by-side layout, contact sheet and removal on next unlinked card. Desktop kept the inline link. [Pages deployed](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/49242993137) at aa506ee3. Native Safari, live owner sessions and external eBay navigation were not tested. Production unchanged.
 
 ## Production promotion of Development 2026-12-13-v01
 
