@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `28739dd666b3e5245721bc94fecf9b96ec6382a3`.
-- Production latest non-baseline commit: `c105a55803f7cf1b026871436976b144f13ead16`.
-- Production rollback ref: `01859239e10483027298cd0089c352144f03d6cb`.
-- Latest local release manifest: [`2026-12-13-v01`](release-manifests/2026-12-13-v01.txt) from `d4f2639ce2bb942a05ae170556c4d1d273e3d83a`.
-- Latest local change: `28739dd666b3e5245721bc94fecf9b96ec6382a3` · Development 2026-12-14-v01: add View on eBay beside mobile Contact to Buy.
+- Development latest non-baseline commit: `171e2cac16b9fb362dc5155ae43859ace9c20701`.
+- Production latest non-baseline commit: `31739e3385437485bb1cc3507b5c237daec474ca`.
+- Production rollback ref: `8a0203a60733810597147a728016b474ff36912c`.
+- Latest local release manifest: [`2026-12-14-v01`](release-manifests/2026-12-14-v01.txt) from `28739dd666b3e5245721bc94fecf9b96ec6382a3`.
+- Latest local change: `171e2cac16b9fb362dc5155ae43859ace9c20701` · chore: refresh Development SEO card pages [skip ci].
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
