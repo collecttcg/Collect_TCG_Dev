@@ -550,7 +550,9 @@ test('2026-09-25-v08 removes duplicate desktop buy block and gives eBay image ZI
  assert.match(details,/class="detail-buy-cta"/);
  assert.match(details,/detailsContactSocialLinksHtml\("details-buy-social-links"\)/);
  assert.match(posts,/id="ebayDownloadImages"/);
- assert.match(posts,/downloadSingleCardImagesZip\(selected/);
+ assert.match(posts,/downloadEbayListingImagesZip\(selected/);
+ assert.match(posts,/useOriginalPhotos:true/);
+ assert.match(posts,/includeInventoryQr:false/);
  assert.match(posts,/download eBay listing images/);
  assert.match(posts,/eBay images ZIP downloaded/);
 });
@@ -1054,7 +1056,7 @@ test('Development v14 eBay generator has one-step Prepare eBay Listing workflow'
   assert.ok(posts.includes('requireOwner("prepare eBay listing")'));
   assert.ok(!posts.includes('const copied=await appContext.copyPlainText(fullListingText(),"eBay listing copied")'), 'Prepare must not automatically copy listing text');
   assert.ok(posts.includes('copyAll.addEventListener("click",()=>appContext.copyPlainText(fullListingText(),"eBay listing copied"))'), 'Copy All remains explicit');
-  assert.ok(posts.includes('downloadSingleCardImagesZip(selected,(done,total)=>{prepareListing.textContent='));
+  assert.ok(posts.includes('downloadEbayListingImagesZip(selected,(done,total)=>{prepareListing.textContent='));
   assert.ok(posts.includes('eBay images ZIP downloaded'));
   assert.ok(posts.includes('No images available to download'));
   assert.ok(posts.includes('Could not fully prepare eBay listing'));
@@ -1123,7 +1125,7 @@ test('Development 2026-11-10-v05 offers a desktop-only ZIP of all listing images
   const register=readSource('../dev/src/app/register-features.js');
 
   assert.match(index,/class="details-download-all-desktop" id="detailsDownloadAllBtn" role="menuitem">Download all listing images/);
-  assert.match(details,/async function downloadSingleCardImagesZip\(card, progressCallback, \{includeInventoryQr=true\}=\{\}\)/);
+  assert.match(details,/async function downloadSingleCardImagesZip\(card, progressCallback, \{includeInventoryQr=true, useOriginalPhotos=false\}=\{\}\)/);
   assert.match(details,/const totalItems = images.length \+ \(includeInventoryQr \? 1 : 0\);/);
   assert.match(details,/if\(includeInventoryQr\)\{/);
   assert.match(details,/downloadSingleCardImagesZip\(card,null,\{includeInventoryQr:false\}\)/);
@@ -1285,6 +1287,102 @@ test('Card Details post actions follow the active card, lifecycle, and Owner mod
     items[0].click();
     assert.deepEqual(launches.slice(3),[['single','B']]);
   }finally{
+    if(originalDocument===undefined) delete globalThis.document;
+    else globalThis.document=originalDocument;
+  }
+});
+
+test('eBay listing image ZIP uses stored originals and omits the inventory QR while Facebook keeps both', async ()=>{
+  const a=app();
+  const card={
+    id:'00000000-0000-4000-8000-0000000000e1',
+    name:'Original Photo Card',
+    card_code:'EB-1',
+    availability:'Sold'
+  };
+  const displayed=['https://cdn.example/watermarked.jpg','https://cdn.example/legacy-only.jpg'];
+  const variants=[{
+    image_key:'photo-1',
+    original_url:'https://cdn.example/original.jpg',
+    watermarked_url:'https://cdn.example/watermarked.jpg',
+    active_variant:'watermarked'
+  }];
+  const zips=[];
+  class Zip{
+    constructor(){this.files=[];zips.push(this);}
+    file(name,blob){this.files.push({name,blob});}
+    async generateAsync(){return new Blob(['zip']);}
+  }
+  a.owner=true;
+  a.isOwnerMode=()=>a.owner;
+  a.getImages=()=>displayed.slice();
+  a.fetchOwnerCardImageVariants=async(_id,options={})=>{
+    if(options.throwOnError && a.variantReadError) throw a.variantReadError;
+    return variants.map(row=>({...row}));
+  };
+  a.safeHttpUrl=value=>String(value||'');
+  a.shouldApplySoldDownloadWatermark=()=>a.canonicalAvailability(card.availability)==='Sold';
+  let soldOverlay=0;
+  let qrBuilds=0;
+  const fetched=[];
+  a.renderSoldDownloadBlob=async()=>{soldOverlay+=1;return new Blob(['sold-overlay'],{type:'image/jpeg'});};
+  a.imageSourceToBlob=async src=>{fetched.push(src);return new Blob([src],{type:'image/jpeg'});};
+  a.createInventoryQrDownloadBlob=async()=>{qrBuilds+=1;return new Blob(['inventory-qr'],{type:'image/png'});};
+  a.ensureJsZip=async()=>Zip;
+  const originalCreate=URL.createObjectURL;
+  const originalRevoke=URL.revokeObjectURL;
+  const originalDocument=globalThis.document;
+  URL.createObjectURL=()=>'blob:ebay-zip-test';
+  URL.revokeObjectURL=()=>{};
+  globalThis.document={
+    createElement:()=>({click(){},remove(){}}),
+    body:{appendChild(){}}
+  };
+  try{
+    const ebay=await a.downloadSingleCardImagesZip(card,null,{includeInventoryQr:false,useOriginalPhotos:true});
+    assert.equal(ebay.added,2);
+    assert.equal(ebay.failed.length,0);
+    assert.equal(soldOverlay,0);
+    assert.equal(qrBuilds,0);
+    assert.deepEqual(zips[0].files.map(file=>file.name),[
+      '01 - EB-1 - Original Photo Card.jpg',
+      '02 - EB-1 - Original Photo Card.jpg'
+    ]);
+    assert.deepEqual(fetched,[
+      'https://cdn.example/original.jpg',
+      'https://cdn.example/legacy-only.jpg'
+    ]);
+    assert.equal(await zips[0].files[0].blob.text(),'https://cdn.example/original.jpg');
+
+    fetched.length=0;
+    const facebook=await a.downloadSingleCardImagesZip(card);
+    assert.equal(facebook.added,3);
+    assert.equal(soldOverlay,2);
+    assert.equal(qrBuilds,1);
+    assert.deepEqual(fetched,[]);
+    assert.equal(zips[1].files.at(-1).name,'03 - Inventory QR.png');
+    assert.equal(await zips[1].files[0].blob.text(),'sold-overlay');
+    assert.equal(await zips[1].files.at(-1).blob.text(),'inventory-qr');
+
+    a.variantReadError=new Error('variant read failed');
+    await assert.rejects(
+      ()=>a.downloadSingleCardImagesZip(card,null,{useOriginalPhotos:true,includeInventoryQr:false}),
+      /variant read failed/
+    );
+    assert.equal(zips.length,2);
+
+    const marketplace=readSource('../dev/src/features/social/posts-marketplace.js');
+    const facebookPage=readSource('../dev/src/features/social/posts.js');
+    assert.equal((marketplace.match(/downloadEbayListingImagesZip\(/g)||[]).length,3);
+    assert.match(marketplace,/downloadSingleCardImagesZip\(selectedCard,progressCallback\)/);
+    assert.doesNotMatch(facebookPage,/useOriginalPhotos/);
+    assert.match(facebookPage,/downloadSingleCardImagesZip\(\s*card,/);
+    assert.match(facebookPage,/downloadSingleCardImagesZip\(\s*selectedCard,/);
+  }finally{
+    if(originalCreate) URL.createObjectURL=originalCreate;
+    else delete URL.createObjectURL;
+    if(originalRevoke) URL.revokeObjectURL=originalRevoke;
+    else delete URL.revokeObjectURL;
     if(originalDocument===undefined) delete globalThis.document;
     else globalThis.document=originalDocument;
   }
