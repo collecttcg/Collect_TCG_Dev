@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `0f5cddfbaedfafa2a2bb7b47025ee4aee133ea58`.
-- Production latest non-baseline commit: `23701f5d461b9956d652d4b52b4e121416340e13`.
-- Production rollback ref: `8a0203a60733810597147a728016b474ff36912c`.
-- Latest local release manifest: [`2026-12-14-v01`](release-manifests/2026-12-14-v01.txt) from `28739dd666b3e5245721bc94fecf9b96ec6382a3`.
-- Latest local change: `a3e2e340a44eb7d9f3b02f8a671f169aa69ccb6d` · Development 2026-12-17-v01: download original photos for eBay listing images.
+- Development latest non-baseline commit: `1077d52a19fcf3b75d489b7e27b1058162e2e6df`.
+- Production latest non-baseline commit: `e954767f3e5c8cfdfa1923f910432a4ba9975ecd`.
+- Production rollback ref: `e954767f3e5c8cfdfa1923f910432a4ba9975ecd`.
+- Latest local release manifest: [`2026-12-17-v01`](release-manifests/2026-12-17-v01.txt) from `0f5cddfbaedfafa2a2bb7b47025ee4aee133ea58`.
+- Latest local change: `1077d52a19fcf3b75d489b7e27b1058162e2e6df` · Development 2026-12-14-v01: record package validation.
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
