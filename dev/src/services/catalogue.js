@@ -461,7 +461,7 @@ function newCardImageVariantKey(){
       .slice(0,80);
   }
 
-async function fetchOwnerCardImageVariants(cardId){
+async function fetchOwnerCardImageVariants(cardId, {throwOnError=false}={}){
     if(!appContext.requireOwner("read reversible image variants")) return [];
     if(!appContext.cardImageVariantsSupported) return [];
 
@@ -475,6 +475,7 @@ async function fetchOwnerCardImageVariants(cardId){
 
     if(error){
       console.error("Image variant read error:",error);
+      if(throwOnError) throw error;
       return [];
     }
 

@@ -12,6 +12,17 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
+## Development 2026-12-17-v01 · eBay listing photos download as originals
+
+Replaces 2026-12-14-v01. Prepare eBay Listing and Download Images (.ZIP) on the eBay Listing generator put each photo's stored original in the ZIP and leave out the separate Inventory QR image. Website listing photos stay watermarked. Facebook single-card ZIPs still use the displayed photos, the sold ribbon when the listing is sold, and the Inventory QR. Carousell, card-details listing ZIPs, card-list ZIPs and the QR Generator are unchanged. No SQL, backend or Production changes. Previous Dev source 28739dd6. A local run of the shared ZIP for card `cd7919ea-fa0b-4c68-8013-87196e7080d5` wrote `01 - CARD GAME TREASURE SHEET SEALED UNPEELED.jpg` and `02 - CARD GAME TREASURE SHEET SEALED UNPEELED.jpg`. Both eBay files matched the stored originals by SHA-256 and differed from the watermarked display files. That eBay ZIP contained no Inventory QR file. The Facebook ZIP for the same card kept the watermarked display bytes. Node could not encode the Facebook Inventory QR because the browser QR library was absent; the unchanged browser path still appends it. See the release workflow for package validation.
+
+Refactoring:
+- Reviewed: the shared single-card ZIP used by eBay, Facebook, Carousell and card details.
+- Refactoring performed: both eBay buttons call one helper that asks the shared ZIP for originals and no inventory QR.
+- Reason: the two eBay buttons had to keep the same download rules without changing the Facebook path.
+- Files affected: `dev/src/features/social/posts-marketplace.js`, `dev/src/features/cards/details.js`, `dev/src/services/catalogue.js`.
+- Deferred refactoring: splitting the shared ZIP builder out of card details would touch Facebook, Carousell and the public listing download.
+
 ## Production promotion of Development 2026-12-14-v01
 
 Production 2026-12-14-v01 promoted the mobile eBay button over 2026-12-13-v01. No SQL or backend change. [Production validation](https://github.com/collecttcg/Collect_TCG/actions/runs/49243421420) passed, including synthetic Chromium at 320, 390, 430 and 1280px, contact sheet, link removal on next unlinked card, both ZIP integrity checks and deployed file comparisons. [Pages deployed](https://github.com/collecttcg/Collect_TCG/actions/runs/49243579895) and production-last-known-good advanced to 8a0203a6. Native Safari, external eBay navigation and live owner sessions were not exercised.

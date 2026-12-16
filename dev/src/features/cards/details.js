@@ -465,15 +465,39 @@ async function downloadInventoryQrImage(){
     }
   }
 
-async function downloadSingleCardImagesZip(card, progressCallback, {includeInventoryQr=true}={}){
+function originalPhotoUrlForDisplayedImage(image, variants){
+    const raw = String(image || "");
+    const displayed = appContext.safeHttpUrl(raw) || raw;
+    const stored = (Array.isArray(variants) ? variants : []).find(variant=>{
+      const original = String(variant?.original_url || "");
+      const watermarked = String(variant?.watermarked_url || "");
+      return original === displayed || watermarked === displayed || original === raw || watermarked === raw;
+    });
+    return stored?.original_url || displayed;
+  }
+
+async function downloadSingleCardImagesZip(card, progressCallback, {includeInventoryQr=true, useOriginalPhotos=false}={}){
     if(!card) return {added:0, failed:[]};
-    const images = appContext.getImages(card);
-    if(!images.length) return {added:0, failed:[]};
+    const displayedImages = appContext.getImages(card);
+    if(!displayedImages.length) return {added:0, failed:[]};
+
+    // eBay listing downloads ask for the stored clean photo. Website display
+    // URLs stay watermarked, and Facebook keeps that display set plus its QR.
+    let images = displayedImages;
+    let soldWatermark = appContext.shouldApplySoldDownloadWatermark(card);
+    if(useOriginalPhotos){
+      if(!appContext.isOwnerMode()){
+        throw new Error("Owner login required to download original listing photos");
+      }
+      const variants = await appContext.fetchOwnerCardImageVariants(card.id, {throwOnError:true});
+      images = displayedImages.map(image=>originalPhotoUrlForDisplayedImage(image, variants));
+      soldWatermark = false;
+    }
+
     const ZipCtor = await appContext.ensureJsZip();
     const zip = new ZipCtor();
     const failed = [];
     let added = 0;
-    const soldWatermark = appContext.shouldApplySoldDownloadWatermark(card);
 
     const totalItems = images.length + (includeInventoryQr ? 1 : 0);
     for(let i=0;i<images.length;i++){

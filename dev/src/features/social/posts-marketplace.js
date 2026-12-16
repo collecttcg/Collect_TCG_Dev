@@ -305,6 +305,13 @@ function ebayListingDescription(card){
     ].join("\n"));
   }
 
+function downloadEbayListingImagesZip(card, progressCallback){
+    return appContext.downloadSingleCardImagesZip(card, progressCallback, {
+      includeInventoryQr:false,
+      useOriginalPhotos:true
+    });
+  }
+
 function renderEbayListingGeneratorPage(){
     if(!appContext.requireOwner("open eBay listing generator")) return;
     const cards=appContext.cards.filter(card=>appContext.isLiveLifecycle(card)).slice().sort((a,b)=>String(a.name||"").localeCompare(String(b.name||"")));
@@ -324,7 +331,7 @@ function renderEbayListingGeneratorPage(){
       try{
         if(appContext.getImages(selected).length){
           prepareListing.textContent="Creating image ZIP…";
-          const result=await appContext.downloadSingleCardImagesZip(selected,(done,total)=>{prepareListing.textContent="Preparing "+done+"/"+total;});
+          const result=await downloadEbayListingImagesZip(selected,(done,total)=>{prepareListing.textContent="Preparing "+done+"/"+total;});
           appContext.showToast(result?.failed?.length ? "eBay image ZIP downloaded · "+result.added+" images included · "+result.failed.length+" skipped" : "eBay images ZIP downloaded");
         }else appContext.showToast("No images available to download");
       }catch(error){
@@ -343,7 +350,7 @@ function renderEbayListingGeneratorPage(){
       downloadImages.disabled=true;
       downloadImages.textContent="Preparing ZIP…";
       try{
-        const result=await appContext.downloadSingleCardImagesZip(selected,(done,total)=>{downloadImages.textContent=`Preparing ${done}/${total}`;});
+        const result=await downloadEbayListingImagesZip(selected,(done,total)=>{downloadImages.textContent=`Preparing ${done}/${total}`;});
         appContext.showToast(result?.failed?.length
           ? `eBay ZIP downloaded · ${result.added} included · ${result.failed.length} skipped`
           : "eBay images ZIP downloaded");

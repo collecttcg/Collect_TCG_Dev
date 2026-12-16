@@ -1,5 +1,5 @@
 name: Development Release
-# 2026-12-14-v01 — Add eBay to the mobile purchase bar.
+# 2026-12-17-v01 — eBay listing image ZIP uses original photos and omits the inventory QR.
 on:
   workflow_dispatch:
   push:
@@ -57,9 +57,9 @@ jobs:
           grep -q '/dev/collections/one-piece-carddass-hyper-battle/' dev/sitemap.xml
       - name: Create and verify packages
         env:
-          RELEASE_VERSION: 2026-12-14-v01
-          PREVIOUS_VERSION: 2026-12-13-v01
-          PREVIOUS_COMMIT: d4f2639ce2bb942a05ae170556c4d1d273e3d83a
+          RELEASE_VERSION: 2026-12-17-v01
+          PREVIOUS_VERSION: 2026-12-14-v01
+          PREVIOUS_COMMIT: 28739dd666b3e5245721bc94fecf9b96ec6382a3
         run: |
           set -euo pipefail
           rm -rf .release-patch release
@@ -76,29 +76,29 @@ jobs:
       - name: Upload packages
         uses: actions/upload-artifact@v4
         with:
-          name: Collect-TCG-Dev-2026-12-14-v01-packages
+          name: Collect-TCG-Dev-2026-12-17-v01-packages
           path: |
-            release/Collect-TCG-Dev-2026-12-14-v01-full.zip
-            release/Collect-TCG-Dev-2026-12-13-v01-to-2026-12-14-v01-patch.zip
+            release/Collect-TCG-Dev-2026-12-17-v01-full.zip
+            release/Collect-TCG-Dev-2026-12-14-v01-to-2026-12-17-v01-patch.zip
             release/checksums.txt
           if-no-files-found: error
           retention-days: 30
       - name: Record immutable release manifest
         run: |
           set -euo pipefail
-          MANIFEST='release-manifests/2026-12-14-v01.txt'
+          MANIFEST='release-manifests/2026-12-17-v01.txt'
           test ! -e "$MANIFEST"
           {
-            echo 'Version: 2026-12-14-v01'
-            echo 'Previous version: 2026-12-13-v01'
+            echo 'Version: 2026-12-17-v01'
+            echo 'Previous version: 2026-12-14-v01'
             echo "Source commit: $(git rev-parse HEAD)"
-            echo 'Purpose: Show View on eBay beside Contact to Buy in the fixed mobile bar for eligible listings.'
-            echo 'Full ZIP: Collect-TCG-Dev-2026-12-14-v01-full.zip'
-            echo 'Patch ZIP: Collect-TCG-Dev-2026-12-13-v01-to-2026-12-14-v01-patch.zip'
-            echo 'Changed files: Mobile purchase bar, component CSS, HTML and module entry points, browser fixture, Dev workflow and baseline.'
+            echo 'Purpose: eBay listing image downloads use each photo'\''s stored original and omit the separate inventory QR image.'
+            echo 'Full ZIP: Collect-TCG-Dev-2026-12-17-v01-full.zip'
+            echo 'Patch ZIP: Collect-TCG-Dev-2026-12-14-v01-to-2026-12-17-v01-patch.zip'
+            echo 'Changed files: eBay listing ZIP helper, shared single-card ZIP option, variant read error option, cache references, regression fixture, Dev workflow and baseline.'
             echo 'SQL required: None.'
-            echo 'Validation: Mobile eBay and contact actions, desktop fallback, npm run validate; Reviews connection states and Insights fixtures; Inventory Tools, invoice, Newly Added and saved compact preference, SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.'
-            echo 'Validation limitations: Reviews and Insights browser checks use synthetic data. Native Safari and a live owner session were not exercised.'
+            echo 'Validation: eBay original-photo ZIP fixture and unchanged Facebook ZIP fixture; npm run validate; Reviews connection states and Insights fixtures; Inventory Tools, invoice, Newly Added and saved compact preference, SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.'
+            echo 'Validation limitations: The eBay ZIP fixture uses stored original and watermarked URLs without an owner browser session. Native Safari and a live owner click were not exercised. Website display photos are unchanged.'
             echo
             cat release/checksums.txt
           } > "$MANIFEST"
