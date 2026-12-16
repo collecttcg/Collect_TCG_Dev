@@ -1,0 +1,13 @@
+Version: 2026-12-17-v01
+Previous version: 2026-12-14-v01
+Source commit: 0f5cddfbaedfafa2a2bb7b47025ee4aee133ea58
+Purpose: eBay listing image downloads use each photo's stored original and omit the separate inventory QR image.
+Full ZIP: Collect-TCG-Dev-2026-12-17-v01-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-12-14-v01-to-2026-12-17-v01-patch.zip
+Changed files: eBay listing ZIP helper, shared single-card ZIP option, variant read error option, cache references, regression fixture, Dev workflow and baseline.
+SQL required: None.
+Validation: eBay original-photo ZIP fixture and unchanged Facebook ZIP fixture; npm run validate; Reviews connection states and Insights fixtures; Inventory Tools, invoice, Newly Added and saved compact preference, SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.
+Validation limitations: The eBay ZIP fixture uses stored original and watermarked URLs without an owner browser session. Native Safari and a live owner click were not exercised. Website display photos are unchanged.
+
+f2c0399c14b24f28d905898e52f1b86a3d4238954aee5bab78b7bf7c576f9dd4  release/Collect-TCG-Dev-2026-12-17-v01-full.zip
+76abbe17a269f7c09bc2a2ffbaf94957cadc62206c470da107e74d17e7dc3747  release/Collect-TCG-Dev-2026-12-14-v01-to-2026-12-17-v01-patch.zip
