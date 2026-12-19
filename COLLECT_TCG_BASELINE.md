@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `ce6e2fa146fcb8ae9dd0c52c39ead1b9dfccd9a1`.
+- Development latest non-baseline commit: `af0271388aafea6fc1186195873368ac4ab6a828`.
 - Production latest non-baseline commit: `deb853dd2c4c439a359bc73355e1c093347745aa`.
 - Production rollback ref: `e954767f3e5c8cfdfa1923f910432a4ba9975ecd`.
 - Latest local release manifest: [`2026-12-17-v01`](release-manifests/2026-12-17-v01.txt) from `0f5cddfbaedfafa2a2bb7b47025ee4aee133ea58`.
-- Latest local change: `ce6e2fa146fcb8ae9dd0c52c39ead1b9dfccd9a1` · chore: refresh Development SEO card pages [skip ci].
+- Latest local change: `af0271388aafea6fc1186195873368ac4ab6a828` · Development 2026-12-20-v01: remove the USD 6,000 listing notice.
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
