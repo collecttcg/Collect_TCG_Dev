@@ -1,0 +1,13 @@
+Version: 2026-12-20-v01
+Previous version: 2026-12-17-v01
+Source commit: af0271388aafea6fc1186195873368ac4ab6a828
+Purpose: Remove the USD 6,000 listing notice from tiles and card details.
+Full ZIP: Collect-TCG-Dev-2026-12-20-v01-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-12-17-v01-to-2026-12-20-v01-patch.zip
+Changed files: Tiles, details, pricing, entry points, browser fixture, workflow and baseline plus function registry and tests.
+SQL required: None.
+Validation: Threshold and above-threshold listing prices without alerts, eBay original-photo ZIP fixture and unchanged Facebook ZIP fixture; npm run validate; Reviews connection states and Insights fixtures; Inventory Tools, invoice, Newly Added and saved compact preference, SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.
+Validation limitations: The eBay ZIP fixture uses stored original and watermarked URLs without an owner browser session. Native Safari and a live owner click were not exercised. Website display photos are unchanged.
+
+1bd680687c18057956053ddf0507040cc20ddd8566c68beeadc115f6ce3098f3  release/Collect-TCG-Dev-2026-12-20-v01-full.zip
+20609747ab8709fe442f06b7c8edab1f08969e499a9d6747d3972dfcf6a26dbb  release/Collect-TCG-Dev-2026-12-17-v01-to-2026-12-20-v01-patch.zip
