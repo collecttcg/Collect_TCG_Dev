@@ -14,7 +14,7 @@ This section records GitHub state. The release manifest and workflow results det
 
 ## Development 2026-12-20-v01 · Remove listing notice
 
-Replaces 2026-12-17-v01. Removed the gold USD 6,000+ note from listing tiles and details, the amount from the card shipping reminder and unused alert handlers. Kept the price calculation, owner Insights threshold, contact options, About Us policy and post templates. No SQL or backend change. See release workflow for checks.
+Replaces 2026-12-17-v01. Removed the gold USD 6,000+ note from listing tiles and details, the amount from the card shipping reminder and unused alert handlers. Kept the price calculation, owner Insights threshold, contact options, About Us policy and post templates. No SQL or backend change. [Dev validation](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/50506085987) and [Dev Pages](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/50506166788) passed. Promoted to Production 2026-12-20-v01 over 2026-12-17-v01. [Production release](https://github.com/collecttcg/Collect_TCG/actions/runs/50506272412) and [Pages](https://github.com/collecttcg/Collect_TCG/actions/runs/50506424655) passed. Production rollback advanced from ee954767 to 2ef73c61. Both builds passed ZIP integrity and Chromium fixtures at 320, 390, 430 and 1280px with $6,000 and $7,500 prices, links and contact controls. Native Safari and live owner sessions were not tested.
 
 ## Development 2026-12-17-v01 · eBay listing photos download as originals
 
