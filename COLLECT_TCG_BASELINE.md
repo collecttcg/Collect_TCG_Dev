@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `af0271388aafea6fc1186195873368ac4ab6a828`.
-- Production latest non-baseline commit: `deb853dd2c4c439a359bc73355e1c093347745aa`.
-- Production rollback ref: `e954767f3e5c8cfdfa1923f910432a4ba9975ecd`.
-- Latest local release manifest: [`2026-12-17-v01`](release-manifests/2026-12-17-v01.txt) from `0f5cddfbaedfafa2a2bb7b47025ee4aee133ea58`.
-- Latest local change: `af0271388aafea6fc1186195873368ac4ab6a828` · Development 2026-12-20-v01: remove the USD 6,000 listing notice.
+- Development latest non-baseline commit: `3f266a42e60c140c04c4e3db3220b0c31ae4adb0`.
+- Production latest non-baseline commit: `2ef73c61714f44959186541b721733bc8a9741b0`.
+- Production rollback ref: `2ef73c61714f44959186541b721733bc8a9741b0`.
+- Latest local release manifest: [`2026-12-20-v01`](release-manifests/2026-12-20-v01.txt) from `af0271388aafea6fc1186195873368ac4ab6a828`.
+- Latest local change: `3f266a42e60c140c04c4e3db3220b0c31ae4adb0` · Development 2026-12-20-v01: record package validation.
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
