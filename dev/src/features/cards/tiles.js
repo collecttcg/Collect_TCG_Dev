@@ -116,7 +116,6 @@ function cardTileHTML(c, renderIndex=999){
           </div>
 
           ${appContext.cardPriceDisplayHTML(c)}
-          ${appContext.highValueContactAlertHTML(c,true)}
 
           ${(() => {
             const displayNotes=appContext.normalizeFilterValue(c.availability)==="collection (nfs)"
@@ -317,16 +316,6 @@ function wireCardActions(container){
         const route = appContext.currentRoute();
         if(appContext.isInventoryRoute(route)) appContext.renderInventoryPage(route);
         else location.hash = "#/inventory";
-        return;
-      }
-
-      const highValueContact=e.target.closest("[data-high-value-contact]");
-      if(highValueContact){
-        e.preventDefault(); e.stopPropagation();
-        const cardTile=highValueContact.closest(".card[data-card-id]");
-        const cardId=appContext.safeCardId(cardTile?.dataset?.cardId||"");
-        if(cardId) appContext.recordCardEngagement(cardId,"contact_open","High Value CTA").catch(()=>{});
-        appContext.goToRoute("contact");
         return;
       }
 

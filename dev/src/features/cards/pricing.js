@@ -133,22 +133,6 @@ function cardUsdListedPrice(card){
     return Number.isFinite(amount) && amount>=0 ? amount : null;
   }
 
-function isHighValueDirectContactCard(card){
-    const status=appContext.normalizeFilterValue(card?.availability||"");
-    if(status==="sold" || status==="collection (nfs)") return false;
-    const usd=appContext.cardUsdListedPrice(card);
-    return usd!==null && usd>=appContext.HIGH_VALUE_DIRECT_CONTACT_USD;
-  }
-
-function highValueContactAlertHTML(card,compact=false){
-    if(!appContext.isHighValueDirectContactCard(card)) return "";
-    return `
-      <div class="high-value-contact-alert ${compact?"compact":""}" role="note">
-        <strong>High-value listing · USD ${appContext.HIGH_VALUE_DIRECT_CONTACT_USD.toLocaleString()}+ · Contact us to arrange delivery</strong>
-      </div>
-    `;
-  }
-
 function cardPriceDisplayHTML(card){
     if(appContext.normalizeFilterValue(card?.availability)==="collection (nfs)"){
       return `<div class="clean-price-block nfs-price-display"><div class="clean-price-primary">NOT FOR SALE</div></div>`;
@@ -181,7 +165,7 @@ function escapeHtml(str){ const d = document.createElement("div"); d.textContent
 
 function uid(){ return "c_" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 
-  Object.assign(appContext,{hasListedPrice,formatRoundedPrice,fmtMoney,fmtMYR,fmtSGD,defaultListingPerPage,getSavedListingPerPage,setSavedListingPerPage,safeListingPage,getPriceCurrencyPreference,setPriceCurrencyPreference,syncCurrencyEverywhere,isMobileInventoryLayout,cardCurrencyValue,formatCurrencyValue,orderedCardPrices,cardUsdListedPrice,isHighValueDirectContactCard,highValueContactAlertHTML,cardPriceDisplayHTML,detailPriceDisplayHTML,escapeHtml,uid});
+  Object.assign(appContext,{hasListedPrice,formatRoundedPrice,fmtMoney,fmtMYR,fmtSGD,defaultListingPerPage,getSavedListingPerPage,setSavedListingPerPage,safeListingPage,getPriceCurrencyPreference,setPriceCurrencyPreference,syncCurrencyEverywhere,isMobileInventoryLayout,cardCurrencyValue,formatCurrencyValue,orderedCardPrices,cardUsdListedPrice,cardPriceDisplayHTML,detailPriceDisplayHTML,escapeHtml,uid});
 }
 
 /** State and event initialization; called in preserved startup order. */

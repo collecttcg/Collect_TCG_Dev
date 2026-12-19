@@ -13,7 +13,7 @@ const rows = ["Alpha", "Zulu", "Expired"].map((name, index) => ({
   id: "00000000-0000-4000-8000-00000000000" + index, name,
   created_at: new Date(Date.now() - [3600000, 60000, 864000000][index]).toISOString(),
   notes: index === 1 ? "eBay listing: https://www.ebay.com/itm/123456789012" : "",
-  price_usd: 5600, game: "One Piece", availability: "Available", lifecycle_status: "live", format: "Raw"
+  price_usd: [6000, 7500, 5600][index], game: "One Piece", availability: "Available", lifecycle_status: "live", format: "Raw"
 }));
 function query(data) {
   const chain = new Proxy({}, {get(_, key) {
@@ -56,6 +56,9 @@ with sync_playwright() as automation:
         cards = page.locator("#invGrid [data-card-id]")
         expect(cards).to_have_count(2)
         expect(cards.first).to_have_attribute("data-card-id", "00000000-0000-4000-8000-000000000001")
+        expect(page.locator("#invGrid .high-value-contact-alert")).to_have_count(0)
+        expect(cards.first.locator(".clean-price-primary")).to_contain_text("7,500")
+        expect(cards.last.locator(".clean-price-primary")).to_contain_text("6,000")
         page.goto("http://fixture.test/#/inventory?quick=new")
         page.reload()
         expect(sort).to_have_value("newest")
@@ -76,6 +79,8 @@ with sync_playwright() as automation:
         contact = page.locator("#mobileDetailCtaAction")
         url = "https://www.ebay.com/itm/123456789012"
         expect(inline).to_have_attribute("href", url)
+        expect(page.locator("#detailsMount .high-value-contact-alert")).to_have_count(0)
+        expect(page.locator("#detailsMount")).not_to_contain_text("USD 6,000+")
         if width <= 800:
             expect(ebay).to_be_visible()
             expect(ebay).to_have_attribute("href", url)

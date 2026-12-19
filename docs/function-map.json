@@ -520,16 +520,6 @@
     "originalLine": 22927
   },
   {
-    "name": "isHighValueDirectContactCard",
-    "file": "src/features/cards/pricing.js",
-    "originalLine": 22933
-  },
-  {
-    "name": "highValueContactAlertHTML",
-    "file": "src/features/cards/pricing.js",
-    "originalLine": 22940
-  },
-  {
     "name": "cardPriceDisplayHTML",
     "file": "src/features/cards/pricing.js",
     "originalLine": 22950

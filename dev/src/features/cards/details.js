@@ -1305,7 +1305,6 @@ async function openDetailsModal(card){
           </div>
         </div>
       ` : ""}
-      ${appContext.highValueContactAlertHTML(card,false)}
       ${isSoldListing ? `
         <div class="sold-detail-notice" role="status">
           <div class="sold-detail-notice-mark">SOLD</div>
@@ -1440,7 +1439,7 @@ async function openDetailsModal(card){
                   <strong>${isSoldListing ? "Sold Archive" : "Buyer Options"}</strong>
                   <small>${isSoldListing
                     ? "This listing is retained for collection history and reference."
-                    : "Worldwide shipping is available; for USD 6,000+ items, contact us to discuss secure delivery. COD / meetup can be arranged in Malaysia or Singapore."}</small>
+                    : "Worldwide shipping is available. Contact us to discuss secure delivery. COD / meetup can be arranged in Malaysia or Singapore."}</small>
                 </span>
               </div>
             </div>
@@ -1598,11 +1597,6 @@ async function openDetailsModal(card){
         appContext.recordCardEngagement(card.id,"contact_platform",platform).catch(()=>{});
       });
     });
-
-    appContext.detailsMount.querySelectorAll("[data-high-value-contact]").forEach(btn=>btn.addEventListener("click",()=>{
-      appContext.goToRoute("contact");
-      appContext.closeDetailsModal(false);
-    }));
 
     // Mobile purchase/contact triggers are delegated globally by enhancement-2.js.
     // This avoids per-render handlers competing with the fixed mobile footer CTA.
