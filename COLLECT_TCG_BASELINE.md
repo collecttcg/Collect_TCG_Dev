@@ -14,7 +14,7 @@ This section records GitHub state. The release manifest and workflow results det
 
 ## Development 2026-12-20-v02 · Remove Rearrange Inventory
 
-Replaces 2026-12-20-v01. Removed manual Inventory rearranging on desktop and mobile. Kept mobile logout, Collection rearranging and collage, Custom Order, saved positions and automatic new-card placement. No SQL, backend or Production changes. Previous Dev source af027138. See release workflow for validation.
+Replaces 2026-12-20-v01. Removed manual Inventory rearranging on desktop and mobile. Kept mobile logout, Collection rearranging and collage, Custom Order, saved positions and automatic new-card placement. No SQL, backend or Production changes. Previous Dev source af027138. The initial Node test required a browser DOM. After isolating the shell fixture, [Dev validation](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/50605273375) and [SEO](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/50605273389) passed. Verified owner/public shell controls, Chromium public inventory at 320, 390, 430 and 1280px and both ZIPs. [Pages deployed](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/50605367148) at dd9e1922. Native Safari and live owner sessions were not exercised.
 
 ## 2026-12-20 · Shared Inventory custom order
 
