@@ -1,3 +1,4 @@
+import {registerInventoryShell} from '../dev/src/features/inventory/page-shell.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -233,7 +234,8 @@ test('Inventory omits rearrange while Collection keeps it',()=>{
  assert.doesNotMatch(inventory,/inventoryQrDownloadBtn|inventoryExportCollageBtn|inventoryMobileCollageBtn|copyFilterLinkBtn/);
  assert.doesNotMatch(inventory,/inventoryRearrangeBtn|inventoryMobileOwnerBtn|Rearrange Inventory/);
  for(const mobile of [false,true]) for(const owner of [false,true]){
-   const a=app();
+   const a={escapeHtml:String};
+   registerInventoryShell(a);
    Object.assign(a,{canManageCollectionOrder:()=>owner,isMobileOwnerBlocked:()=>mobile,isOwnerMode:()=>owner&&!mobile,getRecentlyViewedCards:()=>[],getPriceCurrencyPreference:()=>"USD",LISTING_PER_PAGE_OPTIONS:[40],listingPerPage:40});
    const html=a.inventoryPageHTML({},"inventory");
    assert.doesNotMatch(html,/Rearrange|Save Order/);
