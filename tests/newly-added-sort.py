@@ -66,6 +66,7 @@ with sync_playwright() as automation:
         page.locator('#sortByMenu [data-value="custom"]').dispatch_event("click")
         page.reload()
         expect(sort).to_have_value("custom")
+        expect(page.locator("#inventoryRearrangeBtn, #inventoryMobileOwnerBtn")).to_have_count(0)
         expect(cards).to_have_count(2)
         expect(page.locator("#compactViewToggle, .desktop-compact-view-toggle")).to_have_count(0)
         expect(page.locator("#invGrid.grid:not(.compact-list)")).to_have_count(1)

@@ -1,5 +1,5 @@
 import { createInventoryPagination, fullRowPageSize } from './pagination.js?v=2026-11-30-v02';
-import { registerInventoryShell } from './page-shell.js?v=2026-12-13-v01';
+import { registerInventoryShell } from './page-shell.js?v=2026-12-20-v02';
 /** 2026-09-29-v09: inventory interaction controller. */
 export function register(appContext){
   registerInventoryShell(appContext);
@@ -764,65 +764,6 @@ function renderInventoryPage(scope = "inventory"){
       }).join("");
     }
 
-    function groupedInventoryHTML(list){
-      const groups=new Map();
-      list.forEach((card,index)=>{
-        const label=collectionGameLabel(card);
-        const key=collectionGameKey(label);
-        if(!groups.has(key)) groups.set(key,{key,label,cards:[]});
-        groups.get(key).cards.push({card,index});
-      });
-
-      const ordered=Array.from(groups.values()).sort((a,b)=>{
-        const ao=appContext.inventoryCustomGameOrderValue(a.key);
-        const bo=appContext.inventoryCustomGameOrderValue(b.key);
-        if(ao!==bo) return ao-bo;
-        const aOther=a.key==="__other__";
-        const bOther=b.key==="__other__";
-        if(aOther!==bOther) return aOther ? 1 : -1;
-        return a.label.localeCompare(b.label,undefined,{sensitivity:"base",numeric:true});
-      });
-
-      return ordered.map(group=>{
-        const collapsed=collectionCollapsedGames.has(group.key);
-        const cardsHtml=group.cards.map(({card,index})=>{
-          let html=appContext.cardTileHTML(card,index);
-          html=html.replace(
-            '<div class="card ',
-            `<div class="card collection-game-card ${collectionRearrangeMode ? "collection-rearrange-card " : ""}`
-          );
-          html=html.replace(
-            ' data-shimmer=',
-            ` data-collection-game-key="${appContext.escapeHtml(group.key)}"${collapsed ? " hidden" : ""}${collectionRearrangeMode ? ' draggable="true"' : ""} data-shimmer=`
-          );
-          if(collectionRearrangeMode){
-            html=html.replace(
-              /(<div class="card collection-game-card[^>]*>)/,
-              `$1<span class="collection-drag-handle" aria-hidden="true">⋮⋮</span>`
-            );
-          }
-          return html;
-        }).join("");
-
-        return `
-          <button type="button"
-                  class="collection-game-group-header ${collapsed ? "collapsed" : ""} ${collectionCanRearrangeGameGroups() ? "rearranging collection-game-draggable" : ""}"
-                  data-collection-game-toggle="${appContext.escapeHtml(group.key)}"
-                  data-collection-game-label="${appContext.escapeHtml(group.label)}"
-                  aria-expanded="${collapsed ? "false" : "true"}"
-                  ${collectionCanRearrangeGameGroups() ? 'draggable="true"' : ""}>
-            <span class="collection-game-group-main">
-              ${collectionCanRearrangeGameGroups() ? `<span class="collection-game-drag-handle" aria-hidden="true">☰</span>` : ""}
-              <span class="collection-game-chevron" aria-hidden="true">⌄</span>
-              <strong>${appContext.escapeHtml(group.label)}</strong>
-              <span class="collection-game-count">${group.cards.length.toLocaleString()} ${group.cards.length===1 ? "card" : "cards"}</span>
-            </span>
-          </button>
-          ${cardsHtml}
-        `;
-      }).join("");
-    }
-
     const fillsGridRows=["inventory","sold"].includes(appContext.listingAvailabilityScope);
     let inventoryPagination=null;
     let lastPageSize=appContext.listingPerPage;
@@ -932,7 +873,7 @@ function renderInventoryPage(scope = "inventory"){
         grid.classList.add("gold-card-stripes");
       }
 
-      if(appContext.listingAvailabilityScope==="collection" || collectionRearrangeMode){
+      if(appContext.listingAvailabilityScope==="collection"){
         // Rearranging requires the entire catalogue so cards can move across page boundaries.
         appContext.listingCurrentPage=1;
         ["listingPaginationTop","listingPaginationBottom"].forEach(id=>{
@@ -945,9 +886,7 @@ function renderInventoryPage(scope = "inventory"){
         const groupedView=collectionRearrangeMode;
         if(groupedView){
           grid.classList.add("collection-game-grouped");
-          grid.innerHTML=appContext.listingAvailabilityScope==="collection"
-            ? groupedCollectionHTML(list)
-            : groupedInventoryHTML(list);
+          grid.innerHTML=groupedCollectionHTML(list);
         }else{
           grid.innerHTML=list.map(appContext.cardTileHTML).join("");
         }
@@ -1006,9 +945,7 @@ function renderInventoryPage(scope = "inventory"){
 
     function collectionFullCustomCardIds(){
       const scope=appContext.listingAvailabilityScope;
-      const orderValue=scope==="inventory"
-        ? appContext.inventoryCustomOrderValue
-        : appContext.collectionCustomOrderValue;
+      const orderValue=appContext.collectionCustomOrderValue;
 
       return appContext.cards
         .map((card,index)=>({card,index}))
@@ -1026,26 +963,22 @@ function renderInventoryPage(scope = "inventory"){
       return collectionRearrangeMode && !collectionHasActiveFiltersForRearrange();
     }
 
-    function syncCollectionRearrangeButton(){
-      const buttons=[
-        appContext.$("collectionRearrangeBtn"),
-        appContext.$("collectionMobileOwnerBtn"),
-        appContext.$("inventoryRearrangeBtn"),
-        appContext.$("inventoryMobileOwnerBtn")
-      ].filter(Boolean);
-      const label=appContext.listingAvailabilityScope==="inventory" ? "Inventory" : "Collection";
+    function collectionOrderButtons(){
+      return [appContext.$("collectionRearrangeBtn"),appContext.$("collectionMobileOwnerBtn")].filter(Boolean);
+    }
 
-      buttons.forEach(button=>{
+    function syncCollectionRearrangeButton(){
+      collectionOrderButtons().forEach(button=>{
         if(collectionRearrangeMode){
           button.textContent="✓ Save Order";
           button.classList.add("active");
           button.title=collectionRearrangeDirty
-            ? `Save this new ${label} order`
-            : `Save ${label} order`;
+            ? `Save this new Collection order`
+            : `Save Collection order`;
         }else{
           button.textContent=appContext.isMobileOwnerBlocked()
-            ? `⇅ Rearrange ${label}`
-            : (label==="Inventory" ? "⇅ Rearrange Inventory" : "⇅ Rearrange Cards");
+            ? "⇅ Rearrange Collection"
+            : "⇅ Rearrange Cards";
           button.classList.remove("active");
           button.title="Rearrange Game categories and cards";
         }
@@ -1054,7 +987,7 @@ function renderInventoryPage(scope = "inventory"){
 
     function enterCollectionRearrangeMode(){
       if(!appContext.requireCollectionOrderOwner("rearrange Collection cards")) return;
-      if(!["collection","inventory"].includes(appContext.listingAvailabilityScope)) return;
+      if(appContext.listingAvailabilityScope!=="collection") return;
 
       if(appContext.collectionCardOrderSupported===false){
         appContext.showToast("Run the Collection Custom Order SQL migration first");
@@ -1080,8 +1013,8 @@ function renderInventoryPage(scope = "inventory"){
       syncCollectionRearrangeButton();
       document.body.classList.add("collection-rearrange-mode");
       appContext.showToast(filteredRearrange
-        ? `Drag the filtered ${appContext.listingAvailabilityScope==="inventory" ? "Inventory" : "Collection"} cards, then Save Order`
-        : `Drag ${appContext.listingAvailabilityScope==="inventory" ? "Inventory" : "Collection"} game headers and cards, then Save Order`);
+        ? `Drag the filtered Collection cards, then Save Order`
+        : `Drag Collection game headers and cards, then Save Order`);
     }
 
     async function finishCollectionRearrangeMode(save){
@@ -1103,18 +1036,14 @@ function renderInventoryPage(scope = "inventory"){
         ? appContext.mergeFilteredCustomOrder(collectionFullCustomCardIds(),visibleIds)
         : visibleIds;
       const groups=collectionRearrangeGamesFromDom();
-      const isInventoryOrder=appContext.listingAvailabilityScope==="inventory";
-      const buttons=[
-        appContext.$(isInventoryOrder ? "inventoryRearrangeBtn" : "collectionRearrangeBtn"),
-        appContext.$(isInventoryOrder ? "inventoryMobileOwnerBtn" : "collectionMobileOwnerBtn")
-      ].filter(Boolean);
+      const buttons=collectionOrderButtons();
       buttons.forEach(button=>{ button.disabled=true; button.textContent="Saving…"; });
 
       const [cardsOk,gamesOk]=await Promise.all([
-        isInventoryOrder ? appContext.saveInventoryCardOrder(ids) : appContext.saveCollectionCardOrder(ids),
+        appContext.saveCollectionCardOrder(ids),
         filteredRearrange
           ? Promise.resolve(true)
-          : (isInventoryOrder ? appContext.saveInventoryGameOrder(groups) : appContext.saveCollectionGameOrder(groups))
+          : appContext.saveCollectionGameOrder(groups)
       ]);
 
       buttons.forEach(button=>{ button.disabled=false; });
@@ -1130,7 +1059,7 @@ function renderInventoryPage(scope = "inventory"){
       draw();
       syncCollectionRearrangeButton();
       appContext.updateListingUrlFromControls();
-      appContext.showToast(`${isInventoryOrder ? "Inventory" : "Collection"} order saved`);
+      appContext.showToast("Collection order saved");
     }
 
     const handleCollectionRearrangeButton=async()=>{
@@ -1144,8 +1073,6 @@ function renderInventoryPage(scope = "inventory"){
 
     appContext.$("collectionRearrangeBtn")?.addEventListener("click",handleCollectionRearrangeButton);
     appContext.$("collectionMobileOwnerBtn")?.addEventListener("click",handleCollectionRearrangeButton);
-    appContext.$("inventoryRearrangeBtn")?.addEventListener("click",handleCollectionRearrangeButton);
-    appContext.$("inventoryMobileOwnerBtn")?.addEventListener("click",handleCollectionRearrangeButton);
     appContext.$("collectionExportCollageBtn")?.addEventListener("click",appContext.openCollectionCollageSettingsModal);
     appContext.$("collectionMobileCollageBtn")?.addEventListener("click",appContext.openCollectionCollageSettingsModal);
     [appContext.$("collectionMobileOwnerLogoutBtn"),appContext.$("inventoryMobileOwnerLogoutBtn")].filter(Boolean).forEach(btn=>{
@@ -1199,7 +1126,7 @@ function renderInventoryPage(scope = "inventory"){
     }
 
     appContext.$("invGrid")?.addEventListener("dragstart",event=>{
-      if(!collectionCanRearrangeGameGroups() || !["collection","inventory"].includes(appContext.listingAvailabilityScope)) return;
+      if(!collectionCanRearrangeGameGroups() || appContext.listingAvailabilityScope!=="collection") return;
 
       const header=event.target.closest(".collection-game-group-header[data-collection-game-toggle]");
       if(!header) return;
@@ -1236,7 +1163,7 @@ function renderInventoryPage(scope = "inventory"){
     let collectionDraggedCard=null;
 
     appContext.$("invGrid")?.addEventListener("dragstart",event=>{
-      if(!collectionRearrangeMode || !["collection","inventory"].includes(appContext.listingAvailabilityScope)) return;
+      if(!collectionRearrangeMode || appContext.listingAvailabilityScope!=="collection") return;
       if(event.target.closest(".collection-game-group-header")) return;
       const card=event.target.closest(".collection-game-card[data-card-id]");
       if(!card) return;
@@ -1409,7 +1336,7 @@ function renderInventoryPage(scope = "inventory"){
     },{signal:inventorySignal});
 
     appContext.$("invGrid")?.addEventListener("click",event=>{
-      if(!["collection","inventory"].includes(appContext.listingAvailabilityScope)) return;
+      if(appContext.listingAvailabilityScope!=="collection") return;
 
       const header=event.target.closest("[data-collection-game-toggle]");
       if(header){
@@ -1864,12 +1791,12 @@ function renderInventoryPage(scope = "inventory"){
       if(!el) return;
 
       el.addEventListener("input", ()=>{
-        if(collectionRearrangeMode && ["collection","inventory"].includes(appContext.listingAvailabilityScope)) return;
+        if(collectionRearrangeMode) return;
         appContext.updateListingUrlFromControls();
         draw();
       });
       el.addEventListener("change", ()=>{
-        if(collectionRearrangeMode && ["collection","inventory"].includes(appContext.listingAvailabilityScope)) return;
+        if(collectionRearrangeMode) return;
         appContext.updateListingUrlFromControls();
         draw();
       });
@@ -1917,7 +1844,7 @@ function renderInventoryPage(scope = "inventory"){
 
     appContext.$("quickFilters").querySelectorAll(".quick-filter").forEach(btn=>{
       btn.addEventListener("click", async ()=>{
-        if(collectionRearrangeMode && ["collection","inventory"].includes(appContext.listingAvailabilityScope)) return;
+        if(collectionRearrangeMode) return;
         const nextQuickFilter=normalizeInventoryQuickFilter(btn.dataset.quick);
         // Quick filters toggle on repeat click: select a category, then return
         // to All by tapping that same active category again.

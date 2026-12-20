@@ -12,6 +12,10 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
+## Development 2026-12-20-v02 · Remove Rearrange Inventory
+
+Replaces 2026-12-20-v01. Removed manual Inventory rearranging on desktop and mobile. Kept mobile logout, Collection rearranging and collage, Custom Order, saved positions and automatic new-card placement. No SQL, backend or Production changes. Previous Dev source af027138. See release workflow for validation.
+
 ## 2026-12-20 · Shared Inventory custom order
 
 One-time data update for Dev and Production in public.inventory_card_order. Applied the new-card placement comparator within each game, preserving ties and game positions. Updated 324 of 358 available listings. Read back all 358 positions through get_inventory_card_order and verified exact match. Only changed sort_order and updated_at for moved rows. No schema, RLS, application, or deployment changes. The owner has a private before/after CSV for rollback. No live browser session used.

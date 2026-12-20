@@ -108,15 +108,6 @@ function inventoryPageHTML(scopeMeta,scope){
               ⬇ Export Collage
             </button>
           ` : ""}
-
-          ${scope==="inventory" && appContext.canManageCollectionOrder() ? `
-            <button type="button"
-                    class="btn-ghost collection-rearrange-btn"
-                    id="inventoryRearrangeBtn"
-                    title="Rearrange Inventory game categories and cards">
-              ⇅ Rearrange Inventory
-            </button>
-          ` : ""}
         </div>
       </div>
 
@@ -164,12 +155,12 @@ function inventoryPageHTML(scopeMeta,scope){
 
       ${["collection","inventory"].includes(scope) && appContext.isMobileOwnerBlocked() && appContext.canManageCollectionOrder() ? `
         <div class="collection-mobile-owner-bar owner-auth-only">
+          ${isCollection ? `
           <button type="button"
                   class="btn-ghost collection-mobile-owner-btn"
-                  id="${scope==="collection" ? "collectionMobileOwnerBtn" : "inventoryMobileOwnerBtn"}">
-            ⇅ Rearrange ${scope==="collection" ? "Collection" : "Inventory"}
+                  id="collectionMobileOwnerBtn">
+            ⇅ Rearrange Collection
           </button>
-          ${isCollection ? `
           <button type="button"
                   class="btn-ghost collection-mobile-owner-btn"
                   id="collectionMobileCollageBtn"
@@ -180,7 +171,7 @@ function inventoryPageHTML(scopeMeta,scope){
           <button type="button"
                   class="btn-ghost collection-mobile-owner-logout"
                   id="${scope==="collection" ? "collectionMobileOwnerLogoutBtn" : "inventoryMobileOwnerLogoutBtn"}"
-                  title="Disable mobile rearrange access">
+                  title="Log out of mobile owner access">
             Log out
           </button>
         </div>

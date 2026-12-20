@@ -224,14 +224,24 @@ test('owner save flows distinguish an unsaved card from non-critical post-save w
  assert.doesNotMatch(editor,/Card saved; a follow-up step failed/);
 });
 
-test('Inventory toolbar omits retired buttons and keeps rearrange',()=>{
+test('Inventory omits rearrange while Collection keeps it',()=>{
  const source=path=>fs.readFileSync(new URL(path,import.meta.url),'utf8');
  const details=source('../dev/src/features/cards/details.js');
  const inventory=inventoryPageSource();
  assert.match(details,/async function downloadInventoryQrImage\(\)/);
  assert.match(details,/Collect-TCG-Inventory-QR\.png/);
  assert.doesNotMatch(inventory,/inventoryQrDownloadBtn|inventoryExportCollageBtn|inventoryMobileCollageBtn|copyFilterLinkBtn/);
- assert.match(inventory,/id="inventoryRearrangeBtn"/);
+ assert.doesNotMatch(inventory,/inventoryRearrangeBtn|inventoryMobileOwnerBtn|Rearrange Inventory/);
+ for(const mobile of [false,true]) for(const owner of [false,true]){
+   const a=app();
+   Object.assign(a,{canManageCollectionOrder:()=>owner,isMobileOwnerBlocked:()=>mobile,isOwnerMode:()=>owner&&!mobile,getRecentlyViewedCards:()=>[],getPriceCurrencyPreference:()=>"USD",LISTING_PER_PAGE_OPTIONS:[40],listingPerPage:40});
+   const html=a.inventoryPageHTML({},"inventory");
+   assert.doesNotMatch(html,/Rearrange|Save Order/);
+   assert.equal(html.includes('id="inventoryMobileOwnerLogoutBtn"'),mobile&&owner);
+   const collection=a.inventoryPageHTML({},"collection");
+   assert.equal(collection.includes('id="collectionRearrangeBtn"'),owner);
+   assert.equal(collection.includes('id="collectionMobileOwnerBtn"'),mobile&&owner);
+ }
  assert.match(inventory,/id="collectionExportCollageBtn"/);
 });
 
