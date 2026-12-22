@@ -92,7 +92,7 @@ function getRelatedCards(card, limit = 4, options = {}){
     if(!card) return [];
     // Collection pages may recommend NFS pieces after available alternatives.
     // Every other listing recommends available cards only.
-    const includeCollection = !options.availableOnly &&
+    const includeCollection = !options.availableOnly && appContext.canViewCollection() &&
       appContext.normalizeFilterValue(card.availability || "Available") === "collection (nfs)";
 
     const sourceGame=appContext.normalizeFilterValue(card.game);

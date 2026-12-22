@@ -149,6 +149,7 @@ function canReusePreservedListing(hash){
     if(!safeHash || safeHash!==appContext.detailsPreservedListingHash) return false;
 
     const route=appContext.listingRouteFromHash(safeHash);
+    if(route==="collection" && !appContext.canViewCollection()) return false;
     return !!route && appContext.currentListingDomScope()===route;
   }
 
@@ -383,12 +384,10 @@ function updateStatusNavCounts(){
     }, {inventory:0,collection:0,reserved:0,sold:0});
 
     const inventoryCount = appContext.$("inventoryNavCount");
-    const collectionCount = appContext.$("collectionNavCount");
     const reservedCount = appContext.$("reservedNavCount");
     const soldCount = appContext.$("soldNavCount");
 
     if(inventoryCount) inventoryCount.textContent = counts.inventory.toLocaleString();
-    if(collectionCount) collectionCount.textContent = counts.collection.toLocaleString();
     if(reservedCount) reservedCount.textContent = counts.reserved.toLocaleString();
     if(soldCount) soldCount.textContent = counts.sold.toLocaleString();
   }
@@ -549,7 +548,9 @@ function router(){
     // Central fail-closed route gate. This protects direct URLs/bookmarks as
     // well as clicks from desktop/mobile navigation.
     if(appContext.isOwnerOnlyRoute(route) && !appContext.isOwnerMode()){
-      if(location.hash!=="#/inventory"){
+      // Verified mobile owners retain Collection access without desktop privileges.
+      const mobileCollection=route==="collection" && appContext.canViewCollection();
+      if(!mobileCollection && location.hash!=="#/inventory"){
         appContext.goToRoute("inventory");
         return;
       }
@@ -578,7 +579,7 @@ function router(){
       ? routedCardCandidate
       : null;
     const cardStatus=routedCard ? appContext.normalizeFilterValue(routedCard.availability) : "";
-    const cardParentRoute = cardStatus === "collection (nfs)"
+    const cardParentRoute = cardStatus === "collection (nfs)" && appContext.canViewCollection()
       ? "collection"
       : (cardStatus === "reserved" ? "reserved" : (cardStatus === "sold" ? "sold" : "inventory"));
 
@@ -623,7 +624,7 @@ function router(){
       const candidate = appContext.cards.find(c=>c.id === cardId);
       const card = candidate && (appContext.isOwnerMode() || appContext.isLiveLifecycle(candidate)) ? candidate : null;
       const cardStatus=card ? appContext.normalizeFilterValue(card.availability) : "";
-      const cardScope = cardStatus === "collection (nfs)"
+      const cardScope = cardStatus === "collection (nfs)" && appContext.canViewCollection()
         ? "collection"
         : (cardStatus === "reserved" ? "reserved" : (cardStatus === "sold" ? "sold" : "inventory"));
 

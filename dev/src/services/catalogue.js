@@ -393,6 +393,8 @@ async function loadCards(){
       ? loadedCards
       : loadedCards.filter(card=>appContext.isLiveLifecycle(card));
 
+    appContext.invalidateCardLookup();
+
     // Collection custom order is stored separately so the existing Cards
     // schema and secure owner-card RPC do not need to change.
     await Promise.all([

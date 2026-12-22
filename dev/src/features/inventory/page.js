@@ -30,6 +30,7 @@ export function register(appContext){
   }
 
 function renderInventoryPage(scope = "inventory"){
+    if(scope==="collection" && !appContext.canViewCollection()) scope="inventory";
     appContext.cleanupInventoryRenderListeners();
     appContext.inventoryRenderController=new AbortController();
     const inventorySignal=appContext.inventoryRenderController.signal;

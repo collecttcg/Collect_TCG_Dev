@@ -16,7 +16,7 @@ function shouldHighlightMore(route){
         "showcase",
         "favorites",
         "giveaway",
-        "about",
+        "collection",
         "recent",
         "contact",
         "by-game",
@@ -34,7 +34,7 @@ function shouldHighlightMore(route){
     const alwaysMore=new Set([
       "giveaway",
       "recent",
-      "about",
+      "collection",
       "contact",
       "by-game",
       "insights",

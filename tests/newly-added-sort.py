@@ -1,3 +1,4 @@
+import re
 """Exercise the shipped Inventory page with synthetic cards and no live traffic."""
 from pathlib import Path
 from shutil import which
@@ -48,6 +49,21 @@ with sync_playwright() as automation:
         page = browser.new_page(viewport={"width": width, "height": 850})
         page.route("**/*", serve)
         page.add_init_script("localStorage.setItem('collect_tcg_inventory_view_v1', 'compact')")
+        page.goto("http://fixture.test/#/collection?sort=name")
+        expect(page).to_have_url(re.compile(r"#/inventory(\?.*)?$"))
+        nav = page.locator("#premiumDesktopNav" if width >= 1180 else "#mainnav")
+        controls = [nav.locator(f':scope > a[data-route="{key}"]' if width < 1180 else f'a[data-route="{key}"]') for key in ("inventory", "sold", "about")]
+        for control in controls:
+            expect(control).to_be_visible()
+        x = [control.bounding_box()["x"] for control in controls]
+        assert x[0] < x[1] < x[2]
+        page.locator("#premiumDesktopMore summary" if width >= 1180 else "#mobileMoreToggle").click()
+        expect(page.locator(".collection-access:visible")).to_have_count(0)
+        page.reload()
+        controls[1].click()
+        expect(page).to_have_url(re.compile(r"#/sold(\?.*)?$"))
+        controls[2].click()
+        expect(page).to_have_url(re.compile(r"#/about(\?.*)?$"))
         page.goto("http://fixture.test/#/inventory?sort=name")
         sort = page.locator("#sortBy")
         expect(sort).to_have_value("name")

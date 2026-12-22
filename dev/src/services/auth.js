@@ -16,6 +16,10 @@ function isOwnerMode(){
     return !appContext.isMobileOwnerBlocked() && appContext.isOwnerAuthenticated() && !appContext.isOwnerBuyerPreview();
   }
 
+function canViewCollection(){
+    return appContext.isOwnerAuthenticated() && !appContext.isOwnerBuyerPreview();
+  }
+
 function canManageCollectionOrder(){
     return appContext.isOwnerAuthenticated();
   }
@@ -107,11 +111,12 @@ async function verifyOwnerSession(session,{retryTransient=true}={}){
   }
 
 function clearOwnerOnlyClientState(){
+    appContext.ownerVerified=false;
     appContext.cards=appContext.cards.filter(appContext.isLiveLifecycle);
+    appContext.invalidateCardLookup();
     appContext.ownerPrivateSupported=false;
     appContext.cardImageVariantsSupported=false;
     appContext.editHistorySupported=false;
-    appContext.ownerVerified=false;
     appContext.detailsPreservedListingHash="";
     if(typeof appContext.invalidateOwnerReservedAgeCache==="function"){
       appContext.invalidateOwnerReservedAgeCache();
@@ -136,6 +141,10 @@ function applyOwnerMode(){
       appContext.qualifiedViewTotalsByCard?.clear?.();
       appContext.qualifiedViewTotalsBackendState="unknown";
     }
+
+    document.querySelectorAll(".collection-access").forEach(link=>{
+      link.hidden=!appContext.canViewCollection();
+    });
 
     const b = appContext.$("ownerToggle");
     if(b) b.textContent = owner ? "Owner logout" : "Owner login";
@@ -468,8 +477,9 @@ async function openOwnerAccess(){
       appContext.ownerVerified=false;
       appContext.ownerBuyerPreview=false;
       appContext.writeOwnerBuyerPreviewPreference(false);
+      appContext.clearOwnerOnlyClientState();
       appContext.applyOwnerMode();
-      if(appContext.currentRoute()==="collection") appContext.router();
+      appContext.router();
       appContext.showToast("Collection owner access logged out");
       return;
     }
@@ -616,14 +626,11 @@ async function finishOwnerSignIn(){
       appContext.applyOwnerMode();
 
       if(appContext.isMobileOwnerBlocked()){
-        // Mobile remains on the public catalogue; only Collection ordering RPCs
-        // are authorized by this verified session.
-        await Promise.all([
-          appContext.loadCollectionCardOrder(),
-          appContext.loadCollectionGameOrder(),
-          appContext.loadInventoryCardOrder(),
-          appContext.loadInventoryGameOrder()
-        ]);
+        // Reload public columns with verified RLS access to Collection rows.
+        if(!await appContext.loadCards()){
+          appContext.showToast("Could not refresh Collection. Please reload.");
+          return;
+        }
         appContext.router();
         appContext.showToast("Mobile rearrange access enabled");
         return;
@@ -646,5 +653,5 @@ async function finishOwnerSignIn(){
     }
   }
 
-  Object.assign(appContext,{isMobileOwnerBlocked,isOwnerAuthenticated,isOwnerBuyerPreview,isOwnerMode,canManageCollectionOrder,readOwnerBuyerPreviewPreference,writeOwnerBuyerPreviewPreference,ensureOwnerBuyerPreviewToggle,syncOwnerBuyerPreviewToggle,setOwnerBuyerPreview,toggleOwnerBuyerPreview,requireCollectionOrderOwner,verifyOwnerSessionResult,verifyOwnerSession,clearOwnerOnlyClientState,applyOwnerMode,requireOwner,confirmOwnerAction,refreshOwnerSession,ownerPostHandoffNonce,currentOwnerPostHandoffNonce,removeOwnerPostHandoffParam,receiveOwnerPostGeneratorHandoff,openOwnerPostGenerator,openOwnerAccess,openOwnerLoginFromUrl});
+  Object.assign(appContext,{isMobileOwnerBlocked,isOwnerAuthenticated,isOwnerBuyerPreview,isOwnerMode,canViewCollection,canManageCollectionOrder,readOwnerBuyerPreviewPreference,writeOwnerBuyerPreviewPreference,ensureOwnerBuyerPreviewToggle,syncOwnerBuyerPreviewToggle,setOwnerBuyerPreview,toggleOwnerBuyerPreview,requireCollectionOrderOwner,verifyOwnerSessionResult,verifyOwnerSession,clearOwnerOnlyClientState,applyOwnerMode,requireOwner,confirmOwnerAction,refreshOwnerSession,ownerPostHandoffNonce,currentOwnerPostHandoffNonce,removeOwnerPostHandoffParam,receiveOwnerPostGeneratorHandoff,openOwnerPostGenerator,openOwnerAccess,openOwnerLoginFromUrl});
 }

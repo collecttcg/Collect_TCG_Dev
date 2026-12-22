@@ -390,7 +390,7 @@ function renderHomePage(){
           </div>
           <div class="home-premium-hero-actions">
             <a href="#/inventory" class="btn-primary">Browse Inventory</a>
-            <a href="#/collection" class="btn-ghost">View Collection</a>
+            ${appContext.canViewCollection() ? '<a href="#/collection" class="btn-ghost collection-access">View Collection</a>' : ""}
             <label class="global-currency-control home-premium-currency" title="Your preferred currency is saved on this device.">
               <span>Currency</span>
               <select id="homeCurrencyPreference" aria-label="Preferred display currency">

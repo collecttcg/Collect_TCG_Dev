@@ -369,7 +369,7 @@ async function generate(){
     if(!card||!card.id||!card.name) return false;
     const lifecycle=String(card.lifecycle_status||'').toLowerCase();
     const availability=String(card.availability||'').trim().toLowerCase();
-    return lifecycle==='live' && availability!=='hidden' && availability!=='archived';
+    return lifecycle==='live' && !['hidden','archived','collection (nfs)','collection(nfs)','not for sale','nfs'].includes(availability);
   });
   const nextState={version:1,cards:{}};
   const cardsDir=path.join(config.outputDir,'cards');

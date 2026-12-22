@@ -1,5 +1,5 @@
 name: Development Release
-# 2026-12-20-v02 — Remove manual Inventory rearranging.
+# 2026-12-22-v01 — Owner-only Collection and public navigation.
 on:
   workflow_dispatch:
   push:
@@ -34,6 +34,7 @@ jobs:
           python -m venv "$RUNNER_TEMP/invoice-browser"
           "$RUNNER_TEMP/invoice-browser/bin/pip" install playwright==1.55.0
           "$RUNNER_TEMP/invoice-browser/bin/python" tests/invoice-privacy-browser.py
+          node tests/collection-access.mjs
           "$RUNNER_TEMP/invoice-browser/bin/python" tests/newly-added-sort.py dev
           "$RUNNER_TEMP/invoice-browser/bin/python" tests/inventory-tools-layout.py .
           "$RUNNER_TEMP/invoice-browser/bin/python" tests/insights-overview.py
@@ -57,9 +58,9 @@ jobs:
           grep -q '/dev/collections/one-piece-carddass-hyper-battle/' dev/sitemap.xml
       - name: Create and verify packages
         env:
-          RELEASE_VERSION: 2026-12-20-v02
-          PREVIOUS_VERSION: 2026-12-20-v01
-          PREVIOUS_COMMIT: af0271388aafea6fc1186195873368ac4ab6a828
+          RELEASE_VERSION: 2026-12-22-v01
+          PREVIOUS_VERSION: 2026-12-20-v02
+          PREVIOUS_COMMIT: 5bb968089cb8d2391dd0f4674b6e615951a0bcb0
         run: |
           set -euo pipefail
           rm -rf .release-patch release
@@ -76,28 +77,28 @@ jobs:
       - name: Upload packages
         uses: actions/upload-artifact@v4
         with:
-          name: Collect-TCG-Dev-2026-12-20-v02-packages
+          name: Collect-TCG-Dev-2026-12-22-v01-packages
           path: |
-            release/Collect-TCG-Dev-2026-12-20-v02-full.zip
-            release/Collect-TCG-Dev-2026-12-20-v01-to-2026-12-20-v02-patch.zip
+            release/Collect-TCG-Dev-2026-12-22-v01-full.zip
+            release/Collect-TCG-Dev-2026-12-20-v02-to-2026-12-22-v01-patch.zip
             release/checksums.txt
           if-no-files-found: error
           retention-days: 30
       - name: Record immutable release manifest
         run: |
           set -euo pipefail
-          MANIFEST='release-manifests/2026-12-20-v02.txt'
+          MANIFEST='release-manifests/2026-12-22-v01.txt'
           test ! -e "$MANIFEST"
           {
-            echo 'Version: 2026-12-20-v02'
-            echo 'Previous version: 2026-12-20-v01'
+            echo 'Version: 2026-12-22-v01'
+            echo 'Previous version: 2026-12-20-v02'
             echo "Source commit: $(git rev-parse HEAD)"
-            echo 'Purpose: Remove Rearrange Inventory while preserving saved order and Collection controls.'
-            echo 'Full ZIP: Collect-TCG-Dev-2026-12-20-v02-full.zip'
-            echo 'Patch ZIP: Collect-TCG-Dev-2026-12-20-v01-to-2026-12-20-v02-patch.zip'
-            echo 'Changed files: Inventory page and shell, cache references, toolbar and browser tests, workflow and baseline.'
-            echo 'SQL required: None.'
-            echo 'Validation: Owner and public listing shell fixtures, threshold and above-threshold listing prices without alerts, eBay original-photo ZIP fixture and unchanged Facebook ZIP fixture; npm run validate; Reviews connection states and Insights fixtures; Inventory Tools, invoice, Newly Added and saved compact preference, SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.'
+            echo 'Purpose: Restrict Collection listings and recommendations to owners. Move Sold and About Us into the header.'
+            echo 'Full ZIP: Collect-TCG-Dev-2026-12-22-v01-full.zip'
+            echo 'Patch ZIP: Collect-TCG-Dev-2026-12-20-v02-to-2026-12-22-v01-patch.zip'
+            echo 'Changed files: Navigation, routes, authentication, catalogue, listing visibility, related cards, home, styles, cache references, SEO generator, migration, tests, release workflow and baseline.'
+            echo 'SQL required: 2026-12-22-v01-OWNER-COLLECTION.sql (shared, see baseline for status).'
+            echo 'Validation: Collection routing and suggestions, mobile and desktop navigation, Owner and public listing shell fixtures, threshold and above-threshold listing prices without alerts, eBay original-photo ZIP fixture and unchanged Facebook ZIP fixture; npm run validate; Reviews connection states and Insights fixtures; Inventory Tools, invoice, Newly Added and saved compact preference, SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.'
             echo 'Validation limitations: The eBay ZIP fixture uses stored original and watermarked URLs without an owner browser session. Native Safari and a live owner click were not exercised. Website display photos are unchanged.'
             echo
             cat release/checksums.txt
@@ -105,6 +106,6 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add "$MANIFEST"
-          git commit -m 'Development 2026-12-20-v02: record package validation'
+          git commit -m 'Development 2026-12-22-v01: record package validation'
           git pull --rebase origin main
           git push

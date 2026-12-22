@@ -17,7 +17,8 @@ function cardLifecycle(card){
   }
 
 function isLiveLifecycle(card){
-    return appContext.cardLifecycle(card)==="live";
+    return appContext.cardLifecycle(card)==="live" &&
+      (appContext.canonicalAvailability(card?.availability)!=="Collection (NFS)" || appContext.canViewCollection());
   }
 
 function cardMatchesListingScope(card, scope = appContext.listingAvailabilityScope){
@@ -36,7 +37,7 @@ function cardMatchesListingScope(card, scope = appContext.listingAvailabilitySco
     if(scope === "reserved") return availability === "reserved";
     if(scope === "sold") return availability === "sold";
     // Main Inventory is for items currently offered for sale. NFS pieces
-    // live on the dedicated public Collection page.
+    // live on the owner-only Collection page.
     return availability !== "reserved" &&
            availability !== "sold" &&
            availability !== "collection (nfs)";
