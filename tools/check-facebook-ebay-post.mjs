@@ -163,6 +163,7 @@ const singleApp={};
 delete globalThis.document;
 registerFeatures(singleApp);
 Object.assign(singleApp,{
+  ownerSession:{}, ownerVerified:true, isMobileOwnerBlocked:()=>false,
   requireOwner:()=>true,
   escapeHtml:a.escapeHtml,
   localStorage:{getItem:()=>null},
@@ -179,7 +180,7 @@ globalThis.location=new URL('https://example.test/dev/#/fb-tools');
 singleApp.renderFbPostGeneratorPage();
 assert.match(field('fbPostTitle').value,/COLLECTION SHOWCASE/);
 assert.match(field('fbPostOutput').value,/NOT FOR SALE — PERSONAL COLLECTION/);
-assert.match(field('fbPostOutput').value,/#\/collection/);
+assert.doesNotMatch(field('fbPostOutput').value,/#\/collection/);
 assert.equal(field('fbPostTemplateMode').disabled,true);
 const panel={};
 const tabs=['giveaway','winner'].map(mode=>({

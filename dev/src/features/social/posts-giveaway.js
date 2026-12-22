@@ -494,7 +494,6 @@ function buildFbGiveawayPost(values,sourceGiveaway=null){
       divider,
       text.explore,
       `WEBSITE : ${appContext.getWebsiteShareUrl()}`,
-      `COLLECTION : ${location.origin}${location.pathname}#/collection`,
       divider,
       "HASHTAG :",
       hashtags

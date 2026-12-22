@@ -21,7 +21,7 @@ import * as module19 from '../features/content/home.js?v=2026-12-22-v01';
 import * as module20 from '../features/inventory/filtering.js?v=2026-12-22-v01';
 import * as module21 from '../features/cards/related.js?v=2026-12-22-v01';
 import * as module23 from '../features/cards/tiles.js?v=2026-12-20-v01';
-import * as module24 from '../features/inventory/page.js?v=2026-12-22-v01';
+import * as module24 from '../features/inventory/page.js?v=2026-12-22-v01&privacy=2';
 import * as module25 from '../features/content/giveaways.js?v=2026-09-29-v09';
 import * as module26 from '../features/content/showcase.js?v=2026-09-29-v09';
 import * as module27 from '../features/content/giveaway-pages.js?v=2026-09-29-v09';
@@ -30,7 +30,7 @@ import * as module29 from '../features/owner/insights-intent-rates.js?v=2026-09-
 import * as module30 from '../features/owner/insights-dashboard.js?v=2026-12-10-v02';
 import * as module31 from '../features/content/reviews.js?v=2026-12-12-v01';
 import * as module32 from '../features/content/information.js?v=2026-11-25-v14';
-import * as module33 from '../features/social/posts.js?v=2026-12-17-v01';
+import * as module33 from '../features/social/posts.js?v=2026-12-22-v01';
 import * as module34 from '../features/owner/quality.js?v=2026-09-29-v09';
 import * as module35 from '../features/owner/tools.js?v=2026-12-08-v02';
 import * as module36 from '../features/owner/bulk-status.js?v=2026-12-08-v01';

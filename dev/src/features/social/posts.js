@@ -1,5 +1,5 @@
 /** 2026-09-29-v10: Post Generator coordinator. */
-import { registerGiveawayPosts } from './posts-giveaway.js?v=2026-11-25-v05';
+import { registerGiveawayPosts } from './posts-giveaway.js?v=2026-12-22-v01';
 import { registerMarketplacePosts } from './posts-marketplace.js?v=2026-12-17-v01';
 import { registerCardListPosts } from './posts-card-list.js?v=2026-12-02-v01';
 import { registerFacebookEbayPosts } from './posts-facebook-ebay.js?v=2026-11-30-v01';
@@ -414,7 +414,6 @@ function buildFbNfsPostText(card,values){
     const divider="━━━━━━━━━━━━━━━━━━━━━━━━";
     const text=appContext.postLocale(values.language);
     const title=String(values.title||appContext.defaultFbPostTitle(card)).trim();
-    const collectionUrl=`${location.origin}${location.pathname}${location.search}#/collection`;
     const hashtags=normalizePostHashtags(values.hashtags||appContext.defaultFbHashtags(card));
 
     const lines=[
@@ -422,8 +421,6 @@ function buildFbNfsPostText(card,values){
       "",
       text.nfs,
       "",
-      text.collectionCta,
-      collectionUrl,
       "",
       divider,
       "",

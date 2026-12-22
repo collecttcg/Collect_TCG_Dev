@@ -1,5 +1,5 @@
 import { createInventoryPagination, fullRowPageSize } from './pagination.js?v=2026-11-30-v02';
-import { registerInventoryShell } from './page-shell.js?v=2026-12-20-v02';
+import { registerInventoryShell } from './page-shell.js?v=2026-12-22-v01';
 /** 2026-09-29-v09: inventory interaction controller. */
 export function register(appContext){
   registerInventoryShell(appContext);

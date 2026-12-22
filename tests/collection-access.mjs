@@ -1,3 +1,4 @@
+import {registerInventoryShell} from '../dev/src/features/inventory/page-shell.js';
 import assert from 'node:assert/strict';
 import {register as auth} from '../dev/src/services/auth.js';
 import {register as filter} from '../dev/src/features/inventory/filtering.js';
@@ -16,6 +17,9 @@ for(const mobile of [false,true]){
       cards:[nfs],$:()=>null,detailsOverlay:{hidden:true},openOwnerLoginFromUrl(){},view:{classList:{add(){},remove(){}}}};
     for(const register of [auth,filter,related,nav,routing,repository]) register(a);
     initialize(a);
+    registerInventoryShell(a);
+    const empty=a.inventoryNoResultsHTML({scope:"inventory",activeCount:1});
+    assert.equal(empty.includes("#/collection"),state==="owner");
     Object.assign(a,{updateSidebarFooter(){},restoreReturnScrollIfReady(){},renderInventoryPage(scope){a.scope=scope;}});
     const owner=state==='owner';
     assert.equal(a.isLiveLifecycle(nfs),owner);

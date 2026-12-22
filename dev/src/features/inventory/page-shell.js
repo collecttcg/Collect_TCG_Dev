@@ -511,8 +511,8 @@ function inventoryNoResultsHTML({scope,activeCount,hasSearch,hasPrice,noScopeCar
           ${hasSearch ? `<button type="button" class="btn-ghost" data-empty-clear-search>Clear Search</button>` : ""}
           ${hasPrice ? `<button type="button" class="btn-ghost" data-empty-clear-price>Remove Price Range</button>` : ""}
           ${activeCount ? `<button type="button" class="btn-primary" data-empty-clear-all>Clear All Filters</button>` : ""}
-          ${scope!=="collection"
-            ? `<a href="#/collection" class="btn-ghost">Browse Inventory / NFS</a>`
+          ${scope!=="collection" && appContext.canViewCollection()
+            ? `<a href="#/collection" class="btn-ghost">Browse Collection</a>`
             : `<a href="#/inventory" class="btn-ghost">Browse Available Cards</a>`}
         </div>
       </div>
