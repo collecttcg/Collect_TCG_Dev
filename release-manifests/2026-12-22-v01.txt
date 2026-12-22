@@ -1,0 +1,13 @@
+Version: 2026-12-22-v01
+Previous version: 2026-12-20-v02
+Source commit: 31b835212be2bf80f0e176a3c755b97d06f08e24
+Purpose: Restrict Collection listings and recommendations to owners. Move Sold and About Us into the header.
+Full ZIP: Collect-TCG-Dev-2026-12-22-v01-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-12-20-v02-to-2026-12-22-v01-patch.zip
+Changed files: Navigation, routes, authentication, catalogue, listing visibility, related cards, home, social templates, styles, cache references, SEO generator, migration, tests, release workflow and baseline.
+SQL required: 2026-12-22-v01-OWNER-COLLECTION.sql (shared, see baseline for status).
+Validation: Collection routing and suggestions, mobile and desktop navigation, Owner and public listing shell fixtures, threshold and above-threshold listing prices without alerts, eBay original-photo ZIP fixture and unchanged Facebook ZIP fixture; npm run validate; Reviews connection states and Insights fixtures; Inventory Tools, invoice, Newly Added and saved compact preference, SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.
+Validation limitations: The eBay ZIP fixture uses stored original and watermarked URLs without an owner browser session. Native Safari and a live owner click were not exercised. Website display photos are unchanged.
+
+0522cb64e235db7379c49764b10e67af508db8231a2d1831533aca60467414ae  release/Collect-TCG-Dev-2026-12-22-v01-full.zip
+77f28f0f1f1ea7fd56526473736ca53b8f8168b88c231efe3703a394eb259651  release/Collect-TCG-Dev-2026-12-20-v02-to-2026-12-22-v01-patch.zip
