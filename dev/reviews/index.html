@@ -63,7 +63,7 @@
 <link rel="stylesheet" href="./src/styles/01-foundation.css?v=2026-09-29-v09&amp;owner-filter=2026-11-22-v10&amp;sold-ribbon=2026-11-23-v08&amp;owner-details=2026-11-27-v07&amp;tools=2026-12-08-v02">
 <link rel="stylesheet" href="./src/styles/about-buying.css?v=2026-11-25-v15">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<link rel="stylesheet" href="./src/styles/02-components.css?v=2026-11-13-safari-fix01&amp;ui=2026-11-15-v07&amp;toolbar=2026-11-23-v14&amp;facebook-filter=2026-12-01-v03&amp;purchase-cta=2026-12-14-v01">
+<link rel="stylesheet" href="./src/styles/02-components.css?v=2026-11-13-safari-fix01&amp;ui=2026-11-15-v07&amp;toolbar=2026-11-23-v14&amp;facebook-filter=2026-12-01-v03&amp;purchase-cta=2026-12-14-v01&amp;nav=2026-12-22-v01">
 
 <!-- V47: Home Recently Added now uses the shared home-storefront-grid layout (same as High Value / Vintage / Recently Sold). -->
   <!-- v51: Owner-only Collection collage export downloads a high-resolution social-media mesh using the first image of each Collection card. -->
@@ -121,13 +121,13 @@
     <nav class="premium-desktop-nav" id="premiumDesktopNav" aria-label="Primary desktop navigation">
       <div class="premium-nav-side premium-nav-left">
         <a href="#/inventory" data-route="inventory" class="mobile-primary-nav">Inventory</a>
-        <a href="#/collection" data-route="collection">Collection</a>
+        <a href="#/sold" data-route="sold">Sold</a>
       </div>
       <a href="#/home" data-route="home" class="premium-nav-home" aria-label="Collect TCG home">
         <img src="./assets/shop-logo.png" alt="Collect TCG MY &amp; SG">
       </a>
       <div class="premium-nav-side premium-nav-right">
-        <a href="#/sold" data-route="sold">Sold</a>
+        <a href="#/about" data-route="about">About Us</a>
         <a href="/Collect_TCG_Dev/dev/reviews/" data-route="reviews">Reviews</a>
       </div>
     </nav>
@@ -147,7 +147,7 @@
           <a href="#/favorites" data-route="favorites"><span class="ic">♡</span><span>Favorite</span></a>
           <div class="premium-more-divider" aria-hidden="true"></div>
           <a href="#/giveaway" data-route="giveaway"><span class="ic">★</span><span>Giveaway</span></a>
-          <a href="#/about" data-route="about"><span class="ic">◎</span><span>About Us</span></a>
+          <a href="#/collection" data-route="collection" class="collection-access" hidden><span class="ic">◆</span><span>Collection</span></a>
           <a href="#/contact" data-route="contact"><span class="ic">✉</span><span>Contact</span></a>
           <a href="#/recent" data-route="recent"><span class="ic">↻</span><span>Recently Viewed</span></a>
           <div class="premium-more-divider owner-only" aria-hidden="true"></div>
@@ -189,9 +189,9 @@
 
     <nav class="mainnav" id="mainnav">
       <a href="#/inventory" data-route="inventory" class="mobile-primary-nav"><span class="ic">▦</span> <span>Inventory</span><span class="nav-count" id="inventoryNavCount">0</span></a>
-      <a href="#/collection" data-route="collection" class="collection-primary-nav mobile-primary-nav"><span class="ic">◆</span> <span>Collection</span><span class="nav-count collection-nav-count" id="collectionNavCount">0</span></a>
-      <a href="#/home" class="mobile-nav-logo" aria-label="Collect TCG Home"><img src="./assets/shop-logo.png" alt="Collect TCG MY &amp; SG"></a>
       <a href="#/sold" data-route="sold" class="status-primary-nav mobile-primary-nav"><span class="ic">✓</span> <span>Sold</span><span class="nav-count" id="soldNavCount">0</span></a>
+      <a href="#/home" class="mobile-nav-logo" aria-label="Collect TCG Home"><img src="./assets/shop-logo.png" alt="Collect TCG MY &amp; SG"></a>
+      <a href="#/about" data-route="about" class="mobile-primary-nav"><span class="ic">◎</span> <span>About Us</span></a>
       <a href="#/reserved" data-route="reserved" class="status-primary-nav desktop-primary-mobile-hidden"><span class="ic">◷</span> <span>Reserved</span><span class="nav-count" id="reservedNavCount">0</span></a>
       <a href="#/showcase" data-route="showcase" class="desktop-primary-mobile-hidden"><span class="ic">▶</span> Showcase</a>
       <a href="#/favorites" data-route="favorites" class="desktop-primary-mobile-hidden"><span class="ic">♡</span> Favorite</a>
@@ -205,7 +205,7 @@
           <a href="#/giveaway" data-route="giveaway"><span class="ic">★</span> Giveaway</a>
           <a href="#/favorites" data-route="favorites"><span class="ic">♡</span> Favorite</a>
           <a href="/Collect_TCG_Dev/dev/reviews/" data-route="reviews" class="reviews-more-nav"><span class="ic">☆</span> Reviews</a>
-          <a href="#/about" data-route="about"><span class="ic">◎</span> About Us</a>
+          <a href="#/collection" data-route="collection" class="collection-access" hidden><span class="ic">◆</span> Collection</a>
           <a href="#/contact" data-route="contact"><span class="ic">✉</span> Contact</a>
           <a href="#/recent" data-route="recent" class="mobile-more-recent"><span class="ic">↻</span> Recently Viewed</a>
           <a href="#/insights" data-route="insights" class="owner-only desktop-more-owner"><span class="ic">◔</span> Insights</a>
@@ -226,7 +226,6 @@
       <a href="#/hidden-listings" data-route="hidden-listings" class="owner-only"><span class="ic">◌</span> Hidden Listings</a>
       <a href="#/export" data-route="export" class="owner-only"><span class="ic">⇩</span> Export</a>
       <a href="#/add" data-route="add" class="owner-only"><span class="ic">+</span> Add Card</a>
-      <a href="#/about" data-route="about" class="mobile-secondary-nav"><span class="ic">◎</span> About Us</a>
       <a href="#/contact" data-route="contact" class="mobile-secondary-nav"><span class="ic">✉</span> Contact</a>
     </nav>
     <div class="sidebar-footer">
@@ -787,6 +786,6 @@
 
 
 <!-- V48: Recently Added uses the exact same storefront row structure/count as High Value/Vintage/Recently Sold. -->
-<script type="module" src="./src/main.js?v=2026-12-20-v02"></script>
+<script type="module" src="./src/main.js?v=2026-12-22-v01"></script>
 </body>
 </html>
