@@ -14,7 +14,7 @@ This section records GitHub state. The release manifest and workflow results det
 
 ## Development 2026-12-23-v03 · Compact Facebook Drop ZIP
 
-Replaces 2026-12-23-v02. Speed up Facebook Drop preparation with compact JPEG posters and cap the complete ZIP at 20 MB. Both Drop controls retain grouping, caption and 56-item pagination. Render at 2160 × 2700, quality 0.84, STORE in JSZip, then reduce only oversized archives using the encoded posters. Display actual MB. Standalone PNG, Full List and eBay unchanged. No SQL, authorization or analytics changes. Synthetic tests only. Native Safari and live inventory not tested. See compact release workflow for results.
+Replaces 2026-12-23-v02. Speed up Facebook Drop preparation with compact JPEG posters and cap the complete ZIP at 20 MB. Both Drop controls retain grouping, caption and 56-item pagination. Render at 2160 × 2700, quality 0.84, STORE in JSZip, then reduce only oversized archives using the encoded posters. Display actual MB. Standalone PNG, Full List and eBay unchanged. No SQL, authorization or analytics changes. Synthetic tests only. Native Safari and live inventory not tested. [Release checks](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/51333516515) and [Pages deployment](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/51333716245) passed. Source ef9ff71d, deployed bb561318. Chromium verified real JSZip downloads at 1280 and 390 px, a simulated oversized first pass, JPEG size reduction and retained PNG dimensions. Local 376-listing grouping passed. Both release ZIPs passed integrity checks. Promoted to Production 2026-12-23-v02. Rollback ref c00bd8ff.
 
 ## Development 2026-12-23-v02 · Facebook Drop inventory posters
 
