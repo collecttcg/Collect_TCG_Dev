@@ -12,6 +12,10 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
+## 2026-12-23 · PSA automatic retrieval test
+
+The requested behavior is automatic retrieval and saving, without manual entry or an extension. Dev-only Supabase diagnostic psa-grade-lookup-dev tested a public example certificate with the existing server-side token. PSA GetByCertNumber returned HTTP 403, "Access to this API is limited to approved customers." No SpecID returned, so GetPSASpecPopulation could not be tested. Diagnostic retired with v4 returning 410, verified. No inventory certs sent, no card writes, migrations, schedules, Production deployment or application release. Existing refresh-psa-pop untouched. Do not treat the entry tool as automated. Confirm authorized free API access and grade semantics before enabling batch writes.
+
 ## Development 2026-12-23-v01 · Extension-free PSA POP entry
 
 Replaces 2026-12-22-v01. In Owner Inventory Tools → Bulk Edit → PSA POP Updates, enter or paste Cert, POP, Higher rows, review matching slabs, then save. Preserves existing Tampermonkey controls. Deduplicates writes per listing, checks fresh owner grades and certs before updating public grading and the edit timestamp only. Existing RLS retained. No SQL, Edge Function, schedule or Production changes. No automatic API retrieval added. Prior Dev HEAD e64d5dfc. Local syntax and synthetic unit checks passed. Dev source e7033846. [Validation](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/51282220434) passed all 100 tests, Chromium entry and review at 1280 and 390 px, and both ZIP integrity checks. [Pages](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/51282466971) deployed dc98c44e. All nine committed files matched the reviewed changes. Read-only verification found 170 PSA entries in 159 listings with timestamps. Writes were simulated. Existing automated refresh still requires the helper. No live owner writes or native Safari tests.
