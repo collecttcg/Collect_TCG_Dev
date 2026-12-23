@@ -1,0 +1,13 @@
+Version: 2026-12-23-v03
+Previous version: 2026-12-23-v02
+Source commit: ef9ff71d86acae5c28d31d570b7691a99a8586db
+Purpose: Speed up Facebook Drop preparation with compact JPEG posters and cap the complete ZIP at 20 MB.
+Full ZIP: Collect-TCG-Dev-2026-12-23-v03-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-12-23-v02-to-2026-12-23-v03-patch.zip
+Changed files: Collage renderer, posts and card list, registry, main and index, browser test, workflow and baseline.
+SQL required: None.
+Validation: Drop JPEG grouping, ZIP size and compression retry in Chromium with fixture images and JSZip, PSA entry, duplicate mapping, error and access checks, Collection routing and suggestions, mobile and desktop navigation, Owner and public listing shell fixtures, threshold and above-threshold listing prices without alerts, eBay original-photo ZIP fixture and unchanged Facebook ZIP fixture; npm run validate; Reviews connection states and Insights fixtures; Inventory Tools, invoice, Newly Added and saved compact preference, SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.
+Validation limitations: Synthetic owner fixtures. No live database writes, PSA API requests or native Safari testing.
+
+49f2b679a0558547901715b5d033b1bc86fcdcaf563a40e3ae0d6d7d571b78ba  release/Collect-TCG-Dev-2026-12-23-v03-full.zip
+12c8f0ef9e6d79d2ea0e833a57496d4a75772a935b18a2631b3c03574c07bc8f  release/Collect-TCG-Dev-2026-12-23-v02-to-2026-12-23-v03-patch.zip
