@@ -120,6 +120,29 @@ with sync_playwright() as automation:
         expect(page.get_by_text("Nothing to fix right now.")).to_be_visible()
         expect(page.get_by_role("link", name="Unassigned Owners (0)")).to_have_count(0)
         assert_no_overflow(page)
+        page.evaluate("""async () => {
+          const card={id:"example", name:"Sample",grading:[{company:"PSA",cert:"00123",grade:"10",pop_count:10,pop_higher:0}]};
+          const app={view:document.querySelector("#view"),cards:[card],requireOwner:()=>true,isOwnerMode:()=>true,
+            getCardById:()=>card,sessionStorage,escapeHtml:String,$:id=>document.getElementById(id)};
+          for(const name of ["psa","bulk-status","psa-never-synced"]){
+            (await import("/dev/src/features/owner/"+name+".js")).register(app);
+          }
+          app.renderBulkPsaPopPage();
+        }""")
+        page.locator("[data-enter-pop]").click()
+        field=page.locator("#popEntryRows")
+        expect(field).to_have_value("00123,")
+        field.fill("00123,11,0")
+        page.locator("[data-review]").click()
+        expect(page.locator("[data-pop-entry] [role=status]")).to_contain_text("10 → 11")
+        expect(page.locator("[data-save]")).to_be_enabled()
+        field.fill("00123,11,")
+        expect(page.locator("[data-save]")).to_be_disabled()
+        page.locator("[data-review]").click()
+        expect(page.locator("[data-pop-entry] [role=status]")).to_contain_text("whole numbers")
+        expect(page.locator("#psaBulkDueBtn")).to_be_visible()
+        assert_no_overflow(page)
+        print(f"PSA POP entry and validation passed at {width}px")
         page.close()
         print(f"Inventory Tools layout checks passed at {width}px")
 

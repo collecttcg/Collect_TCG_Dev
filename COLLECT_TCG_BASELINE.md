@@ -12,6 +12,10 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
+## Development 2026-12-23-v01 · Extension-free PSA POP entry
+
+Replaces 2026-12-22-v01. In Owner Inventory Tools → Bulk Edit → PSA POP Updates, enter or paste Cert, POP, Higher rows, review matching slabs, then save. Preserves existing Tampermonkey controls. Deduplicates writes per listing, checks fresh owner grades and certs before updating public grading and the edit timestamp only. Existing RLS retained. No SQL, Edge Function, schedule or Production changes. No automatic API retrieval added. Prior Dev HEAD e64d5dfc. Local syntax and synthetic unit checks passed. Browser fixtures, deployment and ZIP verification pending. No live owner writes or native Safari tests.
+
 ## 2026-12-22 · Owner-only Collection
 
 Approved shared migration 2026-12-22-v01-OWNER-COLLECTION.sql applied and verified. Anonymous and non-owner authenticated roles returned 491 other cards and zero Collection rows, game order or card order. Owner role read all 105 NFS rows including 10 drafts and 95 live ordering entries. Public SEO and trending returned no Collection listings. Public media URLs remain unchanged. Preserve the privacy policy on frontend rollback. Verified with database roles and local fixtures. Native Safari and live owner login were not exercised.

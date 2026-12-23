@@ -1,3 +1,4 @@
+import { mountPopEntry } from './psa-entry.js?v=2026-12-23-v01';
 /** Module: features/owner/bulk-status. Shared dependencies are explicit on appContext. */
 export function register(appContext){
 function renderBulkStatusPage(){
@@ -567,7 +568,7 @@ function renderBulkPsaPopPage(){
         <div>
           <div class="eyebrow">Inventory Tools · Bulk Editing</div>
           <h2>PSA POP Updates</h2>
-          <p>Refresh PSA Population and Pop Higher from the public PSA cert pages using your Tampermonkey browser helper.</p>
+          <p>Enter counts here without an extension, or use the existing Tampermonkey refresh controls below.</p>
         </div>
       </div>
 
@@ -585,7 +586,18 @@ function renderBulkPsaPopPage(){
         <article><span>Never synced</span><strong>${never.length.toLocaleString()}</strong><small>No POP saved yet</small></article>
       </div>
 
+      <section class="panel" data-pop-entry style="margin-bottom:16px;min-width:0">
+        <h3>Update POP without an extension</h3>
+        <p>Choose Enter POP on a listing or paste spreadsheet rows. Use one row per certificate. Include zero when no cards are graded higher.</p>
+        <label for="popEntryRows">Cert, POP, Higher</label>
+        <textarea id="popEntryRows" rows="3" autocomplete="off" spellcheck="false" placeholder="12345678, 42, 0" style="display:block;width:100%;box-sizing:border-box;margin:8px 0"></textarea>
+        <button type="button" class="btn-ghost" data-review>Review changes</button>
+        <div role="status" style="overflow-wrap:anywhere;max-height:280px;overflow:auto;margin:10px 0"></div>
+        <button type="button" class="btn-primary" data-save hidden disabled>Save reviewed counts</button>
+      </section>
+
       <section class="panel psa-bulk-panel">
+        <h3>Automatic refresh · Tampermonkey</h3>
         <div class="psa-bulk-actions">
           <button type="button" class="btn-primary" id="psaBulkDueBtn" data-psa-bulk-action="due" aria-label="Update due PSA POPs" ${due.length?"":"disabled"}>
             Update Due PSA POPs (${due.length})
@@ -638,6 +650,10 @@ function renderBulkPsaPopPage(){
                   </button>
                 </div>
                 <small>Updated: ${appContext.escapeHtml(updated)}</small>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <a class="btn-ghost" href="${appContext.escapeHtml(appContext.psaCertUrl(entry.cert))}" target="_blank" rel="noopener noreferrer">Open PSA ↗</a>
+                  <button type="button" class="btn-ghost" data-enter-pop="${appContext.escapeHtml(entry.cert)}">Enter POP</button>
+                </div>
               </article>`;
           }).join("") : `
             <div class="empty compact">
@@ -647,6 +663,7 @@ function renderBulkPsaPopPage(){
       </section>
     `;
 
+    mountPopEntry(appContext);
     const psaBulkPanel=appContext.view.querySelector(".psa-bulk-panel");
 
     psaBulkPanel?.addEventListener("click",event=>{
