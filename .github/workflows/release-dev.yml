@@ -1,5 +1,5 @@
 name: Development Release
-# 2026-12-23-v02 — Facebook Drop inventory posters.
+# 2026-12-23-v02 — Facebook Drop inventory posters and persistent export summary.
 on:
   workflow_dispatch:
   push:

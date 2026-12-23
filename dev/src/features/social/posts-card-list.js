@@ -1295,7 +1295,7 @@ function renderFbCardListGeneratorPage(){
         : trendingCardDropCards(selected,limit);
     }
 
-    function updateSelectionStatus(){
+    function updateSelectionStatus(preserveResult=false){
       const selected=orderedSelectedCards();
       const postCards=cardsForPost();
       const selectedWithImage=selected.filter(c=>appContext.getImages(c).length || (postFormatInput.value!=="full" && (c.thumbnail_url || c._images_loaded===false)));
@@ -1313,7 +1313,7 @@ function renderFbCardListGeneratorPage(){
       `;
 
       zipBtn.disabled=selectedWithImage.length===0;
-      zipStatus.textContent=selectedWithImage.length
+      if(!preserveResult) zipStatus.textContent=selectedWithImage.length
         ? `${selectedWithImage.length} selected image${selectedWithImage.length===1?"":"s"} ready for ZIP.`
         : "No selected cards currently have an image.";
 
@@ -1461,10 +1461,11 @@ function renderFbCardListGeneratorPage(){
         );
       }catch(err){
         console.error("Prepare card-list Facebook post error:",err);
+        if(options.dropPosters) zipStatus.textContent=err.message || "Could not prepare collages";
         appContext.showToast(`Could not fully prepare post${err?.message ? `: ${String(err.message).slice(0,100)}` : ""}`);
       }finally{
         prepareBtn.textContent=originalText;
-        updateSelectionStatus();
+        updateSelectionStatus(options.dropPosters);
       }
     });
 
@@ -1504,7 +1505,7 @@ function renderFbCardListGeneratorPage(){
         zipStatus.textContent=`Could not create ZIP: ${reason}`;
         appContext.showToast("Could not create image ZIP");
       }finally{
-        zipBtn.disabled=!orderedSelectedCards().length;
+        updateSelectionStatus(true);
         zipBtn.textContent=old;
       }
     });
