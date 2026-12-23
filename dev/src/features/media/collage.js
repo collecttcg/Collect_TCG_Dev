@@ -824,47 +824,15 @@ function openCollectionCollageSettingsModal(){
     });
   }
 
-async function exportCollectionCollage(settings={}){
-    if(!appContext.requireCollectionOrderOwner("export Collection collage")) return;
-    if(!["collection","inventory"].includes(appContext.listingAvailabilityScope)){
-      appContext.showToast("Open Collection or Inventory first");
-      return;
-    }
-
-    const manual=Array.isArray(settings.selectedCardIds);
-    const scopeLabel=manual ? "Selected" : appContext.collageScopeLabel();
-    const scopeSlug=manual ? "selected" : (appContext.listingAvailabilityScope==="inventory" ? "inventory" : "collection");
-    const items=manual ? appContext.collageResolveSelected(settings.selectedCardIds) : appContext.collageCardsForCurrentScope();
-    if(!items.length){
-      appContext.showToast(`No ${scopeLabel} cards to export`);
-      return;
-    }
-
+async function renderInventoryPoster(prepared,settings,onProgress){
     const collageTitle=String(settings.title||"").trim();
     const collageSubtitle=String(settings.subtitle||"").trim();
     const hasHeading=!!(collageTitle || collageSubtitle);
     const hasSubtitle=!!collageSubtitle;
 
-    appContext.setCollectionCollageExportBusy(true,"Preparing…");
-    appContext.showToast(`Preparing collage for ${items.length} ${scopeLabel} cards…`);
-
+    const cleanups=[];
+    const canvas=document.createElement("canvas");
     try{
-      const prepared=[];
-      for(const card of items){
-        let src=appContext.safeHttpUrl(card?.thumbnail_url||card?.image||(Array.isArray(card?.images)?card.images[0]:""));
-        if(!src && card?._images_loaded===false){
-          await appContext.ensureCardImagesLoaded(card);
-          src=appContext.safeHttpUrl(card?.thumbnail_url||card?.image||(Array.isArray(card?.images)?card.images[0]:""));
-        }
-        if(src) prepared.push({card,src});
-      }
-
-      if(!prepared.length){
-        appContext.showToast(`No ${scopeLabel} images available`);
-        return;
-      }
-
-      const canvas=document.createElement("canvas");
       const aspectSize=appContext.collectionCollageAspectSize(settings.aspect);
       const width=aspectSize.width;
       const height=aspectSize.height;
@@ -874,7 +842,7 @@ async function exportCollectionCollage(settings={}){
       const headerHeight=hasHeading
         ? Math.round(height*(settings.showLogo ? (hasSubtitle ? 0.145 : 0.112) : (hasSubtitle ? 0.128 : 0.098)))
         : Math.round(height*(settings.showLogo ? 0.046 : 0.022));
-      const footerHeight=settings.showWebsite ? Math.round(height*0.022) : 0;
+      const footerHeight=settings.reserveLogo ? Math.round(width*0.068) : settings.showWebsite ? Math.round(height*0.022) : 0;
       const cardsTop=padding+headerHeight;
       const cardsBottom=height-padding-footerHeight;
       const gridInfo=(settings.showQr ? appContext.chooseCollectionCollageGridWithCenterGap(prepared.length,width-padding*2,cardsBottom-cardsTop,gap) : appContext.chooseCollectionCollageGrid(prepared.length,width-padding*2,cardsBottom-cardsTop,gap));
@@ -1059,7 +1027,7 @@ async function exportCollectionCollage(settings={}){
       }
 
       const loaded=[];
-      const cleanups=[];
+
       let loadedCount=0;
       const batchSize=8;
       for(let i=0;i<prepared.length;i+=batchSize){
@@ -1078,9 +1046,11 @@ async function exportCollectionCollage(settings={}){
           if(typeof result.cleanup==="function") cleanups.push(result.cleanup);
           loadedCount+=1;
         });
-        appContext.showToast(`Preparing collage… ${Math.min(loadedCount,prepared.length)}/${prepared.length}`);
+        if(onProgress) onProgress(results);
+        else appContext.showToast(`Preparing collage… ${Math.min(loadedCount,prepared.length)}/${prepared.length}`);
       }
 
+      if(onProgress && !loaded.some(entry=>entry.img)) return null;
       if(collageQr && qrBox){
         // Keep the visible QR panel compact and centred inside its reserved area.
         const reservedW=qrBox.w;
@@ -1210,7 +1180,7 @@ async function exportCollectionCollage(settings={}){
       if(collageLogo && settings.showLogo){
         const logoSize=Math.max(86,Math.round(width*0.056));
         const logoX=width-padding-logoSize;
-        const logoY=height-padding-logoSize-Math.max(0,footerHeight-Math.round(logoSize*0.12));
+        const logoY=height-padding-logoSize-(settings.reserveLogo ? 0 : Math.max(0,footerHeight-Math.round(logoSize*0.12)));
         ctx.save();
         ctx.shadowColor="rgba(0,0,0,0.32)";
         ctx.shadowBlur=18;
@@ -1225,6 +1195,49 @@ async function exportCollectionCollage(settings={}){
       const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png",1));
       if(!blob) throw new Error("Could not generate collage image");
 
+      return blob;
+    }finally{
+      cleanups.forEach(fn=>{ try{ fn(); }catch{} });
+      canvas.width=canvas.height=0;
+    }
+  }
+
+async function exportCollectionCollage(settings={}){
+    if(!appContext.requireCollectionOrderOwner("export Collection collage")) return;
+    if(!["collection","inventory"].includes(appContext.listingAvailabilityScope)){
+      appContext.showToast("Open Collection or Inventory first");
+      return;
+    }
+
+    const manual=Array.isArray(settings.selectedCardIds);
+    const scopeLabel=manual ? "Selected" : appContext.collageScopeLabel();
+    const scopeSlug=manual ? "selected" : (appContext.listingAvailabilityScope==="inventory" ? "inventory" : "collection");
+    const items=manual ? appContext.collageResolveSelected(settings.selectedCardIds) : appContext.collageCardsForCurrentScope();
+    if(!items.length){
+      appContext.showToast(`No ${scopeLabel} cards to export`);
+      return;
+    }
+
+    appContext.setCollectionCollageExportBusy(true,"Preparing…");
+    appContext.showToast(`Preparing collage for ${items.length} ${scopeLabel} cards…`);
+
+    try{
+      const prepared=[];
+      for(const card of items){
+        let src=appContext.safeHttpUrl(card?.thumbnail_url||card?.image||(Array.isArray(card?.images)?card.images[0]:""));
+        if(!src && card?._images_loaded===false){
+          await appContext.ensureCardImagesLoaded(card);
+          src=appContext.safeHttpUrl(card?.thumbnail_url||card?.image||(Array.isArray(card?.images)?card.images[0]:""));
+        }
+        if(src) prepared.push({card,src});
+      }
+
+      if(!prepared.length){
+        appContext.showToast(`No ${scopeLabel} images available`);
+        return;
+      }
+
+      const blob=await renderInventoryPoster(prepared,settings);
       const url=URL.createObjectURL(blob);
       const link=document.createElement("a");
       const stamp=new Date().toISOString().slice(0,10);
@@ -1234,7 +1247,6 @@ async function exportCollectionCollage(settings={}){
       link.click();
       link.remove();
       setTimeout(()=>URL.revokeObjectURL(url),1500);
-      cleanups.forEach(fn=>{ try{ fn(); }catch{} });
       appContext.showToast(`${scopeLabel} collage downloaded (${prepared.length} cards)`);
     }catch(error){
       console.error("Collection collage export failed:",error);
@@ -1244,7 +1256,7 @@ async function exportCollectionCollage(settings={}){
     }
   }
 
-  Object.assign(appContext,{setCollectionCollageExportBusy,collageScopeLabel,collageCardsForCurrentScope,collageCardPriceLabel,collectionCollageRoundedRect,collectionCollageDrawImageContain,collectionCollageDrawLeaf,collectionCollageDrawVineCorner,collectionCollageDrawTrophy,collectionCollageDrawCompass,collectionCollageDrawArch,collectionCollageDrawThemeBackground,loadImageForCollectionCollage,chooseCollectionCollageColumns,collectionCollageAspectSize,chooseCollectionCollageGrid,chooseCollectionCollageGridWithCenterGap,createCollectionCollageQrCode,collagePickerCards,collageResolveSelected,collageMoveSelected,setupCollageCardPicker,closeCollectionCollageSettingsModal,openCollectionCollageSettingsModal,exportCollectionCollage});
+  Object.assign(appContext,{setCollectionCollageExportBusy,collageScopeLabel,collageCardsForCurrentScope,collageCardPriceLabel,collectionCollageRoundedRect,collectionCollageDrawImageContain,collectionCollageDrawLeaf,collectionCollageDrawVineCorner,collectionCollageDrawTrophy,collectionCollageDrawCompass,collectionCollageDrawArch,collectionCollageDrawThemeBackground,loadImageForCollectionCollage,chooseCollectionCollageColumns,collectionCollageAspectSize,chooseCollectionCollageGrid,chooseCollectionCollageGridWithCenterGap,createCollectionCollageQrCode,collagePickerCards,collageResolveSelected,collageMoveSelected,setupCollageCardPicker,closeCollectionCollageSettingsModal,openCollectionCollageSettingsModal,renderInventoryPoster,exportCollectionCollage});
 }
 
 /** State and event initialization; called in preserved startup order. */

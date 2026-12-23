@@ -12,6 +12,10 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
+## Development 2026-12-23-v02 · Facebook Drop inventory posters
+
+Replaces 2026-12-23-v01. Group Facebook Drop posters by game into Slabs and Raw & Sealed using every selected listing. Both Drop buttons use the shared trophy portrait renderer with up to 56 first photos per page, preserving order within each group. Missing photos count as skipped. The short caption, Full List and eBay exports retain their rules. No SQL, permissions or tracking changes. Local JS syntax and synthetic 376-listing grouping checks passed. Browser fixtures use mocked photos and ZIP adapter. Native Safari and live owner inventory not tested. See release workflow for packaging and deployment status.
+
 ## 2026-12-23 · PSA automatic retrieval test
 
 The requested behavior is automatic retrieval and saving, without manual entry or an extension. Dev-only Supabase diagnostic psa-grade-lookup-dev tested a public example certificate with the existing server-side token. PSA GetByCertNumber returned HTTP 403, "Access to this API is limited to approved customers." No SpecID returned, so GetPSASpecPopulation could not be tested. Diagnostic retired with v4 returning 410, verified. No inventory certs sent, no card writes, migrations, schedules, Production deployment or application release. Existing refresh-psa-pop untouched. Do not treat the entry tool as automated. Confirm authorized free API access and grade semantics before enabling batch writes.

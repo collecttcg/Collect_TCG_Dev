@@ -459,6 +459,55 @@ async function ensureJsZip(){
     return appContext.jsZipLoadPromise;
   }
 
+async function addDropPosters(zip,cards,progress,failed){
+    const games=new Map();
+    for(const card of cards){
+      const game=String(card.game||"").trim() || "Other";
+      const key=appContext.normalizeFilterValue(game);
+      if(!games.has(key)) games.set(key,{game,slabs:[],other:[]});
+      const group=games.get(key);
+      (cardListFormat(card)==="graded" ? group.slabs : group.other).push(card);
+    }
+    let added=0,imageCount=0;
+    const pageSize=56;
+    function record(card,ok){
+      if(ok) added++;
+      else failed.push({id:card.id,name:card.name,reason:"First photo unavailable"});
+      progress?.(added+failed.length,cards.length,added,failed.length);
+    }
+    for(const {game,slabs,other} of games.values()){
+      for(const [label,items] of [["Slabs",slabs],["Raw & Sealed",other]]){
+        const title=game+" · "+label;
+        for(let start=0;start<items.length;start+=pageSize){
+          if(!appContext.requireOwner("prepare drop collages")) throw new Error("Owner access required");
+          const page=[];
+          for(const card of items.slice(start,start+pageSize)){
+            let src=appContext.getImages(card)[0] || card.thumbnail_url;
+            if(!src && card._images_loaded===false){
+              try{
+                await appContext.ensureCardImagesLoaded(card);
+                src=appContext.getImages(card)[0];
+              }catch{ /* Report unavailable photos below. */ }
+            }
+            if(src) page.push({card,src});
+            else record(card,false);
+          }
+          if(!page.length) continue;
+          const suffix=items.length>pageSize ? " · "+(1+start/pageSize)+"/"+Math.ceil(items.length/pageSize) : "";
+          const blob=await appContext.renderInventoryPoster(page,{
+            title:"Collect TCG MY & SG Inventory", subtitle:title.toUpperCase()+suffix,
+            aspect:"portrait",background:"trophy",showLogo:true,reserveLogo:true,showDate:true,showWebsite:true
+          },batch=>batch.forEach(({card,img})=>record(card,!!img)));
+          if(blob){
+            const number=String(++imageCount).padStart(2,"0");
+            zip.file(number+" - "+appContext.safeDownloadName(title)+" - "+(1+start/pageSize)+".png",blob);
+          }
+        }
+      }
+    }
+    return {added,imageCount};
+  }
+
 async function addFirstPhotoCollages(zip,cards,limit,progressCallback,failedCards){
     const batchSize=Math.max(9,Math.ceil(cards.length/limit));
     let added=0;
@@ -520,7 +569,7 @@ async function addFirstPhotoCollages(zip,cards,limit,progressCallback,failedCard
     return {added,imageCount};
   }
 
-async function downloadCardListFirstImagesZip(cardsForZip, progressCallback, {filePrefix="Collect-TCG-Card-List",reportMissing=false,maxImages=Infinity}={}){
+async function downloadCardListFirstImagesZip(cardsForZip, progressCallback, {filePrefix="Collect-TCG-Card-List",dropPosters=false,reportMissing=false,maxImages=Infinity}={}){
     const ZipCtor = await appContext.ensureJsZip();
     const zip = new ZipCtor();
     const usedNames = new Set();
@@ -528,7 +577,9 @@ async function downloadCardListFirstImagesZip(cardsForZip, progressCallback, {fi
     let added = 0;
     let imageCount = 0;
 
-    if(cardsForZip.length>maxImages){
+    if(dropPosters){
+      ({added,imageCount}=await addDropPosters(zip,cardsForZip,progressCallback,failedCards));
+    }else if(cardsForZip.length>maxImages){
       ({added,imageCount}=await addFirstPhotoCollages(zip,cardsForZip,maxImages,progressCallback,failedCards));
     }else for(let i=0;i<cardsForZip.length;i++){
       const card = cardsForZip[i];
@@ -775,7 +826,7 @@ function renderFbCardListGeneratorPage(){
 
           <div class="fb-card-list-image-note">
             <strong>ZIP image rule</strong>
-            <span>Only the first image from each selected listing is included. ZIP filenames follow the selected card order.</span>
+            <span id="fbCardListZipRule"></span>
           </div>
 
           <button type="button" class="btn-primary fb-card-list-zip-btn" id="fbCardListZipBtn">
@@ -855,6 +906,10 @@ function renderFbCardListGeneratorPage(){
 
     function syncPostFormatUI(){
       const isDrop=postFormatInput.value!=="full";
+      zipBtn.textContent=isDrop ? "Download Drop Collages (.ZIP)" : "Download Selected First Images (.ZIP)";
+      appContext.$("fbCardListZipRule").textContent=isDrop
+        ? "All selected listings, grouped by game into Slabs and Raw & Sealed. Up to 56 first photos per collage."
+        : "Only the first image from each selected listing is included. ZIP filenames follow the selected card order.";
       dropLimitField.hidden=!isDrop;
       dropMixField.hidden=!isDrop;
       previewTitle.textContent=isDrop ? "Facebook Drop Post" : "Facebook Card List";
@@ -1243,7 +1298,7 @@ function renderFbCardListGeneratorPage(){
     function updateSelectionStatus(){
       const selected=orderedSelectedCards();
       const postCards=cardsForPost();
-      const selectedWithImage=postCards.filter(c=>appContext.getImages(c).length);
+      const selectedWithImage=selected.filter(c=>appContext.getImages(c).length || (postFormatInput.value!=="full" && (c.thumbnail_url || c._images_loaded===false)));
 
       selectionCount.textContent=`${selected.length} / ${availableCards.length}`;
       selectedStat.textContent=selected.length;
@@ -1259,8 +1314,8 @@ function renderFbCardListGeneratorPage(){
 
       zipBtn.disabled=selectedWithImage.length===0;
       zipStatus.textContent=selectedWithImage.length
-        ? `${selectedWithImage.length} post image${selectedWithImage.length===1?"":"s"} ready for ZIP in the displayed order.`
-        : "No cards shown in this post currently have an image.";
+        ? `${selectedWithImage.length} selected image${selectedWithImage.length===1?"":"s"} ready for ZIP.`
+        : "No selected cards currently have an image.";
 
       copyBtn.disabled=selected.length===0;
       prepareBtn.disabled=selected.length===0;
@@ -1331,6 +1386,7 @@ function renderFbCardListGeneratorPage(){
       applyOrderPreset(orderPreset.value);
     });
 
+    postFormatInput.addEventListener("change",syncPostFormatUI);
     [postFormatInput,dropLimitInput,dropMixInput,titleInput,languageInput,carousellMYInput,carousellSGInput,instagramInput,hashtagsInput].forEach(el=>{
       el.addEventListener("input",regenerate);
       el.addEventListener("change",regenerate);
@@ -1345,10 +1401,19 @@ function renderFbCardListGeneratorPage(){
       appContext.copyPlainText(output.value,"Card list post copied");
     });
 
+    function zipOptions(){
+      return postFormatInput.value==="full" ? {} : {dropPosters:true,filePrefix:"Collect-TCG-Drop"};
+    }
+
+    function posterStatus(result){
+      return `ZIP ready · ${result.imageCount} collage${result.imageCount===1?"":"s"} · ${result.added} included · ${result.failed.length} skipped`;
+    }
+
     prepareBtn.addEventListener("click",async()=>{
       if(!appContext.requireOwner("prepare card-list Facebook post")) return;
 
-      const selected=cardsForPost();
+      const selected=orderedSelectedCards();
+      const options=zipOptions();
       if(!selected.length){
         appContext.showToast("Select at least one card");
         return;
@@ -1368,7 +1433,7 @@ function renderFbCardListGeneratorPage(){
         const copied=await appContext.copyPlainText(output.value,"Card list post copied");
         if(!copied) throw new Error("Could not copy card list post");
 
-        const zipCards=selected.filter(c=>appContext.getImages(c).length);
+        const zipCards=options.dropPosters ? selected : selected.filter(c=>appContext.getImages(c).length);
         if(!zipCards.length){
           appContext.showToast("Post copied · selected listings have no images");
           return;
@@ -1382,15 +1447,15 @@ function renderFbCardListGeneratorPage(){
               ? `ZIP ${done}/${total} · ${failed} skipped`
               : `ZIP ${done}/${total}`;
             zipStatus.textContent=`Preparing ${done}/${total} · ${included} added${failed ? ` · ${failed} skipped` : ""}`;
-          }
+          },options
         );
 
-        zipStatus.textContent=result.failed.length
+        zipStatus.textContent=options.dropPosters ? posterStatus(result) : result.failed.length
           ? `ZIP ready · ${result.added} included · ${result.failed.length} inaccessible image${result.failed.length===1?"":"s"} skipped`
           : `ZIP ready · ${result.added} image${result.added===1?"":"s"} included in the selected order`;
 
         appContext.showToast(
-          result.failed.length
+          options.dropPosters ? posterStatus(result) : result.failed.length
             ? `Post ready · ${result.added} images included · ${result.failed.length} skipped`
             : `Post ready · text copied + ${result.added} image${result.added===1?"":"s"} ZIP`
         );
@@ -1406,7 +1471,9 @@ function renderFbCardListGeneratorPage(){
     zipBtn.addEventListener("click",async()=>{
       if(!appContext.requireOwner("download card list ZIP")) return;
 
-      const zipCards=cardsForPost().filter(c=>appContext.getImages(c).length);
+      const options=zipOptions();
+      const selected=orderedSelectedCards();
+      const zipCards=options.dropPosters ? selected : selected.filter(c=>appContext.getImages(c).length);
 
       if(!zipCards.length){
         appContext.showToast("No selected card images to download");
@@ -1420,14 +1487,14 @@ function renderFbCardListGeneratorPage(){
       try{
         const result=await appContext.downloadCardListFirstImagesZip(zipCards,(done,total,included,failed)=>{
           zipStatus.textContent=`Preparing ${done}/${total} · ${included} added${failed ? ` · ${failed} skipped` : ""}`;
-        });
+        },options);
 
-        zipStatus.textContent=result.failed.length
+        zipStatus.textContent=options.dropPosters ? posterStatus(result) : result.failed.length
           ? `ZIP ready · ${result.added} included · ${result.failed.length} inaccessible image${result.failed.length===1?"":"s"} skipped`
           : `ZIP ready · ${result.added} image${result.added===1?"":"s"} included in the selected order`;
 
         appContext.showToast(
-          result.failed.length
+          options.dropPosters ? posterStatus(result) : result.failed.length
             ? `ZIP downloaded · ${result.failed.length} image${result.failed.length===1?"":"s"} skipped`
             : `Downloaded ZIP with ${result.added} image${result.added===1?"":"s"}`
         );
@@ -1437,7 +1504,7 @@ function renderFbCardListGeneratorPage(){
         zipStatus.textContent=`Could not create ZIP: ${reason}`;
         appContext.showToast("Could not create image ZIP");
       }finally{
-        zipBtn.disabled=cardsForPost().filter(c=>appContext.getImages(c).length).length===0;
+        zipBtn.disabled=!orderedSelectedCards().length;
         zipBtn.textContent=old;
       }
     });
