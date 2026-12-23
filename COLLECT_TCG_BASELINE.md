@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `e7033846b5396cef83f4ce2fa6ef6500b8e3c35e`.
-- Production latest non-baseline commit: `0b156cf4c9312d0c47fb5572d90a477d8e3961f2`.
+- Development latest non-baseline commit: `5f80199414156322a57f55ac2ae04166f46091ec`.
+- Production latest non-baseline commit: `891ccf4cdcd5b7d1f691023ab730b508318656a7`.
 - Production rollback ref: `0b156cf4c9312d0c47fb5572d90a477d8e3961f2`.
-- Latest local release manifest: [`2026-12-22-v01`](release-manifests/2026-12-22-v01.txt) from `31b835212be2bf80f0e176a3c755b97d06f08e24`.
-- Latest local change: `e7033846b5396cef83f4ce2fa6ef6500b8e3c35e` · Dev 2026-12-23-v01: review and save PSA population counts without an extension.
+- Latest local release manifest: [`2026-12-23-v01`](release-manifests/2026-12-23-v01.txt) from `e7033846b5396cef83f4ce2fa6ef6500b8e3c35e`.
+- Latest local change: `5f80199414156322a57f55ac2ae04166f46091ec` · Dev 2026-12-23-v02: group Facebook Drop inventory posters by game and format.
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
