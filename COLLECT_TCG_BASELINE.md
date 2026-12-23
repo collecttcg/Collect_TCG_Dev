@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `db03594ad29fbe1a94afa09f39a8f4c642a9307c`.
-- Production latest non-baseline commit: `891ccf4cdcd5b7d1f691023ab730b508318656a7`.
-- Production rollback ref: `0b156cf4c9312d0c47fb5572d90a477d8e3961f2`.
-- Latest local release manifest: [`2026-12-23-v01`](release-manifests/2026-12-23-v01.txt) from `e7033846b5396cef83f4ce2fa6ef6500b8e3c35e`.
-- Latest local change: `db03594ad29fbe1a94afa09f39a8f4c642a9307c` · Dev 2026-12-23-v02: preserve the completed Drop ZIP summary.
+- Development latest non-baseline commit: `ef9ff71d86acae5c28d31d570b7691a99a8586db`.
+- Production latest non-baseline commit: `1c3910472ac2a72513f90941fc4fc42a47c23c55`.
+- Production rollback ref: `1c3910472ac2a72513f90941fc4fc42a47c23c55`.
+- Latest local release manifest: [`2026-12-23-v02`](release-manifests/2026-12-23-v02.txt) from `db03594ad29fbe1a94afa09f39a8f4c642a9307c`.
+- Latest local change: `ef9ff71d86acae5c28d31d570b7691a99a8586db` · Dev 2026-12-23-v03: speed up Drop exports and limit ZIP downloads to 20 MB.
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
