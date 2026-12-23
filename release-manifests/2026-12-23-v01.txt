@@ -1,0 +1,13 @@
+Version: 2026-12-23-v01
+Previous version: 2026-12-22-v01
+Source commit: e7033846b5396cef83f4ce2fa6ef6500b8e3c35e
+Purpose: Review and save owner-entered PSA POP counts for one or more certificates without an extension.
+Full ZIP: Collect-TCG-Dev-2026-12-23-v01-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-12-22-v01-to-2026-12-23-v01-patch.zip
+Changed files: PSA entry module, bulk status page, registry and entry points, browser and unit tests, workflow and baseline.
+SQL required: None.
+Validation: PSA entry, duplicate mapping, error and access checks, Collection routing and suggestions, mobile and desktop navigation, Owner and public listing shell fixtures, threshold and above-threshold listing prices without alerts, eBay original-photo ZIP fixture and unchanged Facebook ZIP fixture; npm run validate; Reviews connection states and Insights fixtures; Inventory Tools, invoice, Newly Added and saved compact preference, SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.
+Validation limitations: Synthetic owner fixtures. No live database writes, PSA API requests or native Safari testing.
+
+032c321dec07dad0da36c00b660f582f121b6476ef3b6ddc2dc4d1cfb39bb59c  release/Collect-TCG-Dev-2026-12-23-v01-full.zip
+0a7f37c4fbc6d1b7f0a7fc223b58156a32b04c88458bfe699b7711a4e9f2060f  release/Collect-TCG-Dev-2026-12-22-v01-to-2026-12-23-v01-patch.zip
