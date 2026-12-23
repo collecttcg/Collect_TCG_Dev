@@ -856,10 +856,12 @@ async function renderInventoryPoster(prepared,settings,onProgress){
       const gridBlockH=rows*slotH + Math.max(0,rows-1)*gap;
       const gridOffsetX=Math.round(padding + ((width-padding*2)-gridBlockW)/2);
       const gridOffsetY=Math.round(cardsTop + ((cardsBottom-cardsTop)-gridBlockH)/2);
-      canvas.width=width;
-      canvas.height=height;
+      const scale=settings.compactDrop ? 0.6 : 1;
+      canvas.width=Math.round(width*scale);
+      canvas.height=Math.round(height*scale);
 
       const ctx=canvas.getContext("2d",{alpha:false});
+      if(settings.compactDrop) ctx.scale(scale,scale);
       ctx.fillStyle="#0a0d12";
       ctx.fillRect(0,0,width,height);
 
@@ -1192,8 +1194,9 @@ async function renderInventoryPoster(prepared,settings,onProgress){
 
       try{ collageLogoCleanup(); }catch{}
 
-      const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png",1));
-      if(!blob) throw new Error("Could not generate collage image");
+      const format=settings.compactDrop ? "image/jpeg" : "image/png";
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,format,settings.compactDrop ? 0.84 : 1));
+      if(!blob || blob.type!==format) throw new Error("Could not generate collage image");
 
       return blob;
     }finally{

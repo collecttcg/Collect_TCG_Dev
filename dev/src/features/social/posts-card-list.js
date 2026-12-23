@@ -459,6 +459,41 @@ async function ensureJsZip(){
     return appContext.jsZipLoadPromise;
   }
 
+const DROP_ZIP_LIMIT=20_000_000;
+
+async function packDropPosters(zip){
+    // JPEG is already compressed. Check the finished archive, including filenames and ZIP headers.
+    const pack=()=>zip.generateAsync({type:"blob",compression:"STORE"});
+    let blob=await pack();
+    for(let pass=0;blob.size>DROP_ZIP_LIMIT && pass<3;pass++){
+      const scale=Math.min(0.88,Math.sqrt(0.85*DROP_ZIP_LIMIT/blob.size));
+      for(const file of zip.file(/\.jpg$/i)){
+        const url=URL.createObjectURL(await file.async("blob"));
+        const canvas=document.createElement("canvas");
+        try{
+          const img=new Image();
+          await new Promise((resolve,reject)=>{
+            img.onload=resolve;
+            img.onerror=()=>reject(new Error("Could not resize "+file.name));
+            img.src=url;
+          });
+          canvas.width=Math.max(4,4*Math.round(img.naturalWidth*scale/4));
+          canvas.height=canvas.width*5/4;
+          canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+          const smaller=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.79));
+          if(!smaller || smaller.type!=="image/jpeg") throw new Error("Could not compress "+file.name);
+          zip.file(file.name,smaller);
+        }finally{
+          URL.revokeObjectURL(url);
+          canvas.width=canvas.height=0;
+        }
+      }
+      blob=await pack();
+    }
+    if(blob.size>DROP_ZIP_LIMIT) throw new Error("ZIP exceeds 20 MB. Select fewer listings and retry.");
+    return blob;
+  }
+
 async function addDropPosters(zip,cards,progress,failed){
     const games=new Map();
     for(const card of cards){
@@ -496,11 +531,11 @@ async function addDropPosters(zip,cards,progress,failed){
           const suffix=items.length>pageSize ? " · "+(1+start/pageSize)+"/"+Math.ceil(items.length/pageSize) : "";
           const blob=await appContext.renderInventoryPoster(page,{
             title:"Collect TCG MY & SG Inventory", subtitle:title.toUpperCase()+suffix,
-            aspect:"portrait",background:"trophy",showLogo:true,reserveLogo:true,showDate:true,showWebsite:true
+            compactDrop:true,aspect:"portrait",background:"trophy",showLogo:true,reserveLogo:true,showDate:true,showWebsite:true
           },batch=>batch.forEach(({card,img})=>record(card,!!img)));
           if(blob){
             const number=String(++imageCount).padStart(2,"0");
-            zip.file(number+" - "+appContext.safeDownloadName(title)+" - "+(1+start/pageSize)+".png",blob);
+            zip.file(number+" - "+appContext.safeDownloadName(title)+" - "+(1+start/pageSize)+".jpg",blob);
           }
         }
       }
@@ -629,7 +664,7 @@ async function downloadCardListFirstImagesZip(cardsForZip, progressCallback, {fi
       throw error;
     }
 
-    const blob = await zip.generateAsync({
+    const blob = dropPosters ? await packDropPosters(zip) : await zip.generateAsync({
       type:"blob",
       compression:"DEFLATE",
       compressionOptions:{level:6}
@@ -644,7 +679,7 @@ async function downloadCardListFirstImagesZip(cardsForZip, progressCallback, {fi
     a.click();
     a.remove();
     setTimeout(()=>URL.revokeObjectURL(href),1500);
-    return {added,imageCount,failed:failedCards};
+    return {added,imageCount,failed:failedCards,bytes:blob.size};
   }
 
 function renderFbCardListGeneratorPage(){
@@ -908,7 +943,7 @@ function renderFbCardListGeneratorPage(){
       const isDrop=postFormatInput.value!=="full";
       zipBtn.textContent=isDrop ? "Download Drop Collages (.ZIP)" : "Download Selected First Images (.ZIP)";
       appContext.$("fbCardListZipRule").textContent=isDrop
-        ? "All selected listings, grouped by game into Slabs and Raw & Sealed. Up to 56 first photos per collage."
+        ? "All selected listings, grouped by game into Slabs and Raw & Sealed. Up to 56 first photos per JPEG collage. ZIP up to 20 MB."
         : "Only the first image from each selected listing is included. ZIP filenames follow the selected card order.";
       dropLimitField.hidden=!isDrop;
       dropMixField.hidden=!isDrop;
@@ -1406,7 +1441,7 @@ function renderFbCardListGeneratorPage(){
     }
 
     function posterStatus(result){
-      return `ZIP ready · ${result.imageCount} collage${result.imageCount===1?"":"s"} · ${result.added} included · ${result.failed.length} skipped`;
+      return `ZIP ready · ${(result.bytes/1e6).toFixed(1)} MB · ${result.imageCount} collage${result.imageCount===1?"":"s"} · ${result.added} included · ${result.failed.length} skipped`;
     }
 
     prepareBtn.addEventListener("click",async()=>{

@@ -1,5 +1,5 @@
 name: Development Release
-# 2026-12-23-v02 — Facebook Drop inventory posters and persistent export summary.
+# 2026-12-23-v03 — Compact Facebook Drop ZIP.
 on:
   workflow_dispatch:
   push:
@@ -33,7 +33,8 @@ jobs:
         run: |
           python -m venv "$RUNNER_TEMP/invoice-browser"
           "$RUNNER_TEMP/invoice-browser/bin/pip" install playwright==1.55.0
-          "$RUNNER_TEMP/invoice-browser/bin/python" tests/drop-posters.py
+          npm install --prefix "$RUNNER_TEMP/drop-zip" --ignore-scripts --no-audit --no-fund jszip@3.10.1
+          "$RUNNER_TEMP/invoice-browser/bin/python" tests/drop-posters.py "$RUNNER_TEMP/drop-zip/node_modules/jszip/dist/jszip.min.js"
           "$RUNNER_TEMP/invoice-browser/bin/python" tests/invoice-privacy-browser.py
           node tests/collection-access.mjs
           "$RUNNER_TEMP/invoice-browser/bin/python" tests/newly-added-sort.py dev
@@ -59,9 +60,9 @@ jobs:
           grep -q '/dev/collections/one-piece-carddass-hyper-battle/' dev/sitemap.xml
       - name: Create and verify packages
         env:
-          RELEASE_VERSION: 2026-12-23-v02
-          PREVIOUS_VERSION: 2026-12-23-v01
-          PREVIOUS_COMMIT: e7033846b5396cef83f4ce2fa6ef6500b8e3c35e
+          RELEASE_VERSION: 2026-12-23-v03
+          PREVIOUS_VERSION: 2026-12-23-v02
+          PREVIOUS_COMMIT: db03594ad29fbe1a94afa09f39a8f4c642a9307c
         run: |
           set -euo pipefail
           rm -rf .release-patch release
@@ -78,28 +79,28 @@ jobs:
       - name: Upload packages
         uses: actions/upload-artifact@v4
         with:
-          name: Collect-TCG-Dev-2026-12-23-v02-packages
+          name: Collect-TCG-Dev-2026-12-23-v03-packages
           path: |
-            release/Collect-TCG-Dev-2026-12-23-v02-full.zip
-            release/Collect-TCG-Dev-2026-12-23-v01-to-2026-12-23-v02-patch.zip
+            release/Collect-TCG-Dev-2026-12-23-v03-full.zip
+            release/Collect-TCG-Dev-2026-12-23-v02-to-2026-12-23-v03-patch.zip
             release/checksums.txt
           if-no-files-found: error
           retention-days: 30
       - name: Record immutable release manifest
         run: |
           set -euo pipefail
-          MANIFEST='release-manifests/2026-12-23-v02.txt'
+          MANIFEST='release-manifests/2026-12-23-v03.txt'
           test ! -e "$MANIFEST"
           {
-            echo 'Version: 2026-12-23-v02'
-            echo 'Previous version: 2026-12-23-v01'
+            echo 'Version: 2026-12-23-v03'
+            echo 'Previous version: 2026-12-23-v02'
             echo "Source commit: $(git rev-parse HEAD)"
-            echo 'Purpose: Group Facebook Drop posters by game into Slabs and Raw & Sealed using every selected listing.'
-            echo 'Full ZIP: Collect-TCG-Dev-2026-12-23-v02-full.zip'
-            echo 'Patch ZIP: Collect-TCG-Dev-2026-12-23-v01-to-2026-12-23-v02-patch.zip'
+            echo 'Purpose: Speed up Facebook Drop preparation with compact JPEG posters and cap the complete ZIP at 20 MB.'
+            echo 'Full ZIP: Collect-TCG-Dev-2026-12-23-v03-full.zip'
+            echo 'Patch ZIP: Collect-TCG-Dev-2026-12-23-v02-to-2026-12-23-v03-patch.zip'
             echo 'Changed files: Collage renderer, posts and card list, registry, main and index, browser test, workflow and baseline.'
             echo 'SQL required: None.'
-            echo 'Validation: Drop buttons and PNG grouping in Chromium with fixture images and ZIP adapter, PSA entry, duplicate mapping, error and access checks, Collection routing and suggestions, mobile and desktop navigation, Owner and public listing shell fixtures, threshold and above-threshold listing prices without alerts, eBay original-photo ZIP fixture and unchanged Facebook ZIP fixture; npm run validate; Reviews connection states and Insights fixtures; Inventory Tools, invoice, Newly Added and saved compact preference, SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.'
+            echo 'Validation: Drop JPEG grouping, ZIP size and compression retry in Chromium with fixture images and JSZip, PSA entry, duplicate mapping, error and access checks, Collection routing and suggestions, mobile and desktop navigation, Owner and public listing shell fixtures, threshold and above-threshold listing prices without alerts, eBay original-photo ZIP fixture and unchanged Facebook ZIP fixture; npm run validate; Reviews connection states and Insights fixtures; Inventory Tools, invoice, Newly Added and saved compact preference, SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.'
             echo 'Validation limitations: Synthetic owner fixtures. No live database writes, PSA API requests or native Safari testing.'
             echo
             cat release/checksums.txt
@@ -107,6 +108,6 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add "$MANIFEST"
-          git commit -m 'Development 2026-12-23-v02: record package validation'
+          git commit -m 'Development 2026-12-23-v03: record package validation'
           git pull --rebase origin main
           git push
