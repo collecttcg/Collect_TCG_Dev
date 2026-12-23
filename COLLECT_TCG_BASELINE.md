@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `98ed930ac8c4cfb9f9e94992aca66023004e163d`.
+- Development latest non-baseline commit: `e7033846b5396cef83f4ce2fa6ef6500b8e3c35e`.
 - Production latest non-baseline commit: `0b156cf4c9312d0c47fb5572d90a477d8e3961f2`.
 - Production rollback ref: `0b156cf4c9312d0c47fb5572d90a477d8e3961f2`.
 - Latest local release manifest: [`2026-12-22-v01`](release-manifests/2026-12-22-v01.txt) from `31b835212be2bf80f0e176a3c755b97d06f08e24`.
-- Latest local change: `98ed930ac8c4cfb9f9e94992aca66023004e163d` · Development 2026-12-22-v01: record package validation.
+- Latest local change: `e7033846b5396cef83f4ce2fa6ef6500b8e3c35e` · Dev 2026-12-23-v01: review and save PSA population counts without an extension.
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
