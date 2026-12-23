@@ -1,0 +1,13 @@
+Version: 2026-12-23-v02
+Previous version: 2026-12-23-v01
+Source commit: db03594ad29fbe1a94afa09f39a8f4c642a9307c
+Purpose: Group Facebook Drop posters by game into Slabs and Raw & Sealed using every selected listing.
+Full ZIP: Collect-TCG-Dev-2026-12-23-v02-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-12-23-v01-to-2026-12-23-v02-patch.zip
+Changed files: Collage renderer, posts and card list, registry, main and index, browser test, workflow and baseline.
+SQL required: None.
+Validation: Drop buttons and PNG grouping in Chromium with fixture images and ZIP adapter, PSA entry, duplicate mapping, error and access checks, Collection routing and suggestions, mobile and desktop navigation, Owner and public listing shell fixtures, threshold and above-threshold listing prices without alerts, eBay original-photo ZIP fixture and unchanged Facebook ZIP fixture; npm run validate; Reviews connection states and Insights fixtures; Inventory Tools, invoice, Newly Added and saved compact preference, SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.
+Validation limitations: Synthetic owner fixtures. No live database writes, PSA API requests or native Safari testing.
+
+ccec993e37f06ec93ce7d648e51dcb7006ddda6e9cec210d16c02866da1871da  release/Collect-TCG-Dev-2026-12-23-v02-full.zip
+579f0e64c1fe82f0cb1cd7bbfd1b21f1d3d5d4d70e931029afcd14c8047f2a2f  release/Collect-TCG-Dev-2026-12-23-v01-to-2026-12-23-v02-patch.zip
