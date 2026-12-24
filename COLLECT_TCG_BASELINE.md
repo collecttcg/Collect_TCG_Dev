@@ -12,6 +12,10 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
+## Development 2026-12-24-v01 · URL-free Facebook Drop
+
+Replaces 2026-12-23-v03. Smart Mix defaults to eight available picks (saved limits and manual order retained), targeting half with normalized eBay links. Mixes buyer activity, linked listings, new arrivals, affordable and premium cards. Regenerate without changing the full selection. Successful copies record featured IDs in local browser storage for seven-day rotation, not a record of Facebook publication. Drop captions show Listed on eBay, a search prompt and no links. Retain individual price terms, Full List and category ZIPs. No SQL or permission changes. Local syntax and simulated selection/copy checks passed. Chromium and packaging tracked by the [release manifest](release-manifests/2026-12-24-v01.txt). Safari and live inventory not tested. Prior Dev HEAD 834dfa3819de73f462a0a86146fff323f1434708.
+
 ## Development 2026-12-23-v03 · Compact Facebook Drop ZIP
 
 Replaces 2026-12-23-v02. Speed up Facebook Drop preparation with compact JPEG posters and cap the complete ZIP at 20 MB. Both Drop controls retain grouping, caption and 56-item pagination. Render at 2160 × 2700, quality 0.84, STORE in JSZip, then reduce only oversized archives using the encoded posters. Display actual MB. Standalone PNG, Full List and eBay unchanged. No SQL, authorization or analytics changes. Synthetic tests only. Native Safari and live inventory not tested. [Release checks](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/51333516515) and [Pages deployment](https://github.com/collecttcg/Collect_TCG_Dev/actions/runs/51333716245) passed. Source ef9ff71d, deployed bb561318. Chromium verified real JSZip downloads at 1280 and 390 px, a simulated oversized first pass, JPEG size reduction and retained PNG dimensions. Local 376-listing grouping passed. Both release ZIPs passed integrity checks. Promoted to Production 2026-12-23-v02. Rollback ref c00bd8ff.

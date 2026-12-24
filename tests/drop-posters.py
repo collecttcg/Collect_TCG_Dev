@@ -32,6 +32,45 @@ with sync_playwright() as pw:
   }});
   a.renderFbCardListGeneratorPage();if(a.$('fbCardListPrepareBtn'))throw Error('public');window.owner=true;a.renderFbCardListGeneratorPage();
   }""")
+  p.evaluate("""async()=>{
+    const saved={...a},storage=new Map();
+    Object.assign(a,{
+      localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},
+      FB_CARD_LIST_POST_PREFS_KEY:'prefs',normalizeEbayListingUrl:v=>v.startsWith('https://www.ebay.com/itm/')?v:'',
+      normalizePostLanguage:()=> 'en',safeHttpUrl:x=>x||'',postLocale:()=>({cardDrop:'Card Drop'}),
+      fbGameLabel:c=>c.game,postPopLabel:()=>'',compactGeneratedPostSpacing:s=>s,
+      hasListedPrice:Boolean,normalizePriceNegotiability:x=>x,priceNegotiabilityFromNotes:()=>'',fmtMYR:String,
+      dateRangeForPreset:()=>({}),fetchInsights:async()=>[{card_id:12,views:20}],fetchCardEngagementInsights:async()=>({rows:[]}),
+      insightInterestScore:r=>r.views||0,
+      cards:a.cards.slice(0,24).map(c=>({...c,created_at:new Date(2026,0,c.id).toISOString(),price_myr:c.id,
+        ebay_url:c.id%2?'https://www.ebay.com/itm/123456789123':'invalid'}))
+    });
+    registerCardListPosts(a);
+    a.sortCardListCards=c=>c;
+    storage.set('prefs',JSON.stringify({dropSelectionMode:'trending',hashtags:'#tcg https://example.com/test'}));
+    const show=async()=>{a.renderFbCardListGeneratorPage();await new Promise(r=>setTimeout(r,0));};
+    await show();
+    const output=()=>a.$('fbCardListOutput').value;
+    const picks=()=>output().split('\\n').filter(l=>/^\\d+\\. /.test(l));
+    const first=picks();
+    if(first.length!==8 || !first[0].includes('Card 11') || new Set(first.map(l=>l.split('. ')[1])).size!==8 ||
+       (output().match(/Listed on eBay/g)||[]).length<4 || /http|example.com/.test(output()) || !output().includes('website and eBay'))throw Error(output());
+    a.$('fbCardListOutput').value+=' www.test.com https://ebay.com/itm/123';
+    a.$('fbCardListCopyBtn').click();await Promise.resolve();
+    if(/www|https/.test(copied))throw Error('copy');
+    a.$('fbRegenerateMix').click();
+    if(picks().join()===first.join())throw Error('regenerate');
+    await show();
+    if(picks().some(l=>first.some(f=>f.split('. ')[1]===l.split('. ')[1])))throw Error('repeat');
+    a.$('fbCardListClearAllBtn').click();
+    if(output() || !a.$('fbCardListCopyBtn').disabled)throw Error('empty');
+    a.cards=a.cards.slice(0,3);a.fetchInsights=async()=>{throw Error('offline')};
+    await show();
+    if(picks().length!==3 || (output().match(/Listed on eBay/g)||[]).length!==2)throw Error('fallback');
+    Object.assign(a,saved);
+    delete a.fetchInsights;
+    a.renderFbCardListGeneratorPage();
+  }""")
   start=time.monotonic()
   with p.expect_download(timeout=60000) as download:
    p.locator('#fbCardList'+btn+'Btn').click(timeout=6000)

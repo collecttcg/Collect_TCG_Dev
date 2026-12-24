@@ -1,14 +1,19 @@
 /** 2026-09-29-v09: focused cardlist Post Generator module. */
 export function registerCardListPosts(appContext){
   const normalizePostHashtags=appContext.normalizePostHashtags;
-function getFbCardListPostPrefs(){
+  const hasEbay=card=>Boolean(appContext.normalizeEbayListingUrl?.(card.ebay_url||""));
+  // Migrate the old automatic default once. Preserve manual ordering.
+  const mixMode=(mode,version=2)=>mode==="selected" ? "selected" :
+    version===2 && mode==="trending" ? "trending" : "smart";
+
+  function getFbCardListPostPrefs(){
     try{
       const p = JSON.parse(appContext.localStorage.getItem(appContext.FB_CARD_LIST_POST_PREFS_KEY) || "{}");
       return {
         listTitle:String(p.listTitle || "AVAILABLE INVENTORY").trim().slice(0,120),
         postFormat:["drop","full"].includes(p.postFormat) ? p.postFormat : "drop",
-        dropLimit:[3,4,5,6,8].includes(Number(p.dropLimit)) ? Number(p.dropLimit) : 5,
-        dropSelectionMode:p.dropSelectionMode==="selected" ? "selected" : "trending",
+        dropLimit:[3,4,5,6,8].includes(Number(p.dropLimit)) ? Number(p.dropLimit) : 8,
+        dropSelectionMode:mixMode(p.dropSelectionMode,p.mixVersion||1),
         language:appContext.getPostGeneratorLanguage(),
         carousellMalaysiaUrl:appContext.safeHttpUrl(p.carousellMalaysiaUrl || p.carousellShopUrl) || "https://www.carousell.com.my/u/collect_tcg_my_sg/",
         carousellSingaporeUrl:appContext.safeHttpUrl(p.carousellSingaporeUrl) || "https://www.carousell.sg/u/collect_tcg_sg/",
@@ -19,8 +24,8 @@ function getFbCardListPostPrefs(){
       return {
         listTitle:"AVAILABLE INVENTORY",
         postFormat:"drop",
-        dropLimit:5,
-        dropSelectionMode:"trending",
+        dropLimit:8,
+        dropSelectionMode:"smart",
         language:appContext.getPostGeneratorLanguage(),
         carousellMalaysiaUrl:"https://www.carousell.com.my/u/collect_tcg_my_sg/",
         carousellSingaporeUrl:"https://www.carousell.sg/u/collect_tcg_sg/",
@@ -35,8 +40,9 @@ function saveFbCardListPostPrefs(p){
       appContext.localStorage.setItem(appContext.FB_CARD_LIST_POST_PREFS_KEY, JSON.stringify({
         listTitle:String(p.listTitle || "").trim().slice(0,120),
         postFormat:["drop","full"].includes(p.postFormat) ? p.postFormat : "drop",
-        dropLimit:[3,4,5,6,8].includes(Number(p.dropLimit)) ? Number(p.dropLimit) : 5,
-        dropSelectionMode:p.dropSelectionMode==="selected" ? "selected" : "trending",
+        dropLimit:[3,4,5,6,8].includes(Number(p.dropLimit)) ? Number(p.dropLimit) : 8,
+        mixVersion:2,
+        dropSelectionMode:mixMode(p.dropSelectionMode),
         language:appContext.normalizePostLanguage(p.language),
         carousellMalaysiaUrl:appContext.safeHttpUrl(p.carousellMalaysiaUrl),
         carousellSingaporeUrl:appContext.safeHttpUrl(p.carousellSingaporeUrl),
@@ -184,7 +190,8 @@ function cardListItemLine(card){
     return [
       `${index+1}. ${appContext.dropCardName(card)}`,
       appContext.dropCardMetaLine(card),
-      appContext.dropCardPriceLine(card,language)
+      appContext.dropCardPriceLine(card,language),
+      hasEbay(card) ? "🛒 Listed on eBay" : ""
     ].filter(Boolean);
   }
 
@@ -307,11 +314,24 @@ function buildFbCardListPost(availableCards,prefs){
     return appContext.compactGeneratedPostSpacing(lines.join("\n"));
   }
 
+  function withoutLinks(value){
+    return value.replace(/(?:https?:\/\/|www\.)\S+|\b(?:[\w-]+\.)+[a-z]{2,63}\b(?:[/?#]\S*)?/gi,"").trim();
+  }
+
+  const dropFooter={
+    en:["Explore all listings on our website and eBay!","Search for","Direct purchase discounts available","PM us for enquiries and offers"],
+    ms:["Lihat semua penyenaraian di laman web kami dan eBay!","Cari","Diskaun untuk pembelian terus","PM kami untuk pertanyaan dan tawaran"],
+    zh:["欢迎在我们的网站和 eBay 浏览所有商品！","搜索","直接购买可享折扣","欢迎私信咨询或报价"],
+    ja:["ウェブサイトとeBayで商品一覧をご覧ください！","検索","直接購入割引あり","お問い合わせや価格のご相談はDMで"],
+    ko:["웹사이트와 eBay에서 모든 상품을 확인하세요!","검색","직거래 할인 가능","문의와 가격 제안은 DM으로 보내 주세요"]
+  };
+
   function buildFbCardDropPost(selectedCards,prefs){
-    const cards=selectedCards.slice(0,Number(prefs.dropLimit)||5);
+    const cards=selectedCards.slice(0,Number(prefs.dropLimit)||8);
     if(!cards.length) return "";
     const divider="━━━━━━━━━━━━━━━━━━━━━━━━";
     const text=appContext.postLocale(prefs.language);
+    const [explore,search,discount,contact]=dropFooter[prefs.language]||dropFooter.en;
     const shown=cards.map((card,index)=>appContext.dropCardEntryLines(card,index,prefs.language).join("\n"));
     const lines=[
       `${cardListGameTitle(cards)} ${text.cardDrop} · ${appContext.fbCardListDateLabel()}`.trim(),
@@ -320,22 +340,17 @@ function buildFbCardListPost(availableCards,prefs){
       "",
       ...shown.flatMap((line,index)=>index ? ["",line] : [line]),
       "",
-      text.moreCards,
-      `${text.browseInventory} ${appContext.getWebsiteShareUrl()}`,
-      "",
       divider,
       "",
-      ...appContext.postSalesFooterLines(prefs.language),
+      "🌐 "+explore,
+      "🔍 "+search+" Collect TCG MY & SG",
       "",
-      divider,
-      "",
-      ...officialEbayAccountLines(),
-      "",
-      divider,
+      "✅ "+discount,
+      "📩 "+contact,
       "",
       normalizePostHashtags(prefs.hashtags)
     ];
-    return appContext.compactGeneratedPostSpacing(lines.join("\n"));
+    return appContext.compactGeneratedPostSpacing(withoutLinks(lines.join("\n")));
   }
 
   function balancedCardDropCards(cards,limit){
@@ -710,7 +725,7 @@ function renderFbCardListGeneratorPage(){
         <div>
           <div class="eyebrow">Owner Tool</div>
           <h2>Card List Post Generator</h2>
-          <p>Select the listings to include, control their order, generate the Facebook sales list, and download the first image from each selected listing as a ZIP. Sold listings are exported with a SOLD corner triangle automatically.</p>
+          <p>Create a URL-free Drop with category collages or a Full List with individual photos.</p>
         </div>
       </div>
 
@@ -819,10 +834,12 @@ function renderFbCardListGeneratorPage(){
             <div class="field" id="fbCardListDropMixField">
               <label for="fbCardListDropMix">Card mix</label>
               <select id="fbCardListDropMix">
-                <option value="trending" ${prefs.dropSelectionMode!=="selected" ? "selected" : ""}>Trending cards (automatic)</option>
+                <option value="smart" ${prefs.dropSelectionMode==="smart" ? "selected" : ""}>Smart Mix</option>
+                <option value="trending" ${prefs.dropSelectionMode==="trending" ? "selected" : ""}>Trending cards (automatic)</option>
                 <option value="selected" ${prefs.dropSelectionMode==="selected" ? "selected" : ""}>Use selected order</option>
               </select>
-              <div class="hint" id="fbCardListDropMixHint">Trending uses the last 7 days of buyer activity. Loading current demand…</div>
+              <button type="button" class="btn-ghost" id="fbRegenerateMix">Regenerate Mix</button>
+              <div class="hint" id="fbCardListDropMixHint"></div>
             </div>
           </div>
 
@@ -947,6 +964,8 @@ function renderFbCardListGeneratorPage(){
         : "Only the first image from each selected listing is included. ZIP filenames follow the selected card order.";
       dropLimitField.hidden=!isDrop;
       dropMixField.hidden=!isDrop;
+      for(const input of [carousellMYInput,carousellSGInput,instagramInput]) input.closest(".field").hidden=isDrop;
+      hashtagsInput.closest("details").querySelector("summary").textContent=isDrop ? "Hashtags" : "Links & hashtags";
       previewTitle.textContent=isDrop ? "Facebook Drop Post" : "Facebook Card List";
       copyBtn.textContent=isDrop ? "Copy Drop Post" : "Copy Full Post";
       prepareBtn.textContent=isDrop ? "Prepare Drop Post" : "Prepare Facebook Post";
@@ -1271,7 +1290,6 @@ function renderFbCardListGeneratorPage(){
     async function loadTrendingDropScores(){
       if(typeof appContext.fetchInsights!=="function" || typeof appContext.fetchCardEngagementInsights!=="function"){
         trendingState="unavailable";
-        if(dropMixHint) dropMixHint.textContent="Trending data is unavailable. Automatic mode is using the balanced inventory mix.";
         regenerate();
         return;
       }
@@ -1306,33 +1324,93 @@ function renderFbCardListGeneratorPage(){
         });
 
         trendingState="ready";
-        const demandCount=[...trendingScores.values()].filter(item=>item.score>0).length;
-        if(dropMixHint){
-          dropMixHint.textContent=demandCount
-            ? `Trending prioritizes the last 7 days of qualified views, favorites, shares and buyer contact intent · ${demandCount} listing${demandCount===1?"":"s"} with current activity.`
-            : "No buyer activity was recorded in the last 7 days. Automatic mode is using the balanced inventory mix.";
-        }
       }catch(error){
         console.warn("Could not load trending cards for Card Drop:",error);
         trendingState="unavailable";
-        if(dropMixHint) dropMixHint.textContent="Trending data could not be loaded. Automatic mode is using the balanced inventory mix.";
       }
 
       regenerate();
     }
 
+    const historyKey=appContext.FB_CARD_LIST_POST_PREFS_KEY+".recentDrops";
+    function recentDrops(){
+      try{
+        const cutoff=Date.now()-7*86400000;
+        return new Map(JSON.parse(appContext.localStorage.getItem(historyKey)||"[]").filter(([,time])=>time>cutoff));
+      }catch{ return new Map(); }
+    }
+    const recent=recentDrops();
+    const skipped=new Set();
+    let featured=[];
+    const remix=appContext.$("fbRegenerateMix");
+    remix.addEventListener("click",()=>{
+      if(orderedSelectedCards().every(c=>skipped.has(c.id) || featured.includes(c))) skipped.clear();
+      featured.forEach(c=>skipped.add(c.id));
+      regenerate();
+    });
+
+    function smartMix(cards,limit){
+      const count=Math.min(limit,cards.length);
+      const chosen=[];
+      const links=new Set(cards.filter(hasEbay));
+      const linked=[...links];
+      const target=Math.min(linked.length,Math.ceil(count/2));
+      const penalty=c=>(skipped.has(c.id)?2:0)+(recent.has(String(c.id))?1:0);
+      const pool=cards.slice().sort((a,b)=>penalty(a)-penalty(b));
+      const active=pool.filter(c=>trendingScores.get(String(c.id))?.score>0);
+      const demand=active.length ? trendingCardDropCards(active,active.length) : [];
+      const newest=pool.filter(c=>Date.parse(c.created_at)).sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
+      const prices=pool.filter(c=>cardPrimaryPrice(c)>0).sort((a,b)=>cardPrimaryPrice(a)-cardPrimaryPrice(b));
+      // Reserve enough remaining slots for the eBay target. Prefer fresh picks
+      // within each category, with varied games, formats and eras as fallback.
+      const slots=[demand,linked,newest,prices,prices.slice().reverse(),demand,linked,newest];
+      for(const candidates of slots.slice(0,count)){
+        const mustLink=target-chosen.filter(c=>links.has(c)).length>=count-chosen.length;
+        const eligible=c=>!chosen.includes(c) && (!mustLink || links.has(c));
+        const available=pool.filter(eligible);
+        const best=penalty(available[0]);
+        const fresh=c=>eligible(c) && penalty(c)===best;
+        const varied=()=>appContext.balancedCardDropCards([...chosen,...available.filter(fresh)],chosen.length+1)
+          .find(c=>!chosen.includes(c));
+        chosen.push(candidates.find(fresh) || varied() || available[0]);
+      }
+      return chosen;
+    }
+
     function cardsForPost(){
       const selected=orderedSelectedCards();
       if(postFormatInput.value==="full") return selected;
-      const limit=Number(dropLimitInput.value)||5;
-      return dropMixInput.value==="selected"
-        ? selected.slice(0,limit)
-        : trendingCardDropCards(selected,limit);
+      const limit=Number(dropLimitInput.value)||8;
+      if(dropMixInput.value==="selected") return selected.slice(0,limit);
+      if(dropMixInput.value==="trending") return trendingCardDropCards(selected,limit);
+      return smartMix(selected,limit);
+    }
+
+    async function copyCaption(){
+      const drop=postFormatInput.value!=="full";
+      const caption=drop ? withoutLinks(output.value) : output.value;
+      if(!caption.trim()){ appContext.showToast("No caption to copy"); return false; }
+      const snapshot=featured;
+      output.value=caption;
+      const copied=await appContext.copyPlainText(caption,"Card list post copied");
+      if(copied && drop){
+        const history=recentDrops();
+        snapshot.forEach(c=>history.set(String(c.id),Date.now()));
+        try{ appContext.localStorage.setItem(historyKey,JSON.stringify([...history])); }catch{}
+      }
+      return copied;
     }
 
     function updateSelectionStatus(preserveResult=false){
       const selected=orderedSelectedCards();
-      const postCards=cardsForPost();
+      const postCards=featured;
+      remix.hidden=dropMixInput.value!=="smart";
+      remix.disabled=selected.length<=postCards.length;
+      dropMixHint.textContent=dropMixInput.value==="smart"
+        ? "URL-free · Trending, eBay, new, affordable and premium picks. "+postCards.filter(hasEbay).length+" listed on eBay."
+        : dropMixInput.value==="selected" ? "Use your chosen order without links."
+        : trendingState==="ready" && postCards.some(c=>trendingScores.get(String(c.id))?.score>0)
+          ? "Ranked by buyer activity over the last 7 days." : "Using a balanced mix until buyer activity is available.";
       const selectedWithImage=selected.filter(c=>appContext.getImages(c).length || (postFormatInput.value!=="full" && (c.thumbnail_url || c._images_loaded===false)));
 
       selectionCount.textContent=`${selected.length} / ${availableCards.length}`;
@@ -1361,6 +1439,7 @@ function renderFbCardListGeneratorPage(){
       appContext.savePostGeneratorLanguage(now.language);
       appContext.saveFbCardListPostPrefs(now);
       const selected=cardsForPost();
+      featured=selected;
 
       output.value=selected.length
         ? appContext.buildFbCardListPost(selected,now)
@@ -1433,7 +1512,7 @@ function renderFbCardListGeneratorPage(){
         return;
       }
 
-      appContext.copyPlainText(output.value,"Card list post copied");
+      copyCaption();
     });
 
     function zipOptions(){
@@ -1465,7 +1544,7 @@ function renderFbCardListGeneratorPage(){
       prepareBtn.textContent="Preparing…";
 
       try{
-        const copied=await appContext.copyPlainText(output.value,"Card list post copied");
+        const copied=await copyCaption();
         if(!copied) throw new Error("Could not copy card list post");
 
         const zipCards=options.dropPosters ? selected : selected.filter(c=>appContext.getImages(c).length);
