@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `e2c50f450e03a8a78bd23cb00f571247c5c83eac`.
+- Development latest non-baseline commit: `78f7a30eabe4281979b870c6c134fd20ba34fd96`.
 - Production latest non-baseline commit: `c00bd8ffa1986f4ad0307b9ce361339672ed0195`.
 - Production rollback ref: `c00bd8ffa1986f4ad0307b9ce361339672ed0195`.
-- Latest local release manifest: [`2026-12-23-v03`](release-manifests/2026-12-23-v03.txt) from `ef9ff71d86acae5c28d31d570b7691a99a8586db`.
-- Latest local change: `e2c50f450e03a8a78bd23cb00f571247c5c83eac` · Development 2026-12-24-v01: verify link-free English and Chinese Drop footers.
+- Latest local release manifest: [`2026-12-24-v01`](release-manifests/2026-12-24-v01.txt) from `e2c50f450e03a8a78bd23cb00f571247c5c83eac`.
+- Latest local change: `78f7a30eabe4281979b870c6c134fd20ba34fd96` · Development 2026-12-24-v01: record package validation.
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
