@@ -83,10 +83,10 @@ test('card list generator keeps the detailed format and limits the short drop po
  const prefs={listTitle:"TEST DROP",dropLimit:3,hashtags:"#tcg"};
  const drop=a.buildFbCardListPost(cards,{...prefs,postFormat:"drop"});
  assert.match(drop,/CARD DROP/);
- assert.match(drop,/More cards are available beyond this drop/);
- assert.match(drop,/Browse the full inventory/);
- assert.match(drop,/WORLDWIDE SHIPPING AVAILABLE/);
- assert.match(drop,/COD \/ MEETUP: MALAYSIA OR SINGAPORE/);
+ assert.match(drop,/Explore all listings on our website and eBay/);
+ assert.match(drop,/Search for Collect TCG MY & SG/);
+ assert.match(drop,/Direct purchase discounts available/);
+ assert.doesNotMatch(drop,/https?:|www\.|OFFICIAL COLLECT TCG EBAY ACCOUNTS/i);
  for(const card of cards.slice(0,3)) assert.match(drop,new RegExp(card.card_code));
  for(const card of cards.slice(3)) assert.doesNotMatch(drop,new RegExp(card.card_code));
  const full=a.buildFbCardListPost(cards,{...prefs,postFormat:"full"});
@@ -120,7 +120,8 @@ test('every post generator shares an English-default template language selector'
  };
  const chinese=a.buildFbCardListPost([card],{postFormat:'drop',language:'zh',listTitle:'AVAILABLE INVENTORY',dropLimit:3,hashtags:'#tcg'});
  assert.match(chinese,/卡牌上新/);
- assert.match(chinese,/更多卡牌可供选择/);
+ assert.match(chinese,/欢迎在我们的网站和 eBay 浏览所有商品/);
+ assert.doesNotMatch(chinese,/https?:|www\./i);
  assert.match(chinese,/Mixed \/ Multiple languages: KR × 1 · CN × 1/);
  const source=postGeneratorSource();
  for(const id of ['fbPostLanguage','winnerPostLanguage','fbGiveawayLanguage','carousellPostLanguage','fbCardListLanguage']) assert.match(source,new RegExp(id));

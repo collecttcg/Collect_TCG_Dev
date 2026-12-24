@@ -1,5 +1,5 @@
 name: Development Release
-# 2026-12-24-v01 — URL-free Facebook Drop Smart Mix.
+# 2026-12-24-v01 — URL-free Facebook Drop Smart Mix and localized footer tests.
 on:
   workflow_dispatch:
   push:
@@ -98,7 +98,7 @@ jobs:
             echo 'Purpose: URL-free Facebook Drops with eBay labels and Smart Mix.'
             echo 'Full ZIP: Collect-TCG-Dev-2026-12-24-v01-full.zip'
             echo 'Patch ZIP: Collect-TCG-Dev-2026-12-23-v03-to-2026-12-24-v01-patch.zip'
-            echo 'Changed files: Posts and card list, registry, main and index, browser test, workflow and baseline.'
+            echo 'Changed files: Posts and card list, registry, main and index, browser and feature tests, workflow and baseline.'
             echo 'SQL required: None.'
             echo 'Validation: Smart Mix and link-free caption, Drop JPEG grouping, ZIP size and compression retry in Chromium with fixture images and JSZip, PSA entry, duplicate mapping, error and access checks, Collection routing and suggestions, mobile and desktop navigation, Owner and public listing shell fixtures, threshold and above-threshold listing prices without alerts, eBay original-photo ZIP fixture and unchanged Facebook ZIP fixture; npm run validate; Reviews connection states and Insights fixtures; Inventory Tools, invoice, Newly Added and saved compact preference, SOLD ribbon, private Facebook URL, eBay cleanup and Facebook eBay fixtures; SEO workflow guard and generator self-test; full and patch ZIP integrity.'
             echo 'Validation limitations: Synthetic owner fixtures. No live database writes, PSA API requests or native Safari testing.'
