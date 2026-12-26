@@ -1,5 +1,5 @@
 name: Development Release
-# 2026-12-26-v01 — Installable Development PWA with a no-stale-data service worker.
+# 2026-12-26-v02 — Fix iOS standalone PWA safe-area / Dynamic Island overlap.
 on:
   workflow_dispatch:
   push:
@@ -61,9 +61,9 @@ jobs:
           grep -q '/dev/collections/one-piece-carddass-hyper-battle/' dev/sitemap.xml
       - name: Create and verify packages
         env:
-          RELEASE_VERSION: 2026-12-26-v01
-          PREVIOUS_VERSION: 2026-12-24-v01
-          PREVIOUS_COMMIT: fa54fd5041ecac9cc4cf21a81f54241234360fe8
+          RELEASE_VERSION: 2026-12-26-v02
+          PREVIOUS_VERSION: 2026-12-26-v01
+          PREVIOUS_COMMIT: f53832b4c39b511aa5c20b13504425955f032b75
         run: |
           set -euo pipefail
           rm -rf .release-patch release
@@ -80,35 +80,35 @@ jobs:
       - name: Upload packages
         uses: actions/upload-artifact@v4
         with:
-          name: Collect-TCG-Dev-2026-12-26-v01-packages
+          name: Collect-TCG-Dev-2026-12-26-v02-packages
           path: |
-            release/Collect-TCG-Dev-2026-12-26-v01-full.zip
-            release/Collect-TCG-Dev-2026-12-24-v01-to-2026-12-26-v01-patch.zip
+            release/Collect-TCG-Dev-2026-12-26-v02-full.zip
+            release/Collect-TCG-Dev-2026-12-26-v01-to-2026-12-26-v02-patch.zip
             release/checksums.txt
           if-no-files-found: error
           retention-days: 30
       - name: Record immutable release manifest
         run: |
           set -euo pipefail
-          MANIFEST='release-manifests/2026-12-26-v01.txt'
+          MANIFEST='release-manifests/2026-12-26-v02.txt'
           test ! -e "$MANIFEST"
           {
-            echo 'Version: 2026-12-26-v01'
-            echo 'Previous version: 2026-12-24-v01'
+            echo 'Version: 2026-12-26-v02'
+            echo 'Previous version: 2026-12-26-v01'
             echo "Source commit: $(git rev-parse HEAD)"
-            echo 'Purpose: Installable Development PWA with branded icons, a scoped service worker, and a dismissible install prompt.'
-            echo 'Full ZIP: Collect-TCG-Dev-2026-12-26-v01-full.zip'
-            echo 'Patch ZIP: Collect-TCG-Dev-2026-12-24-v01-to-2026-12-26-v01-patch.zip'
-            echo 'Changed files: Manifest, icons, service worker, index meta tags, startup install prompt, foundation CSS, cache references, PWA tests, workflow and baseline.'
+            echo 'Purpose: Fix iOS standalone PWA safe-area / Dynamic Island overlap on sticky header, nav links, logo, modals/drawers, and bottom bars, with cache and service-worker refresh.'
+            echo 'Full ZIP: Collect-TCG-Dev-2026-12-26-v02-full.zip'
+            echo 'Patch ZIP: Collect-TCG-Dev-2026-12-26-v01-to-2026-12-26-v02-patch.zip'
+            echo 'Changed files: Foundation and component CSS safe-area variables/insets, dev/index.html, dev/reviews/index.html, generated dev/cards/**/index.html cache refs, sw.js cache key, app module imports, PWA browser/unit tests, release workflow, and baseline.'
             echo 'SQL required: None.'
-            echo 'Validation: Manifest fields and icon dimensions, HTML PWA meta tags, service worker registration and no-stale-data cache rules, install prompt standalone hiding, Chromium PWA checks at 1280 and 390, existing catalogue and owner fixtures; npm run validate; SEO workflow guard and generator self-test; full and patch ZIP integrity.'
-            echo 'Validation limitations: Synthetic catalogue fixtures. Native iOS Safari and Android Chrome install flows were not exercised. No live owner session or Production change.'
+            echo 'Validation: npm run validate, owner/eBay/Facebook/private-listing/SEO fixtures, Chromium desktop (1280x800) and mobile (390x844) checks at zero inset and simulated Dynamic Island/home-indicator insets (--safe-top: 59px, --safe-bottom: 34px), full and patch ZIP integrity.'
+            echo 'Validation limitations: Synthetic catalogue fixtures. Physical iPhone Dynamic Island standalone install was not exercised. No live owner session or Production change.'
             echo
             cat release/checksums.txt
           } > "$MANIFEST"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add "$MANIFEST"
-          git commit -m 'Development 2026-12-26-v01: record package validation'
+          git commit -m 'Development 2026-12-26-v02: record package validation'
           git pull --rebase origin main
           git push
