@@ -2,7 +2,7 @@
    Cache names are versioned to the release. HTML navigations bypass the cache
    so availability, sold status and prices are never served stale. Cross-origin
    Supabase, API, auth and mutation requests are never cached. */
-const CACHE="collect-tcg-dev-pwa-2026-12-26-v01";
+const CACHE="collect-tcg-dev-pwa-2026-12-26-v02";
 const PRECACHE=[
   "./collect-tcg-manifest.webmanifest",
   "./assets/shop-logo.png",

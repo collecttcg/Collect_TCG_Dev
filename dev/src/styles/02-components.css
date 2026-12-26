@@ -4805,7 +4805,7 @@ body.light-mode .modal-overlay{background:rgba(54,48,40,.42) !important;}
 
 
   .modal.card-details-modal .detail-buy-chooser{
-    position:fixed !important;left:10px !important;right:10px !important;bottom:max(10px,env(safe-area-inset-bottom)) !important;top:auto !important;z-index:919 !important;width:auto !important;
+    position:fixed !important;left:10px !important;right:10px !important;bottom:max(10px,var(--safe-bottom)) !important;top:auto !important;z-index:919 !important;width:auto !important;
     max-height:min(72vh,520px) !important;padding:17px 14px 14px !important;display:grid !important;gap:12px !important;overflow:auto !important;
     border:1px solid rgba(227,179,65,.22) !important;border-radius:18px !important;background:rgba(18,20,24,.99) !important;
     box-shadow:0 24px 70px rgba(0,0,0,.54),inset 0 1px 0 rgba(255,255,255,.025) !important;backdrop-filter:blur(20px) saturate(120%) !important;-webkit-backdrop-filter:blur(20px) saturate(120%) !important;
@@ -7472,7 +7472,7 @@ body.light-mode .desktop-listing-currency-control select{
   #filterDrawerShell .filter-drawer-footer{
     position:sticky !important;
     bottom:0 !important;
-    padding:10px 14px calc(10px + env(safe-area-inset-bottom)) !important;
+    padding:10px 14px calc(10px + var(--safe-bottom)) !important;
     background:rgba(16,18,22,.98) !important;
     backdrop-filter:blur(14px) !important;
     -webkit-backdrop-filter:blur(14px) !important;
@@ -7499,7 +7499,7 @@ body.light-mode .desktop-listing-currency-control select{
   /* Keep bottom result controls readable and consistent. */
   .sticky-mobile-results-bar{
     min-height:58px !important;
-    padding:7px 8px calc(7px + env(safe-area-inset-bottom)) !important;
+    padding:7px 8px calc(7px + var(--safe-bottom)) !important;
     gap:6px !important;
     border-top-color:rgba(255,255,255,.10) !important;
   }
@@ -7525,7 +7525,7 @@ body.light-mode .desktop-listing-currency-control select{
   }
 
   .modal.card-details-modal #detailsMount{
-    padding-bottom:calc(92px + env(safe-area-inset-bottom)) !important;
+    padding-bottom:calc(92px + var(--safe-bottom)) !important;
   }
 
   .modal.card-details-modal .detail-header-mobile{
@@ -7677,7 +7677,7 @@ body.light-mode .desktop-listing-currency-control select{
   /* The fixed purchase bar contains the mobile purchase actions. */
   #mobileDetailCta{
     min-height:66px !important;
-    padding:8px 10px calc(8px + env(safe-area-inset-bottom)) !important;
+    padding:8px 10px calc(8px + var(--safe-bottom)) !important;
     gap:9px !important;
   }
 
@@ -10116,7 +10116,7 @@ body.light-mode .desktop-listing-currency-control select{
     max-width:none !important;
     height:100dvh !important;
     max-height:100dvh !important;
-    padding:calc(8px + env(safe-area-inset-top)) 12px calc(8px + env(safe-area-inset-bottom)) !important;
+    padding:calc(8px + var(--safe-top)) 12px calc(8px + var(--safe-bottom)) !important;
     border-radius:0 !important;
     overflow-x:hidden !important;
     overflow-y:auto !important;
@@ -10324,7 +10324,7 @@ body.light-mode .desktop-listing-currency-control select{
   /* Remove result counts from mobile filter/sticky control bars. */
   #filterDrawerShell .filter-drawer-footer{
     display:block !important;
-    padding:8px 12px calc(10px + env(safe-area-inset-bottom)) !important;
+    padding:8px 12px calc(10px + var(--safe-bottom)) !important;
   }
 
   #filterDrawerShell .filter-drawer-footer-copy,
@@ -10692,7 +10692,7 @@ body.light-mode .desktop-listing-currency-control select{
     position:fixed !important;
     left:8px !important;
     right:8px !important;
-    bottom:calc(8px + env(safe-area-inset-bottom)) !important;
+    bottom:calc(8px + var(--safe-bottom)) !important;
     z-index:12100 !important;
     width:auto !important;
     max-width:520px !important;
@@ -13182,4 +13182,325 @@ body.light-mode .home-collector-spotlight-meta strong{
 #premiumDesktopMoreMenu a.collection-access[hidden],
 body .shell .sidebar nav#mainnav #mobileMoreMenu .mobile-more-links a.collection-access[hidden]{
   display:none !important;
+}
+
+/* ==========================================================
+   DEV 2026-12-26-v02 — iOS standalone PWA safe areas
+   Keep viewport-fit=cover and black-translucent so the dark
+   header paints behind the status bar / Dynamic Island.
+   Insets resolve to 0px in normal desktop and mobile browsers.
+   ========================================================== */
+:root{
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --safe-left:env(safe-area-inset-left,0px);
+  --safe-right:env(safe-area-inset-right,0px);
+  --mobile-header-h:72px;
+}
+
+html,
+body{
+  overflow-x:clip !important;
+}
+
+html{
+  scroll-padding-top:var(--safe-top);
+}
+
+.main{
+  padding-bottom:calc(60px + var(--safe-bottom));
+}
+
+.modal-overlay,
+#detailsOverlay{
+  padding-top:max(20px, var(--safe-top)) !important;
+  padding-right:max(20px, var(--safe-right)) !important;
+  padding-bottom:max(20px, var(--safe-bottom)) !important;
+  padding-left:max(20px, var(--safe-left)) !important;
+}
+
+.modal-close{
+  top:max(10px, var(--safe-top)) !important;
+}
+
+.image-lightbox{
+  padding-top:calc(24px + var(--safe-top)) !important;
+  padding-right:calc(24px + var(--safe-right)) !important;
+  padding-bottom:calc(24px + var(--safe-bottom)) !important;
+  padding-left:calc(24px + var(--safe-left)) !important;
+}
+.image-lightbox-close{
+  top:calc(18px + var(--safe-top)) !important;
+  right:calc(20px + var(--safe-right)) !important;
+}
+.image-lightbox-count{
+  top:calc(22px + var(--safe-top)) !important;
+  left:calc(24px + var(--safe-left)) !important;
+}
+.image-lightbox-download{
+  top:calc(18px + var(--safe-top)) !important;
+  right:calc(70px + var(--safe-right)) !important;
+}
+
+.toast{
+  bottom:calc(24px + var(--safe-bottom)) !important;
+}
+
+.pwa-install-banner{
+  bottom:calc(18px + var(--safe-bottom)) !important;
+  left:50%;
+  width:min(470px, calc(100vw - 28px - var(--safe-left) - var(--safe-right))) !important;
+}
+
+.video-overlay,
+.collection-collage-modal-overlay,
+.interest-contact-overlay{
+  padding-top:max(12px, var(--safe-top)) !important;
+  padding-right:max(12px, var(--safe-right)) !important;
+  padding-bottom:max(12px, var(--safe-bottom)) !important;
+  padding-left:max(12px, var(--safe-left)) !important;
+}
+
+#ownerLoginDialog{
+  margin-top:max(1rem, var(--safe-top));
+  margin-bottom:max(1rem, var(--safe-bottom));
+  margin-left:max(1rem, var(--safe-left));
+  margin-right:max(1rem, var(--safe-right));
+}
+
+.review-submit-panel{
+  top:calc(76px + var(--safe-top));
+}
+
+#editForm > .modal-actions,
+#addForm > .modal-actions{
+  padding-bottom:calc(10px + var(--safe-bottom));
+}
+
+@media (max-width:800px){
+  html{
+    scroll-padding-top:calc(var(--mobile-header-h) + var(--safe-top));
+  }
+
+  .main{
+    padding:18px max(12px, var(--safe-right)) calc(46px + var(--safe-bottom)) max(12px, var(--safe-left)) !important;
+  }
+
+  body .shell .sidebar{
+    position:sticky !important;
+    top:0 !important;
+    height:auto !important;
+    min-height:calc(var(--mobile-header-h) + var(--safe-top)) !important;
+    max-height:none !important;
+    padding-top:var(--safe-top) !important;
+    padding-right:max(10px, var(--safe-right)) !important;
+    padding-bottom:0 !important;
+    padding-left:max(10px, var(--safe-left)) !important;
+    background:#111319 !important;
+  }
+
+  body.light-mode .shell .sidebar{
+    background:#fffdf8 !important;
+  }
+
+  body .shell .sidebar nav#mainnav{
+    height:var(--mobile-header-h) !important;
+    min-height:var(--mobile-header-h) !important;
+    max-height:var(--mobile-header-h) !important;
+  }
+
+  .modal-overlay,
+  #detailsOverlay{
+    z-index:1250 !important;
+    padding-top:max(10px, var(--safe-top)) !important;
+    padding-right:max(10px, var(--safe-right)) !important;
+    padding-bottom:max(10px, var(--safe-bottom)) !important;
+    padding-left:max(10px, var(--safe-left)) !important;
+  }
+
+  .modal.card-details-modal{
+    max-height:calc(100dvh - max(10px, var(--safe-top)) - max(10px, var(--safe-bottom))) !important;
+  }
+
+  .modal.card-details-modal .details-top-actions{
+    top:0 !important;
+    padding-top:10px !important;
+  }
+
+  .image-lightbox{
+    padding-top:calc(18px + var(--safe-top)) !important;
+    padding-right:calc(48px + var(--safe-right)) !important;
+    padding-bottom:calc(14px + var(--safe-bottom)) !important;
+    padding-left:calc(48px + var(--safe-left)) !important;
+  }
+  .image-lightbox-close{
+    top:calc(16px + var(--safe-top)) !important;
+    right:calc(16px + var(--safe-right)) !important;
+  }
+  .image-lightbox-count{
+    top:calc(16px + var(--safe-top)) !important;
+    left:calc(16px + var(--safe-left)) !important;
+  }
+  .image-lightbox-download{
+    top:calc(16px + var(--safe-top)) !important;
+    right:calc(62px + var(--safe-right)) !important;
+  }
+  .image-lightbox-main{
+    height:calc(100dvh - 150px - var(--safe-top) - var(--safe-bottom)) !important;
+  }
+
+  .pill-filter-summary:not([hidden]){
+    top:calc(var(--mobile-header-h) + var(--safe-top)) !important;
+  }
+
+  .sticky-mobile-results-bar{
+    left:max(12px, var(--safe-left)) !important;
+    right:max(12px, var(--safe-right)) !important;
+    bottom:calc(14px + var(--safe-bottom)) !important;
+  }
+
+  .mobile-detail-cta,
+  #mobileDetailCta{
+    padding-left:max(12px, var(--safe-left)) !important;
+    padding-right:max(12px, var(--safe-right)) !important;
+    padding-bottom:calc(10px + var(--safe-bottom)) !important;
+  }
+
+  .pwa-install-banner{
+    bottom:calc(14px + var(--safe-bottom)) !important;
+  }
+
+  .back-to-top-btn{
+    right:max(14px, var(--safe-right)) !important;
+    bottom:calc(92px + var(--safe-bottom)) !important;
+  }
+
+  .mobile-sort-sheet:not([hidden]){
+    left:max(8px, var(--safe-left)) !important;
+    right:max(8px, var(--safe-right)) !important;
+    bottom:calc(8px + var(--safe-bottom)) !important;
+  }
+
+  #filterDrawerShell.open,
+  .filter-drawer-shell{
+    padding-top:calc(8px + var(--safe-top)) !important;
+    padding-bottom:calc(8px + var(--safe-bottom)) !important;
+    padding-left:max(12px, var(--safe-left)) !important;
+    padding-right:max(12px, var(--safe-right)) !important;
+  }
+
+  #filterDrawerShell.open .filter-drawer-head,
+  .filter-drawer-head{
+    padding-top:calc(8px + var(--safe-top)) !important;
+  }
+
+  .pull-refresh-indicator{
+    top:calc(var(--safe-top) + 8px) !important;
+  }
+
+  .interest-contact-sheet{
+    padding-bottom:calc(14px + var(--safe-bottom)) !important;
+  }
+}
+
+@media (max-width:390px){
+  .image-lightbox-download{
+    top:calc(14px + var(--safe-top)) !important;
+    right:calc(56px + var(--safe-right)) !important;
+  }
+  .sticky-mobile-results-bar{
+    left:max(9px, var(--safe-left)) !important;
+    right:max(9px, var(--safe-right)) !important;
+    bottom:calc(10px + var(--safe-bottom)) !important;
+  }
+}
+
+@media (max-width:380px){
+  body .shell .sidebar{
+    padding-left:max(7px, var(--safe-left)) !important;
+    padding-right:max(7px, var(--safe-right)) !important;
+  }
+}
+
+@media (min-width:801px){
+  html{
+    scroll-padding-top:calc(88px + var(--safe-top));
+  }
+
+  #detailsOverlay{
+    padding-top:max(clamp(12px,1vw,20px), var(--safe-top)) !important;
+    padding-right:max(clamp(12px,1vw,20px), var(--safe-right)) !important;
+    padding-bottom:max(clamp(12px,1vw,20px), var(--safe-bottom)) !important;
+    padding-left:max(clamp(12px,1vw,20px), var(--safe-left)) !important;
+  }
+
+  #detailsOverlay .modal.card-details-modal{
+    max-height:calc(100dvh - max(clamp(12px,1vw,20px), var(--safe-top)) - max(clamp(12px,1vw,20px), var(--safe-bottom))) !important;
+  }
+
+  .sidebar{
+    top:0 !important;
+    padding-top:calc(10px + var(--safe-top)) !important;
+    padding-left:max(22px, var(--safe-left)) !important;
+    padding-right:max(22px, var(--safe-right)) !important;
+    min-height:calc(88px + var(--safe-top)) !important;
+  }
+
+  .main{
+    padding-bottom:calc(64px + var(--safe-bottom)) !important;
+  }
+}
+
+@media (min-width:801px) and (max-width:1120px){
+  .sidebar{
+    padding-top:calc(9px + var(--safe-top)) !important;
+    padding-left:max(16px, var(--safe-left)) !important;
+    padding-right:max(16px, var(--safe-right)) !important;
+  }
+}
+
+@media (min-width:1180px){
+  html{
+    scroll-padding-top:calc(var(--premium-header-h, 120px) + var(--safe-top));
+  }
+
+  .sidebar{
+    height:calc(var(--premium-header-h) + var(--safe-top)) !important;
+    min-height:calc(var(--premium-header-h) + var(--safe-top)) !important;
+    padding-top:var(--safe-top) !important;
+    padding-left:var(--safe-left) !important;
+    padding-right:var(--safe-right) !important;
+  }
+
+  .premium-desktop-nav,
+  .premium-desktop-utilities,
+  .sidebar-footer{
+    top:var(--safe-top) !important;
+  }
+
+  .premium-social-strip{
+    top:calc(var(--premium-main-row-h) + var(--safe-top)) !important;
+    padding-left:max(16px, var(--safe-left)) !important;
+    padding-right:max(16px, var(--safe-right)) !important;
+  }
+
+  #ownerBuyerPreviewToggle{
+    top:calc(19px + var(--safe-top)) !important;
+    left:max(14px, var(--safe-left)) !important;
+  }
+
+  .premium-more-menu{
+    top:calc(46px + var(--safe-top)) !important;
+  }
+}
+
+@media (orientation:landscape) and (max-width:950px){
+  body .shell .sidebar{
+    padding-left:max(10px, var(--safe-left)) !important;
+    padding-right:max(10px, var(--safe-right)) !important;
+  }
+  .main{
+    padding-left:max(12px, var(--safe-left)) !important;
+    padding-right:max(12px, var(--safe-right)) !important;
+  }
 }
