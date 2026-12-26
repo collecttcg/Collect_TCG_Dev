@@ -1,0 +1,13 @@
+Version: 2026-12-26-v01
+Previous version: 2026-12-24-v01
+Source commit: e62a916c9e7e4cad096d9a7997671e7fe1688f32
+Purpose: Installable Development PWA with branded icons, a scoped service worker, and a dismissible install prompt.
+Full ZIP: Collect-TCG-Dev-2026-12-26-v01-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-12-24-v01-to-2026-12-26-v01-patch.zip
+Changed files: Manifest, icons, service worker, index meta tags, startup install prompt, foundation CSS, cache references, PWA tests, workflow and baseline.
+SQL required: None.
+Validation: Manifest fields and icon dimensions, HTML PWA meta tags, service worker registration and no-stale-data cache rules, install prompt standalone hiding, Chromium PWA checks at 1280 and 390, existing catalogue and owner fixtures; npm run validate; SEO workflow guard and generator self-test; full and patch ZIP integrity.
+Validation limitations: Synthetic catalogue fixtures. Native iOS Safari and Android Chrome install flows were not exercised. No live owner session or Production change.
+
+91830dddb8f81355da389251b4e581dcfac24d259abe75f4ab79b8a548d84f23  release/Collect-TCG-Dev-2026-12-26-v01-full.zip
+acdf3d2540cd1686e305d8781f74efec95d012f4b129b6f9c83888e191f4aea4  release/Collect-TCG-Dev-2026-12-24-v01-to-2026-12-26-v01-patch.zip
