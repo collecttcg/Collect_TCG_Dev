@@ -51,6 +51,8 @@ async function startApp(){
     // the already-authenticated Supabase session from the same-origin opener.
     // Access/refresh tokens are passed only through same-origin postMessage and
     // are never placed in the URL.
+    appContext.applyAnalyticsExclusionInstallMarker();
+
     const ownerPostHandoffRequested=
       appContext.currentRoute()==="fb-tools" && !!appContext.currentOwnerPostHandoffNonce();
 
@@ -70,9 +72,12 @@ async function startApp(){
 
     // Restore/check persistent personal-device exclusion before any analytics
     // event can be recorded, then consume any supplied exclusion link/QR.
-    // This grants no Owner Mode permissions.
+    // This grants no Owner Mode permissions. Installed PWAs can arrive with a
+    // non-secret insights_excluded marker when browser storage is isolated.
+    appContext.applyAnalyticsExclusionInstallMarker();
     await appContext.consumeAnalyticsExclusionLinkIfPresent();
     await appContext.consumeAnalyticsExclusionQrIfPresent();
+    appContext.syncAnalyticsExclusionPwaInstallState();
 
     // Record an anonymous session before the normal Website Visit so
     // later Qualified Views can contribute to Browsing Depth.
@@ -126,11 +131,88 @@ async function startApp(){
     }
   }
 
+function collectTcgDevPwaRoot(){
+    const path=String(globalThis.location?.pathname||"/");
+    if(path==="/Collect_TCG_Dev/dev" || path.startsWith("/Collect_TCG_Dev/dev/")){
+      return "/Collect_TCG_Dev/dev/";
+    }
+    return "/";
+  }
+
+  function isStandaloneDisplay(){
+    try{
+      const media=globalThis.matchMedia || globalThis.window?.matchMedia;
+      if(media?.("(display-mode: standalone)")?.matches) return true;
+      if(media?.("(display-mode: fullscreen)")?.matches) return true;
+    }catch{}
+    return globalThis.navigator?.standalone===true;
+  }
+
+  function isIosInstallBrowser(){
+    const ua=String(globalThis.navigator?.userAgent||"");
+    const iOS=/iPad|iPhone|iPod/.test(ua) || (globalThis.navigator?.platform==="MacIntel" && globalThis.navigator?.maxTouchPoints>1);
+    const webkit=/WebKit/i.test(ua);
+    const otherIosBrowser=/CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
+    return iOS && webkit && !otherIosBrowser;
+  }
+
+  function pwaInstallDismissed(){
+    try{return appContext.localStorage.getItem("collect_tcg_pwa_dismissed_v1")==="1";}
+    catch{return false;}
+  }
+
+  function hidePwaInstallBanner(){
+    const banner=appContext.$("pwaInstallBanner");
+    if(banner) banner.hidden=true;
+  }
+
+  function showPwaInstallBanner(mode){
+    if(isStandaloneDisplay() || pwaInstallDismissed()){
+      hidePwaInstallBanner();
+      return;
+    }
+    const banner=appContext.$("pwaInstallBanner");
+    if(!banner) return;
+    banner.dataset.mode=mode;
+    const copy=appContext.$("pwaInstallCopy") || banner.querySelector(".pwa-install-copy span");
+    const installBtn=appContext.$("pwaInstallBtn");
+    if(mode==="ios"){
+      if(copy) copy.textContent="Tap Share → Add to Home Screen.";
+      if(installBtn) installBtn.textContent="Got it";
+    }else{
+      if(copy) copy.textContent="Open the catalogue faster from your Home Screen.";
+      if(installBtn) installBtn.textContent="Install";
+    }
+    banner.hidden=false;
+  }
+
+async function registerDevServiceWorker(){
+    if(!("serviceWorker" in navigator)) return null;
+    const root=collectTcgDevPwaRoot();
+    try{
+      return await navigator.serviceWorker.register(root+"sw.js",{scope:root});
+    }catch(error){
+      console.warn("Could not register Collect TCG service worker:",error);
+      return null;
+    }
+  }
+
 async function removeLegacyAppRefreshCaches(){
+    const root=collectTcgDevPwaRoot();
+    const currentWorker=new URL(root+"sw.js",location.origin).href;
     try{
       if("serviceWorker" in navigator){
         const registrations=await navigator.serviceWorker.getRegistrations();
-        await Promise.all(registrations.map(registration=>registration.unregister()));
+        await Promise.all(registrations.map(registration=>{
+          const script=registration.active?.scriptURL || registration.waiting?.scriptURL || registration.installing?.scriptURL || "";
+          const scopePath=new URL(registration.scope).pathname;
+          if(scopePath.includes("/insights/")) return Promise.resolve();
+          if(script===currentWorker) return Promise.resolve();
+          if(scopePath===root || scopePath.startsWith(root) || !script){
+            return registration.unregister();
+          }
+          return Promise.resolve();
+        }));
       }
     }catch(error){
       console.warn("Could not unregister legacy service worker:",error);
@@ -139,14 +221,18 @@ async function removeLegacyAppRefreshCaches(){
     try{
       if("caches" in window){
         const keys=await caches.keys();
-        await Promise.all(keys.map(key=>caches.delete(key)));
+        await Promise.all(keys.filter(key=>{
+          if(key.startsWith("collect-tcg-insights-")) return false;
+          if(key==="collect-tcg-dev-pwa-2026-12-26-v01") return false;
+          return true;
+        }).map(key=>caches.delete(key)));
       }
     }catch(error){
       console.warn("Could not clear legacy app caches:",error);
     }
   }
 
-  Object.assign(appContext,{renderAppLoadingState,renderCatalogueLoadError,reloadCatalogueFromUi,startApp,removeLegacyAppRefreshCaches});
+  Object.assign(appContext,{renderAppLoadingState,renderCatalogueLoadError,reloadCatalogueFromUi,startApp,removeLegacyAppRefreshCaches,registerDevServiceWorker,collectTcgDevPwaRoot,isStandaloneDisplay,isIosInstallBrowser,showPwaInstallBanner,hidePwaInstallBanner});
 }
 
 /** State and event initialization; called in preserved startup order. */
@@ -169,38 +255,48 @@ appContext.view.addEventListener("click",e=>{
 
   appContext.deferredInstallPrompt = null;
 
+if(appContext.isStandaloneDisplay()){
+    appContext.hidePwaInstallBanner();
+  }else if(appContext.isIosInstallBrowser()){
+    appContext.showPwaInstallBanner("ios");
+  }
+
 window.addEventListener("beforeinstallprompt",e=>{
     e.preventDefault();
     appContext.deferredInstallPrompt=e;
-    try{
-      if(appContext.localStorage.getItem("collect_tcg_pwa_dismissed_v1")!=="1"){
-        appContext.$("pwaInstallBanner").hidden=false;
-      }
-    }catch{
-      appContext.$("pwaInstallBanner").hidden=false;
-    }
+    appContext.showPwaInstallBanner("android");
   });
 
 appContext.$("pwaInstallDismiss")?.addEventListener("click",()=>{
-    appContext.$("pwaInstallBanner").hidden=true;
+    appContext.hidePwaInstallBanner();
     try{appContext.localStorage.setItem("collect_tcg_pwa_dismissed_v1","1");}catch{}
   });
 
 appContext.$("pwaInstallBtn")?.addEventListener("click",async()=>{
-    if(!appContext.deferredInstallPrompt){
-      appContext.showToast("Use your browser's Add to Home Screen option");
+    const banner=appContext.$("pwaInstallBanner");
+    if(banner?.dataset.mode==="ios" || !appContext.deferredInstallPrompt){
+      appContext.hidePwaInstallBanner();
+      if(banner?.dataset.mode!=="ios"){
+        appContext.showToast("Use your browser's Add to Home Screen option");
+      }
       return;
     }
     appContext.deferredInstallPrompt.prompt();
     try{await appContext.deferredInstallPrompt.userChoice;}catch{}
     appContext.deferredInstallPrompt=null;
-    appContext.$("pwaInstallBanner").hidden=true;
+    appContext.hidePwaInstallBanner();
   });
 
 window.addEventListener("appinstalled",()=>{
     appContext.deferredInstallPrompt=null;
-    appContext.$("pwaInstallBanner").hidden=true;
+    appContext.hidePwaInstallBanner();
   });
+
+try{
+    window.matchMedia("(display-mode: standalone)").addEventListener("change",event=>{
+      if(event.matches) appContext.hidePwaInstallBanner();
+    });
+  }catch{}
 
 appContext.setupCardImageRecovery();
 
@@ -208,5 +304,5 @@ appContext.setupMobileMoreMenu();
 
 appContext.setupMobilePullToRefresh();
 
-appContext.removeLegacyAppRefreshCaches().finally(()=>appContext.startApp());
+appContext.removeLegacyAppRefreshCaches().then(()=>appContext.registerDevServiceWorker()).finally(()=>appContext.startApp());
 }

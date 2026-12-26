@@ -27,10 +27,42 @@ function hasAnalyticsExclusionCookie(){
     return appContext.analyticsExclusionCookieValue()==="1";
   }
 
+function analyticsExclusionInstallMarkerPresent(){
+    try{
+      const search=new URLSearchParams(String(location.search||""));
+      if(search.get("insights_excluded")==="1") return true;
+      const hash=String(location.hash||"");
+      const query=hash.includes("?") ? hash.slice(hash.indexOf("?")+1) : "";
+      return new URLSearchParams(query).get("insights_excluded")==="1";
+    }catch{
+      return false;
+    }
+  }
+
+function analyticsExclusionAppRootPath(){
+    try{
+      const path=String(location.pathname||"/");
+      if(path==="/Collect_TCG_Dev/dev" || path.startsWith("/Collect_TCG_Dev/dev/")){
+        return "/Collect_TCG_Dev/dev/";
+      }
+      if(path.endsWith("/")) return path;
+      return path.replace(/[^/]*$/,"") || "/";
+    }catch{
+      return "/";
+    }
+  }
+
+function analyticsExclusionAppEntryUrl(){
+    return `${location.origin}${appContext.analyticsExclusionAppRootPath()}`;
+  }
+
 function isAnalyticsExcludedDevice(){
-    // Either persistent mechanism is enough. This makes the exclusion much
-    // more resilient to browser/PWA storage-context quirks and normal restarts.
-    return appContext.hasAnalyticsExclusionLocalStorage() || appContext.hasAnalyticsExclusionCookie();
+    // Persistent storage, the install marker, or either cookie/local flag is
+    // enough. The marker lets an installed PWA inherit exclusion when its
+    // storage is isolated from the browser that was already paired.
+    return appContext.hasAnalyticsExclusionLocalStorage()
+      || appContext.hasAnalyticsExclusionCookie()
+      || appContext.analyticsExclusionInstallMarkerPresent();
   }
 
 function setAnalyticsExcludedDevice(excluded){
@@ -59,9 +91,87 @@ function setAnalyticsExcludedDevice(excluded){
       }
     }catch{}
 
+    appContext.syncAnalyticsExclusionPwaInstallState();
     return excluded
       ? (localSaved || cookieSaved)
       : (localSaved && cookieSaved);
+  }
+
+function stripAnalyticsExclusionInstallMarkerFromUrl(){
+    try{
+      const url=new URL(location.href);
+      let changed=false;
+      if(url.searchParams.get("insights_excluded")==="1"){
+        url.searchParams.delete("insights_excluded");
+        changed=true;
+      }
+      const hash=String(url.hash||"");
+      if(hash.includes("?")){
+        const [route,query=""]=hash.split("?");
+        const params=new URLSearchParams(query);
+        if(params.get("insights_excluded")==="1"){
+          params.delete("insights_excluded");
+          const next=params.toString();
+          url.hash=next ? `${route}?${next}` : route;
+          changed=true;
+        }
+      }
+      if(changed) history.replaceState(null,"",url.pathname+url.search+url.hash);
+    }catch{}
+  }
+
+function syncAnalyticsExclusionPwaManifest(){
+    try{
+      const link=document.querySelector('link[rel="manifest"]');
+      if(!link) return;
+      const excluded=appContext.hasAnalyticsExclusionLocalStorage() || appContext.hasAnalyticsExclusionCookie();
+      if(!excluded){
+        if(link.dataset.exclusionManifest==="1"){
+          link.href=link.dataset.defaultManifest || "./collect-tcg-manifest.webmanifest";
+          delete link.dataset.exclusionManifest;
+        }
+        return;
+      }
+      if(!link.dataset.defaultManifest) link.dataset.defaultManifest=link.getAttribute("href") || "./collect-tcg-manifest.webmanifest";
+      const startUrl=`${appContext.analyticsExclusionAppRootPath()}?insights_excluded=1`;
+      const manifest={
+        id:"/Collect_TCG_Dev/dev/",
+        name:"Collect TCG",
+        short_name:"Collect TCG",
+        description:"Collect TCG catalogue for Malaysia and Singapore.",
+        start_url:startUrl,
+        scope:appContext.analyticsExclusionAppRootPath()==="/" ? "/" : "/Collect_TCG_Dev/dev/",
+        display:"standalone",
+        background_color:"#0F1012",
+        theme_color:"#0F1012",
+        icons:[
+          {src:new URL("./assets/icon-192.png", appContext.analyticsExclusionAppEntryUrl()).pathname, sizes:"192x192", type:"image/png", purpose:"any"},
+          {src:new URL("./assets/icon-512.png", appContext.analyticsExclusionAppEntryUrl()).pathname, sizes:"512x512", type:"image/png", purpose:"any"},
+          {src:new URL("./assets/icon-512-maskable.png", appContext.analyticsExclusionAppEntryUrl()).pathname, sizes:"512x512", type:"image/png", purpose:"maskable"}
+        ]
+      };
+      const blob=new Blob([JSON.stringify(manifest)],{type:"application/manifest+json"});
+      if(link.dataset.exclusionObjectUrl) URL.revokeObjectURL(link.dataset.exclusionObjectUrl);
+      const objectUrl=URL.createObjectURL(blob);
+      link.dataset.exclusionObjectUrl=objectUrl;
+      link.dataset.exclusionManifest="1";
+      link.href=objectUrl;
+    }catch{}
+  }
+
+function syncAnalyticsExclusionPwaInstallState(){
+    appContext.syncAnalyticsExclusionPwaManifest();
+  }
+
+function applyAnalyticsExclusionInstallMarker(){
+    if(!appContext.analyticsExclusionInstallMarkerPresent()){
+      appContext.syncAnalyticsExclusionPwaInstallState();
+      return appContext.isAnalyticsExcludedDevice();
+    }
+    appContext.setAnalyticsExcludedDevice(true);
+    appContext.stripAnalyticsExclusionInstallMarkerFromUrl();
+    appContext.syncAnalyticsExclusionPwaInstallState();
+    return appContext.isAnalyticsExcludedDevice();
   }
 
 function analyticsExclusionTokenFromUrl(){
@@ -131,7 +241,7 @@ function newAnalyticsExclusionPairingCode(){
 function analyticsExclusionPairingUrl(code){
     const clean=String(code||"").trim().toUpperCase();
     if(!clean) return "";
-    return `${location.origin}${location.pathname}#/analytics-exclude?code=${encodeURIComponent(clean)}`;
+    return `${appContext.analyticsExclusionAppEntryUrl()}#/analytics-exclude?code=${encodeURIComponent(clean)}`;
   }
 
 function analyticsPairingCodeFromUrl(){
@@ -229,7 +339,7 @@ async function createAnalyticsExclusionLink(){
         return "";
       }
 
-      return `${location.origin}${location.pathname}#/home?analytics_exclude=${encodeURIComponent(token)}`;
+      return `${appContext.analyticsExclusionAppEntryUrl()}#/home?analytics_exclude=${encodeURIComponent(token)}`;
     }catch(error){
       console.warn("Could not generate analytics exclusion link:",error);
       return "";
@@ -1967,7 +2077,7 @@ function insightTrendMeta(row,previousRow){
     };
   }
 
-  Object.assign(appContext,{analyticsExclusionCookieValue,analyticsUserAgent,developmentAnalyticsTestSource,isDevelopmentAnalyticsTestSession,isKnownAutomatedSocialFetcher,isFacebookInstagramAnalyticsSession,socialAnalyticsNeedsHumanInteraction,isBuyerAnalyticsBlocked,resumeDeferredSocialAnalytics,noteHumanAnalyticsInteraction,setupSocialAnalyticsHumanInteractionGate,hasAnalyticsExclusionLocalStorage,hasAnalyticsExclusionCookie,isAnalyticsExcludedDevice,setAnalyticsExcludedDevice,analyticsExclusionTokenFromUrl,removeAnalyticsExclusionTokenFromUrl,consumeAnalyticsExclusionLinkIfPresent,newAnalyticsExclusionToken,newAnalyticsExclusionPairingCode,analyticsExclusionPairingUrl,analyticsPairingCodeFromUrl,removeAnalyticsPairingCodeFromUrl,consumeAnalyticsExclusionQrIfPresent,createAnalyticsExclusionPairingCode,consumeAnalyticsExclusionPairingCode,createAnalyticsExclusionLink,getVisitorId,cancelPendingCardViewQualification,sendQualifiedCardViewEvent,recordCardViewEvent,recordQualifiedViewDiscoveryAttribution,engagementDedupeWindowMs,readEngagementDedupe,shouldSkipEngagementEvent,recordCardEngagement,readOverviewPhotoInteractionDedupe,overviewPhotoInteractionAlreadyRecorded,markOverviewPhotoInteractionRecorded,recordOverviewPhotoInteraction,fetchOverviewPhotoInsights,fetchCardEngagementInsights,fetchOwnerCardConversionSummary,freshQualifiedViewCount,freshQualifiedViewDisplay,refreshQualifiedViewTotals,saveSaleConversionSnapshot,fetchSaleConversionSnapshots,captureSaleConversionSnapshot,getAnalyticsSessionId,recordAnalyticsSession,incrementAnalyticsSessionQualifiedView,sessionDurationPayload,recordSessionActiveSeconds,beaconSessionActiveSeconds,sessionDurationHeartbeatTick,startSessionDurationTracking,formatActiveDuration,normalizedInventorySearchTerm,scheduleInventorySearchAnalytics,currentVisitorTrafficSource,currentVisitorDeviceType,recordWebsiteVisit,fetchWebsiteVisitSeries,fetchWebsiteVisitCountries,fetchCountryCardViewInsights,fetchWebsiteVisitAccessTime,fetchDiscoverySourceSummary,fetchWebsiteVisitDevices,fetchWebsiteVisitSources,fetchInventorySearchInsights,fetchReturningVisitorInsights,fetchSessionDurationInsights,fetchEngagedVisitSeries,visitorCountryName,dateRangeForPreset,fetchInsights,fetchViewSeries,fetchRecentQualifiedCardViews,insightRecentViewTimeLabel,insightRecentCardMeta,fetchFilteredQualifiedViewSeries,alignWebsiteVisitSeriesToCardSeries,insightRowKey,insightCardForRow,insightStatusLabel,previousInsightsRange,insightTrendMeta});
+  Object.assign(appContext,{analyticsExclusionCookieValue,analyticsUserAgent,developmentAnalyticsTestSource,isDevelopmentAnalyticsTestSession,isKnownAutomatedSocialFetcher,isFacebookInstagramAnalyticsSession,socialAnalyticsNeedsHumanInteraction,isBuyerAnalyticsBlocked,resumeDeferredSocialAnalytics,noteHumanAnalyticsInteraction,setupSocialAnalyticsHumanInteractionGate,hasAnalyticsExclusionLocalStorage,hasAnalyticsExclusionCookie,analyticsExclusionInstallMarkerPresent,analyticsExclusionAppRootPath,analyticsExclusionAppEntryUrl,isAnalyticsExcludedDevice,setAnalyticsExcludedDevice,stripAnalyticsExclusionInstallMarkerFromUrl,syncAnalyticsExclusionPwaManifest,syncAnalyticsExclusionPwaInstallState,applyAnalyticsExclusionInstallMarker,analyticsExclusionTokenFromUrl,removeAnalyticsExclusionTokenFromUrl,consumeAnalyticsExclusionLinkIfPresent,newAnalyticsExclusionToken,newAnalyticsExclusionPairingCode,analyticsExclusionPairingUrl,analyticsPairingCodeFromUrl,removeAnalyticsPairingCodeFromUrl,consumeAnalyticsExclusionQrIfPresent,createAnalyticsExclusionPairingCode,consumeAnalyticsExclusionPairingCode,createAnalyticsExclusionLink,getVisitorId,cancelPendingCardViewQualification,sendQualifiedCardViewEvent,recordCardViewEvent,recordQualifiedViewDiscoveryAttribution,engagementDedupeWindowMs,readEngagementDedupe,shouldSkipEngagementEvent,recordCardEngagement,readOverviewPhotoInteractionDedupe,overviewPhotoInteractionAlreadyRecorded,markOverviewPhotoInteractionRecorded,recordOverviewPhotoInteraction,fetchOverviewPhotoInsights,fetchCardEngagementInsights,fetchOwnerCardConversionSummary,freshQualifiedViewCount,freshQualifiedViewDisplay,refreshQualifiedViewTotals,saveSaleConversionSnapshot,fetchSaleConversionSnapshots,captureSaleConversionSnapshot,getAnalyticsSessionId,recordAnalyticsSession,incrementAnalyticsSessionQualifiedView,sessionDurationPayload,recordSessionActiveSeconds,beaconSessionActiveSeconds,sessionDurationHeartbeatTick,startSessionDurationTracking,formatActiveDuration,normalizedInventorySearchTerm,scheduleInventorySearchAnalytics,currentVisitorTrafficSource,currentVisitorDeviceType,recordWebsiteVisit,fetchWebsiteVisitSeries,fetchWebsiteVisitCountries,fetchCountryCardViewInsights,fetchWebsiteVisitAccessTime,fetchDiscoverySourceSummary,fetchWebsiteVisitDevices,fetchWebsiteVisitSources,fetchInventorySearchInsights,fetchReturningVisitorInsights,fetchSessionDurationInsights,fetchEngagedVisitSeries,visitorCountryName,dateRangeForPreset,fetchInsights,fetchViewSeries,fetchRecentQualifiedCardViews,insightRecentViewTimeLabel,insightRecentCardMeta,fetchFilteredQualifiedViewSeries,alignWebsiteVisitSeriesToCardSeries,insightRowKey,insightCardForRow,insightStatusLabel,previousInsightsRange,insightTrendMeta});
 }
 
 /** State and event initialization; called in preserved startup order. */

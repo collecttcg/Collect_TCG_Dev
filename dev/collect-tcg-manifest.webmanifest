@@ -1,10 +1,31 @@
 {
-  "id": "./",
-  "name": "Collect TCG MY & SG",
+  "id": "/Collect_TCG_Dev/dev/",
+  "name": "Collect TCG",
   "short_name": "Collect TCG",
-  "start_url": "./",
-  "scope": "./",
+  "description": "Collect TCG catalogue for Malaysia and Singapore.",
+  "start_url": "/Collect_TCG_Dev/dev/",
+  "scope": "/Collect_TCG_Dev/dev/",
   "display": "standalone",
   "background_color": "#0F1012",
-  "theme_color": "#0F1012"
+  "theme_color": "#0F1012",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
 }
