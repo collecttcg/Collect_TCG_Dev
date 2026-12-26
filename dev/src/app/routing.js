@@ -753,7 +753,9 @@ function router(){
 
 function updateSidebarFooter(){
     // "Listings" means listing records, not inventory quantity.
-    appContext.$("sfCount").textContent=appContext.cards.filter(appContext.isLiveLifecycle).length.toLocaleString();
+    const count=appContext.$("sfCount");
+    if(!count) return;
+    count.textContent=appContext.cards.filter(appContext.isLiveLifecycle).length.toLocaleString();
   }
 
   Object.assign(appContext,{safeListingBrowseHash,normalizeCardDiscoverySource,rememberCardDiscoverySource,getCardDiscoverySource,currentCardDiscoverySource,clearFilteredResultsBrowseContext,captureFilteredResultsBrowseContext,getFilteredResultsBrowseContext,getFilteredResultNavigation,listingRouteFromHash,currentListingDomScope,canPreserveCurrentListing,canReusePreservedListing,setNavigationActiveRoute,rememberReturnScroll,restoreReturnScrollIfReady,cardShareHash,captureInsightsDetailsReturnState,restoreInsightsDetailsReturnState,openInsightsCardDetails,openCardRoute,getCollectionStats,updateStatusNavCounts,currentRoute,currentHashParams,scrollListingPageHeaderIntoView,consumeHomeViewAllScrollTarget,safeUrlFilterText,safePriceFilterValue,listingRouteForScope,updateListingUrlFromControls,router,updateSidebarFooter});

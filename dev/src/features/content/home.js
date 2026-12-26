@@ -137,7 +137,7 @@ function renderAnalyticsExclusionPairingPage(){
 
         <div class="analytics-exclusion-note">
           <strong>Important</strong>
-          <span>If you use both Safari/Chrome and an installed website app/PWA, they can have separate browser storage. Pair each context you personally use once.</span>
+          <span>If you use both Safari/Chrome and an installed website app/PWA, they can have separate browser storage. Pair each context you personally use once. On iPhone, open this page inside the installed Collect TCG app and pair it there if the Home Screen app is still counted.</span>
         </div>
       </section>
     `;
