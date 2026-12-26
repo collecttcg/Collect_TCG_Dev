@@ -1,5 +1,5 @@
 
-  :root{--bg:#0F1012;--sidebar:#131419;--surface:#1A1C22;--surface-2:#21232B;--border:#2A2C34;--border-soft:#212329;--text:#EFEFF2;--text-muted:#8C8F99;--accent-gold:#E3B341;--accent-gold-soft:#F3D488;--accent-teal:#5FD4C4;--accent-magenta:#C87DFF;--danger:#E8607A;--success:#4ADE80;--foil:linear-gradient(135deg, #E3B341 0%, #C87DFF 55%, #5FD4C4 100%);--r-common:#7A7D86;--r-uncommon:#4ADE80;--r-rare:#5B9DF9;--r-holo:#C87DFF;--r-ultra:#E3B341;--shadow-card:0 14px 28px -14px rgba(0,0,0,0.6);--shadow-pop:0 20px 44px -12px rgba(0,0,0,0.65);}
+  :root{--bg:#0F1012;--sidebar:#131419;--surface:#1A1C22;--surface-2:#21232B;--border:#2A2C34;--border-soft:#212329;--text:#EFEFF2;--text-muted:#8C8F99;--accent-gold:#E3B341;--accent-gold-soft:#F3D488;--accent-teal:#5FD4C4;--accent-magenta:#C87DFF;--danger:#E8607A;--success:#4ADE80;--foil:linear-gradient(135deg, #E3B341 0%, #C87DFF 55%, #5FD4C4 100%);--r-common:#7A7D86;--r-uncommon:#4ADE80;--r-rare:#5B9DF9;--r-holo:#C87DFF;--r-ultra:#E3B341;--shadow-card:0 14px 28px -14px rgba(0,0,0,0.6);--shadow-pop:0 20px 44px -12px rgba(0,0,0,0.65);--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px);--safe-right:env(safe-area-inset-right,0px);--mobile-header-h:72px;}
   *{box-sizing:border-box;}
   html{scrollbar-color:var(--border) var(--bg);scrollbar-width:thin;}
   body{margin:0;background:var(--bg);color:var(--text);font-family:"Inter",sans-serif;background-image:radial-gradient(circle at 1px 1px, rgba(255,255,255,0.035) 1px, transparent 0);background-size:24px 24px;}
@@ -5420,7 +5420,7 @@
       overflow-y:auto;
       overscroll-behavior:contain;
       -webkit-overflow-scrolling:touch;
-      padding:14px 12px calc(14px + env(safe-area-inset-bottom));
+      padding:14px 12px calc(14px + var(--safe-bottom));
       border:1px solid var(--border);
       border-radius:16px 16px 0 0;
       background:var(--bg);
@@ -6528,7 +6528,7 @@
       position:fixed;
       left:12px;
       right:12px;
-      bottom:calc(14px + env(safe-area-inset-bottom));
+      bottom:calc(14px + var(--safe-bottom));
       z-index:780;
       min-height:50px;
       display:grid;
@@ -6639,7 +6639,7 @@
     .sticky-mobile-results-bar{
       left:9px;
       right:9px;
-      bottom:calc(10px + env(safe-area-inset-bottom));
+      bottom:calc(10px + var(--safe-bottom));
       grid-template-columns:.75fr 1fr 1fr;
     }
   }
@@ -6915,7 +6915,7 @@
     }
 
     .modal.card-details-modal #detailsMount{
-      padding:12px 14px calc(88px + env(safe-area-inset-bottom,0px)) !important;
+      padding:12px 14px calc(88px + var(--safe-bottom)) !important;
     }
   }
 
@@ -7064,7 +7064,7 @@
     .pull-refresh-indicator{
       --pull-offset:0px;
       position:fixed;
-      top:calc(env(safe-area-inset-top,0px) + 8px);
+      top:calc(var(--safe-top) + 8px);
       left:50%;
       z-index:88;
       min-height:38px;
@@ -8144,7 +8144,7 @@
       gap:10px;
       align-items:center;
       margin-top:auto;
-      padding:11px 14px calc(11px + env(safe-area-inset-bottom));
+      padding:11px 14px calc(11px + var(--safe-bottom));
       border-top:1px solid var(--border);
       background:rgba(18,19,23,.97);
       backdrop-filter:blur(14px);
@@ -8447,7 +8447,7 @@
     /* Footer is the single completion action and should follow content directly. */
     .filter-drawer-footer{
       margin:12px -12px 0 !important;
-      padding:10px 12px calc(10px + env(safe-area-inset-bottom)) !important;
+      padding:10px 12px calc(10px + var(--safe-bottom)) !important;
     }
     .filter-drawer-footer-copy{
       font-size:9px !important;
@@ -8904,9 +8904,9 @@
       border-right:0 !important;
       border-bottom:0 !important;
       padding:
-        calc(10px + env(safe-area-inset-top))
+        calc(10px + var(--safe-top))
         12px
-        calc(10px + env(safe-area-inset-bottom)) !important;
+        calc(10px + var(--safe-bottom)) !important;
       transform:translate3d(0,100%,0);
       background:var(--bg) !important;
     }
@@ -8917,16 +8917,16 @@
 
     /* Header starts at the top of the screen and stays compact. */
     .filter-drawer-head{
-      top:calc(-10px - env(safe-area-inset-top)) !important;
+      top:calc(-10px - var(--safe-top)) !important;
       margin:
-        calc(-10px - env(safe-area-inset-top))
+        calc(-10px - var(--safe-top))
         -12px
         12px !important;
       padding:
-        calc(12px + env(safe-area-inset-top))
+        calc(12px + var(--safe-top))
         14px
         10px !important;
-      min-height:calc(54px + env(safe-area-inset-top)) !important;
+      min-height:calc(54px + var(--safe-top)) !important;
       border-radius:0 !important;
       background:rgba(22,24,30,.98) !important;
       box-shadow:0 8px 20px rgba(0,0,0,.18);
@@ -8965,15 +8965,15 @@
     /* Keep Apply anchored to the bottom of the full-height filter sheet. */
     .filter-drawer-footer{
       position:sticky !important;
-      bottom:calc(-10px - env(safe-area-inset-bottom)) !important;
+      bottom:calc(-10px - var(--safe-bottom)) !important;
       margin:
         14px
         -12px
-        calc(-10px - env(safe-area-inset-bottom)) !important;
+        calc(-10px - var(--safe-bottom)) !important;
       padding:
         10px
         12px
-        calc(12px + env(safe-area-inset-bottom)) !important;
+        calc(12px + var(--safe-bottom)) !important;
       background:rgba(17,18,22,.98) !important;
       box-shadow:0 -8px 22px rgba(0,0,0,.20);
     }
@@ -9764,7 +9764,7 @@
     display:flex;
     align-items:center;
     gap:12px;
-    padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    padding:10px 12px calc(10px + var(--safe-bottom));
     background:rgba(10,12,15,.96);
     border-top:1px solid rgba(255,255,255,.12);
     box-shadow:0 -8px 24px rgba(0,0,0,.35);
@@ -9838,7 +9838,7 @@
 @media (max-width:800px){
   .back-to-top-btn{
     right:14px !important;
-    bottom:calc(92px + env(safe-area-inset-bottom)) !important;
+    bottom:calc(92px + var(--safe-bottom)) !important;
     z-index:1350 !important;
   }
 }
@@ -10478,7 +10478,7 @@ input:focus-visible{
   max-height:min(82dvh,680px);
   overflow:auto;
   overscroll-behavior:contain;
-  padding:16px 14px calc(14px + env(safe-area-inset-bottom));
+  padding:16px 14px calc(14px + var(--safe-bottom));
   border:1px solid rgba(255,255,255,.13);
   border-radius:18px;
   background:rgba(16,18,22,.985);
@@ -10624,7 +10624,7 @@ input:focus-visible{
     padding:8px;
   }
   .interest-contact-sheet{
-    padding:13px 11px calc(11px + env(safe-area-inset-bottom));
+    padding:13px 11px calc(11px + var(--safe-bottom));
     border-radius:16px;
   }
   .interest-contact-option{
@@ -11419,14 +11419,14 @@ body.interest-contact-open{
   .listing-pagination-bottom{
     position:relative !important;
     z-index:20 !important;
-    margin-bottom:calc(96px + env(safe-area-inset-bottom)) !important;
+    margin-bottom:calc(96px + var(--safe-bottom)) !important;
     padding-bottom:2px !important;
   }
 
   /* Ensure the final inventory content also has breathing room above
      the sticky mobile result controls on phones with taller browser UI. */
   #invGrid{
-    scroll-margin-bottom:calc(96px + env(safe-area-inset-bottom)) !important;
+    scroll-margin-bottom:calc(96px + var(--safe-bottom)) !important;
   }
 
   .sticky-mobile-results-bar{
@@ -11436,7 +11436,7 @@ body.interest-contact-open{
 
 @media(max-width:390px){
   .listing-pagination-bottom{
-    margin-bottom:calc(104px + env(safe-area-inset-bottom)) !important;
+    margin-bottom:calc(104px + var(--safe-bottom)) !important;
   }
 }
 
@@ -15257,12 +15257,12 @@ body.showcase-dragging-body{
 @media(max-width:800px){
   /* Keep the photo discovery strip fully visible at the bottom of the lightbox. */
   .image-lightbox{
-    padding-bottom:calc(14px + env(safe-area-inset-bottom)) !important;
+    padding-bottom:calc(14px + var(--safe-bottom)) !important;
   }
 
   .image-lightbox-main{
     min-height:0;
-    height:calc(100dvh - 150px - env(safe-area-inset-bottom)) !important;
+    height:calc(100dvh - 150px - var(--safe-bottom)) !important;
   }
 
   .image-lightbox-thumbs{
@@ -19113,7 +19113,7 @@ details.owner-health-overview[open] .owner-health-breakdown{margin-top:8px;}
   #editForm > .modal-actions,
   #addForm > .modal-actions{
     margin:20px -16px -16px;
-    padding:12px 16px calc(12px + env(safe-area-inset-bottom));
+    padding:12px 16px calc(12px + var(--safe-bottom));
   }
 
   #editForm > .modal-actions button,
