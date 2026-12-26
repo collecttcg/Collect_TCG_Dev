@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `e62a916c9e7e4cad096d9a7997671e7fe1688f32`.
+- Development latest non-baseline commit: `f53832b4c39b511aa5c20b13504425955f032b75`.
 - Production latest non-baseline commit: `29d20ad064b612e251aa94a030f1cad80b478223`.
 - Production rollback ref: `ea9c661fb2497d3924f07b2ee1399f78010f74f0`.
-- Latest local release manifest: [`2026-12-24-v01`](release-manifests/2026-12-24-v01.txt) from `e2c50f450e03a8a78bd23cb00f571247c5c83eac`.
-- Latest local change: `a66f89dfc54702693d995a2975c3788dbfbc3992` · Development 2026-12-26-v01: installable PWA with Insights exclusion.
+- Latest local release manifest: [`2026-12-26-v01`](release-manifests/2026-12-26-v01.txt) from `e62a916c9e7e4cad096d9a7997671e7fe1688f32`.
+- Latest local change: `f53832b4c39b511aa5c20b13504425955f032b75` · Development 2026-12-26-v01: record package validation.
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
