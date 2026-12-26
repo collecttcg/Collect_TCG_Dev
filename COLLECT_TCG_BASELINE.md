@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `ef4a2fc1452cef3750a6fc4927938d3806de0546`.
+- Development latest non-baseline commit: `f77db0c153919fea7b2721bfaaf585e052cb41e0`.
 - Production latest non-baseline commit: `2fc777943a9fb0dd75fbdaaecff2ffd338834593`.
 - Production rollback ref: `2fc777943a9fb0dd75fbdaaecff2ffd338834593`.
 - Latest local release manifest: [`2026-12-26-v01`](release-manifests/2026-12-26-v01.txt) from `e62a916c9e7e4cad096d9a7997671e7fe1688f32`.
-- Latest local change: `a1056b8618a525b8f0ed2474fef8b0e73284c815` · Fix iOS standalone PWA safe-area overlap for 2026-12-26-v02.
+- Latest local change: `20c61ba420b026381d0d45697df41ea7727abd66` · Development 2026-12-26-v02: update release workflow.
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
