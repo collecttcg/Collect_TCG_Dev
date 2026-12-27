@@ -134,10 +134,11 @@ function fieldsTemplate(p){
 <div class="owner-only image-watermark-all-actions" id="${p}WatermarkAllActions">
             <div>
               <strong>All photos on this card</strong>
-              <span>Choose logo + CTA + QR, CTA + QR only, or original for every photo in this Add/Edit form.</span>
+              <span>Choose logo + CTA + QR, logo only, CTA + QR only, or original for every photo in this Add/Edit form.</span>
             </div>
             <div class="image-watermark-all-buttons">
               <button type="button" class="btn-ghost" id="${p}WatermarkAllPhotos">Logo + CTA + QR all photos</button>
+              <button type="button" class="btn-ghost" id="${p}LogoOnlyAllPhotos">Logo only all photos</button>
               <button type="button" class="btn-ghost" id="${p}WebsiteOnlyAllPhotos">CTA + QR only all photos</button>
               <button type="button" class="btn-ghost" id="${p}OriginalAllPhotos">Use originals for all photos</button>
             </div>
@@ -179,7 +180,7 @@ function fieldsTemplate(p){
             The clean original and the watermarked version are saved separately in owner-protected metadata, while only the selected version is shown publicly.
             You can save a card with the watermark, edit it later, choose <strong>Original</strong>, and save again without re-uploading the photo.
             Images that were already permanently watermarked before this reversible system was installed cannot be restored unless you upload the original clean file once.
-            Use <strong>Hide PSA info</strong> on a photo to place two fixed black privacy rectangles over the PSA barcode / certificate-number areas. <strong>Undo hide</strong> is available during the current Add/Edit session until Save. Use ↺ / ↻ on any photo to rotate it 90° left or right. Rotation updates the clean original for this listing, and if that photo is currently watermarked the watermark is regenerated in the correct orientation. Use <strong>Move watermark</strong> to reposition the banner on a photo. Drag pictures to change their order; the first picture is the listing thumbnail.
+            Use <strong>Hide PSA info</strong> on a photo to place two fixed black privacy rectangles over the PSA barcode / certificate-number areas. <strong>Undo hide</strong> is available during the current Add/Edit session until Save. Use ↺ / ↻ on any photo to rotate it 90° left or right. Rotation updates the clean original for this listing, and if that photo is currently watermarked the watermark is regenerated in the correct orientation. Use <strong>Move watermark</strong> to reposition the banner, or the logo when Logo only is selected. Drag pictures to change their order; the first picture is the listing thumbnail.
           </div>
         </div>
       </div>
@@ -359,6 +360,7 @@ function wireImageControls(p, formState){
     const addUrlBtn = appContext.$(p + "AddImageUrl");
     const preview = appContext.$(p + "ImageGalleryPreview");
     const watermarkAllBtn=appContext.$(p+"WatermarkAllPhotos");
+    const logoOnlyAllBtn=appContext.$(p+"LogoOnlyAllPhotos");
     const websiteOnlyAllBtn=appContext.$(p+"WebsiteOnlyAllPhotos");
     const originalAllBtn=appContext.$(p+"OriginalAllPhotos");
     const watermarkAllStatus=appContext.$(p+"WatermarkAllStatus");
@@ -480,10 +482,7 @@ function wireImageControls(p, formState){
       }
       if(index<0 || index>=formState.images.length) return;
 
-      const normalizedMode=
-        mode==="website" ? "website" :
-        (mode===true || mode==="full") ? "full" :
-        "original";
+      const normalizedMode=appContext.normalizeWatermarkMode(mode);
 
       let cleanSource=formState.imageCleanSources[index];
       if(!cleanSource){
@@ -501,9 +500,9 @@ function wireImageControls(p, formState){
           formState.imageWatermarkModes[index]="original";
           if(!silent) appContext.showToast("Original version selected");
         }else{
-          const rendered=normalizedMode==="website"
-            ? await appContext.applyWebsiteWatermarkToCardImageSource(cleanSource,1800,0.94,position)
-            : await appContext.applyWatermarkToCardImageSource(cleanSource,1800,0.94,position);
+          const rendered=await appContext.applyWatermarkStyleToCardImageSource(
+            cleanSource,normalizedMode,1800,0.94,position
+          );
 
           watermarkPositions[index]=position;
           formState.imageWatermarkedSources[index]=rendered;
@@ -515,7 +514,9 @@ function wireImageControls(p, formState){
             appContext.showToast(
               normalizedMode==="website"
                 ? "Website-only watermark selected"
-                : "Logo + CTA + QR watermark selected"
+                : normalizedMode==="logo"
+                  ? "Logo only watermark selected"
+                  : "Logo + CTA + QR watermark selected"
             );
           }
         }
@@ -563,9 +564,9 @@ function wireImageControls(p, formState){
         formState.imageCleanSources[index]=nextClean;
 
         if(wasWatermarked && watermarkMode){
-          const refreshed=watermarkMode==="website"
-            ? await appContext.applyWebsiteWatermarkToCardImageSource(nextClean,1800,0.94,watermarkPositions[index])
-            : await appContext.applyWatermarkToCardImageSource(nextClean,1800,0.94,watermarkPositions[index]);
+          const refreshed=await appContext.applyWatermarkStyleToCardImageSource(
+            nextClean,watermarkMode,1800,0.94,watermarkPositions[index]
+          );
           formState.imageWatermarkedSources[index]=refreshed;
           formState.images[index]=refreshed;
           formState.imageWatermarkStates[index]=true;
@@ -627,9 +628,9 @@ function wireImageControls(p, formState){
         formState.imageCleanSources[index]=rotatedClean;
 
         if(wasWatermarked && watermarkMode){
-          const rotatedWatermarked=watermarkMode==="website"
-            ? await appContext.applyWebsiteWatermarkToCardImageSource(rotatedClean,1800,0.94,watermarkPositions[index])
-            : await appContext.applyWatermarkToCardImageSource(rotatedClean,1800,0.94,watermarkPositions[index]);
+          const rotatedWatermarked=await appContext.applyWatermarkStyleToCardImageSource(
+            rotatedClean,watermarkMode,1800,0.94,watermarkPositions[index]
+          );
           formState.imageWatermarkedSources[index]=rotatedWatermarked;
           formState.images[index]=rotatedWatermarked;
           formState.imageWatermarkStates[index]=true;
@@ -668,15 +669,14 @@ function wireImageControls(p, formState){
         return;
       }
 
-      const normalizedMode=
-        mode==="website" ? "website" :
-        (mode===true || mode==="full") ? "full" :
-        "original";
+      const normalizedMode=appContext.normalizeWatermarkMode(mode);
 
       const count=formState.images.length;
       const prompt=
         normalizedMode==="full"
           ? `Apply logo + CTA + QR watermark to all ${count} photo${count===1?"":"s"}?`
+          : normalizedMode==="logo"
+            ? `Apply logo only watermark to all ${count} photo${count===1?"":"s"}?`
           : normalizedMode==="website"
             ? `Apply only the website watermark to all ${count} photo${count===1?"":"s"}?`
             : `Switch all ${count} photo${count===1?"":"s"} back to original?`;
@@ -684,6 +684,7 @@ function wireImageControls(p, formState){
       if(!confirm(prompt)) return;
 
       watermarkAllBtn.disabled=true;
+      if(logoOnlyAllBtn) logoOnlyAllBtn.disabled=true;
       websiteOnlyAllBtn.disabled=true;
       originalAllBtn.disabled=true;
       fileInput.disabled=true;
@@ -726,6 +727,7 @@ function wireImageControls(p, formState){
         );
       }finally{
         watermarkAllBtn.disabled=false;
+        if(logoOnlyAllBtn) logoOnlyAllBtn.disabled=false;
         websiteOnlyAllBtn.disabled=false;
         originalAllBtn.disabled=false;
         fileInput.disabled=false;
@@ -734,6 +736,7 @@ function wireImageControls(p, formState){
     }
 
     watermarkAllBtn?.addEventListener("click",()=>setAllImagesWatermark("full"));
+    logoOnlyAllBtn?.addEventListener("click",()=>setAllImagesWatermark("logo"));
     websiteOnlyAllBtn?.addEventListener("click",()=>setAllImagesWatermark("website"));
     originalAllBtn?.addEventListener("click",()=>setAllImagesWatermark("original"));
 
@@ -752,14 +755,18 @@ function wireImageControls(p, formState){
       });
       box.appendChild(guide);
 
-      let position, drag;
+      let position, drag, logoImage=null;
+      function placementBounds(nextPosition){
+        const canvas={width:img.naturalWidth,height:img.naturalHeight};
+        return mode==="logo"
+          ? appContext.logoWatermarkBounds(canvas,logoImage||{width:1,height:1},nextPosition)
+          : appContext.websiteWatermarkBounds(canvas,nextPosition);
+      }
       function layout(){
         const scale=Math.min(img.clientWidth/img.naturalWidth,img.clientHeight/img.naturalHeight);
         const width=img.naturalWidth*scale;
         const height=img.naturalHeight*scale;
-        const bounds=appContext.websiteWatermarkBounds(
-          {width:img.naturalWidth,height:img.naturalHeight},position
-        );
+        const bounds=placementBounds(position);
         return {
           left:img.offsetLeft+(img.clientWidth-width)/2+bounds.x*scale,
           top:img.offsetTop+(img.clientHeight-height)/2+bounds.y*scale,
@@ -780,16 +787,18 @@ function wireImageControls(p, formState){
         setImageWatermark(index,mode,true,position);
       }
 
-      button.addEventListener("click",()=>{
+      button.addEventListener("click",async()=>{
         if(!appContext.requireOwner("move image watermark") || formState.processingImages || !img.naturalWidth) return;
         if(!guide.hidden){
           guide.hidden=true;
           button.textContent="Move watermark";
           return;
         }
-        const {x,y,width,height}=appContext.websiteWatermarkBounds(
-          {width:img.naturalWidth,height:img.naturalHeight},watermarkPositions[index]
-        );
+        if(mode==="logo" && !logoImage){
+          try{ logoImage=await appContext.loadWatermarkLogo(); }
+          catch{ logoImage={width:1,height:1}; }
+        }
+        const {x,y,width,height}=placementBounds(watermarkPositions[index]);
         position={x:x/Math.max(1,img.naturalWidth-width),y:y/Math.max(1,img.naturalHeight-height)};
         showGuide();
         guide.hidden=false;
@@ -860,7 +869,7 @@ function wireImageControls(p, formState){
         const state=formState.imageWatermarkStates[index]===true;
         const storedMode=formState.imageWatermarkModes[index];
         const watermarkMode=!state ? "original"
-          : storedMode==="website" || storedMode==="full" ? storedMode
+          : storedMode==="website" || storedMode==="logo" || storedMode==="full" ? storedMode
           : "unknown";
         const cleanAvailable=Boolean(formState.imageCleanSources[index]);
 
@@ -882,6 +891,13 @@ function wireImageControls(p, formState){
                     data-preview-watermark="full"
                     title="Apply the Collect TCG logo + CTA + QR watermark">
               Logo + CTA + QR
+            </button>
+
+            <button type="button"
+                    class="image-preview-watermark-btn"
+                    data-preview-watermark="logo"
+                    title="Apply only the Collect TCG logo">
+              Logo only
             </button>
 
             <button type="button"

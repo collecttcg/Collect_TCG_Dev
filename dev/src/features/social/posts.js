@@ -1,6 +1,6 @@
 /** 2026-09-29-v10: Post Generator coordinator. */
 import { registerGiveawayPosts } from './posts-giveaway.js?v=2026-12-22-v01';
-import { registerMarketplacePosts } from './posts-marketplace.js?v=2026-12-17-v01';
+import { registerMarketplacePosts } from './posts-marketplace.js?v=2026-12-27-v01';
 import { registerCardListPosts } from './posts-card-list.js?v=2026-12-24-v01';
 import { registerFacebookEbayPosts } from './posts-facebook-ebay.js?v=2026-11-30-v01';
 export function register(appContext){
@@ -488,7 +488,7 @@ function facebookToolsHeaderHTML(mode){
       giveaway:"Create a Facebook post for a giveaway or announce its winners.",
       carousell:"Create a ready-to-copy Carousell listing description from your card inventory.",
       "facebook-ebay":"Create a Facebook post from selected cards listed on eBay.",
-      ebay:"Create an eBay-ready title, item specifics and listing description from one inventory card, with its listing photos ready to download."
+      ebay:"Create an eBay-ready title, item specifics and listing description from one inventory card. Downloaded listing photos use the Collect TCG logo only."
     };
 
     return appContext.compactGeneratedPostSpacing(`
@@ -533,7 +533,7 @@ function facebookToolsHeaderHTML(mode){
           </span>
         </a>
 
-        <a href="#/fb-tools?mode=ebay" class="fb-tools-switch ${mode==="ebay" ? "active" : ""}" role="tab" aria-selected="${mode==="ebay" ? "true" : "false"}"><span class="fb-tools-switch-icon" aria-hidden="true"><img src="./assets/ebay-post-generator.svg" alt="" width="30" height="15"></span><span><strong>eBay Listing</strong><small>Choose one card · title · item specifics · description · image ZIP</small></span></a>
+        <a href="#/fb-tools?mode=ebay" class="fb-tools-switch ${mode==="ebay" ? "active" : ""}" role="tab" aria-selected="${mode==="ebay" ? "true" : "false"}"><span class="fb-tools-switch-icon" aria-hidden="true"><img src="./assets/ebay-post-generator.svg" alt="" width="30" height="15"></span><span><strong>eBay Listing</strong><small>Choose one card · title · item specifics · description · logo-only image ZIP</small></span></a>
 
         <a href="#/fb-tools?mode=facebook-ebay" class="fb-tools-switch ${mode==="facebook-ebay" ? "active" : ""}" role="tab" aria-selected="${mode==="facebook-ebay" ? "true" : "false"}">
           <span class="fb-tools-switch-icon" aria-hidden="true" style="flex-direction:column;gap:1px">
