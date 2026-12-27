@@ -1,0 +1,13 @@
+Version: 2026-12-27-v03
+Previous version: 2026-12-27-v02
+Source commit: f5c95741c510bc7184d6bd789d68d7a4f392126f
+Purpose: Place the Logo only watermark in a clear open corner on any background, scaling down when needed, and leave the photo unwatermarked when no corner fits, without extending the canvas.
+Full ZIP: Collect-TCG-Dev-2026-12-27-v03-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-12-27-v02-to-2026-12-27-v03-patch.zip
+Changed files: Logo-only watermark renderer, placement tests, cache-busting imports, sw.js cache key, generated card page script refs, release workflow, and baseline.
+SQL required: No.
+Validation: npm run validate, owner/eBay/Facebook/private-listing/SEO fixtures, Chromium Logo-only placement renders, full and patch ZIP integrity.
+Validation limitations: Live owner session, native Safari, and Production were not exercised.
+
+01b5fd1cdfa8825ded9fe466eea3986aadae9fe77a1bd650e199d2135b71ad95  release/Collect-TCG-Dev-2026-12-27-v03-full.zip
+49a45ecc04ad1e8ae838f8d340afa4708157631eedc1ffa9617abc8333d72f1a  release/Collect-TCG-Dev-2026-12-27-v02-to-2026-12-27-v03-patch.zip
