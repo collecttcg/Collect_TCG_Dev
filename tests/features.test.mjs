@@ -564,7 +564,7 @@ test('2026-09-25-v08 removes duplicate desktop buy block and gives eBay image ZI
  assert.match(details,/detailsContactSocialLinksHtml\("details-buy-social-links"\)/);
  assert.match(posts,/id="ebayDownloadImages"/);
  assert.match(posts,/downloadEbayListingImagesZip\(selected/);
- assert.match(posts,/useOriginalPhotos:true/);
+ assert.match(posts,/useLogoOnlyPhotos:true/);
  assert.match(posts,/includeInventoryQr:false/);
  assert.match(posts,/download eBay listing images/);
  assert.match(posts,/eBay images ZIP downloaded/);
@@ -1138,7 +1138,7 @@ test('Development 2026-11-10-v05 offers a desktop-only ZIP of all listing images
   const register=readSource('../dev/src/app/register-features.js');
 
   assert.match(index,/class="details-download-all-desktop" id="detailsDownloadAllBtn" role="menuitem">Download all listing images/);
-  assert.match(details,/async function downloadSingleCardImagesZip\(card, progressCallback, \{includeInventoryQr=true, useOriginalPhotos=false\}=\{\}\)/);
+  assert.match(details,/async function downloadSingleCardImagesZip\(card, progressCallback, \{includeInventoryQr=true, useOriginalPhotos=false, useLogoOnlyPhotos=false\}=\{\}\)/);
   assert.match(details,/const totalItems = images.length \+ \(includeInventoryQr \? 1 : 0\);/);
   assert.match(details,/if\(includeInventoryQr\)\{/);
   assert.match(details,/downloadSingleCardImagesZip\(card,null,\{includeInventoryQr:false\}\)/);
@@ -1305,7 +1305,7 @@ test('Card Details post actions follow the active card, lifecycle, and Owner mod
   }
 });
 
-test('eBay listing image ZIP uses stored originals and omits the inventory QR while Facebook keeps both', async ()=>{
+test('eBay listing image ZIP uses logo-only photos from stored originals and omits the inventory QR while Facebook keeps both', async ()=>{
   const a=app();
   const card={
     id:'00000000-0000-4000-8000-0000000000e1',
@@ -1341,6 +1341,7 @@ test('eBay listing image ZIP uses stored originals and omits the inventory QR wh
   a.renderSoldDownloadBlob=async()=>{soldOverlay+=1;return new Blob(['sold-overlay'],{type:'image/jpeg'});};
   a.imageSourceToBlob=async src=>{fetched.push(src);return new Blob([src],{type:'image/jpeg'});};
   a.createInventoryQrDownloadBlob=async()=>{qrBuilds+=1;return new Blob(['inventory-qr'],{type:'image/png'});};
+  a.renderLogoOnlyDownloadBlob=async src=>{fetched.push(src);return new Blob(['logo-only:'+src],{type:'image/jpeg'});};
   a.ensureJsZip=async()=>Zip;
   const originalCreate=URL.createObjectURL;
   const originalRevoke=URL.revokeObjectURL;
@@ -1352,7 +1353,7 @@ test('eBay listing image ZIP uses stored originals and omits the inventory QR wh
     body:{appendChild(){}}
   };
   try{
-    const ebay=await a.downloadSingleCardImagesZip(card,null,{includeInventoryQr:false,useOriginalPhotos:true});
+    const ebay=await a.downloadSingleCardImagesZip(card,null,{includeInventoryQr:false,useLogoOnlyPhotos:true});
     assert.equal(ebay.added,2);
     assert.equal(ebay.failed.length,0);
     assert.equal(soldOverlay,0);
@@ -1365,7 +1366,7 @@ test('eBay listing image ZIP uses stored originals and omits the inventory QR wh
       'https://cdn.example/original.jpg',
       'https://cdn.example/legacy-only.jpg'
     ]);
-    assert.equal(await zips[0].files[0].blob.text(),'https://cdn.example/original.jpg');
+    assert.equal(await zips[0].files[0].blob.text(),'logo-only:https://cdn.example/original.jpg');
 
     fetched.length=0;
     const facebook=await a.downloadSingleCardImagesZip(card);
@@ -1379,7 +1380,7 @@ test('eBay listing image ZIP uses stored originals and omits the inventory QR wh
 
     a.variantReadError=new Error('variant read failed');
     await assert.rejects(
-      ()=>a.downloadSingleCardImagesZip(card,null,{useOriginalPhotos:true,includeInventoryQr:false}),
+      ()=>a.downloadSingleCardImagesZip(card,null,{useLogoOnlyPhotos:true,includeInventoryQr:false}),
       /variant read failed/
     );
     assert.equal(zips.length,2);
@@ -1388,7 +1389,7 @@ test('eBay listing image ZIP uses stored originals and omits the inventory QR wh
     const facebookPage=readSource('../dev/src/features/social/posts.js');
     assert.equal((marketplace.match(/downloadEbayListingImagesZip\(/g)||[]).length,3);
     assert.match(marketplace,/downloadSingleCardImagesZip\(selectedCard,progressCallback\)/);
-    assert.doesNotMatch(facebookPage,/useOriginalPhotos/);
+    assert.doesNotMatch(facebookPage,/useOriginalPhotos|useLogoOnlyPhotos/);
     assert.match(facebookPage,/downloadSingleCardImagesZip\(\s*card,/);
     assert.match(facebookPage,/downloadSingleCardImagesZip\(\s*selectedCard,/);
   }finally{

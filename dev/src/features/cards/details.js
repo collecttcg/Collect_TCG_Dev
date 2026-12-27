@@ -476,18 +476,22 @@ function originalPhotoUrlForDisplayedImage(image, variants){
     return stored?.original_url || displayed;
   }
 
-async function downloadSingleCardImagesZip(card, progressCallback, {includeInventoryQr=true, useOriginalPhotos=false}={}){
+async function downloadSingleCardImagesZip(card, progressCallback, {includeInventoryQr=true, useOriginalPhotos=false, useLogoOnlyPhotos=false}={}){
     if(!card) return {added:0, failed:[]};
     const displayedImages = appContext.getImages(card);
     if(!displayedImages.length) return {added:0, failed:[]};
 
-    // eBay listing downloads ask for the stored clean photo. Website display
-    // URLs stay watermarked, and Facebook keeps that display set plus its QR.
+    // eBay listing downloads render the Collect TCG logo from the stored clean
+    // photo. Website display URLs keep the owner's saved watermark, and Facebook
+    // keeps that display set plus its QR.
     let images = displayedImages;
     let soldWatermark = appContext.shouldApplySoldDownloadWatermark(card);
-    if(useOriginalPhotos){
+    const logoOnlyDownload = useLogoOnlyPhotos===true;
+    if(useOriginalPhotos || logoOnlyDownload){
       if(!appContext.isOwnerMode()){
-        throw new Error("Owner login required to download original listing photos");
+        throw new Error(logoOnlyDownload
+          ? "Owner login required to download logo-only listing photos"
+          : "Owner login required to download original listing photos");
       }
       const variants = await appContext.fetchOwnerCardImageVariants(card.id, {throwOnError:true});
       images = displayedImages.map(image=>originalPhotoUrlForDisplayedImage(image, variants));
@@ -502,10 +506,12 @@ async function downloadSingleCardImagesZip(card, progressCallback, {includeInven
     const totalItems = images.length + (includeInventoryQr ? 1 : 0);
     for(let i=0;i<images.length;i++){
       try{
-        const blob = soldWatermark
-          ? await appContext.renderSoldDownloadBlob(images[i], card)
-          : await appContext.imageSourceToBlob(images[i]);
-        const ext = soldWatermark ? "jpg" : appContext.imageExtensionFromBlob(blob);
+        const blob = logoOnlyDownload
+          ? await appContext.renderLogoOnlyDownloadBlob(images[i])
+          : soldWatermark
+            ? await appContext.renderSoldDownloadBlob(images[i], card)
+            : await appContext.imageSourceToBlob(images[i]);
+        const ext = (logoOnlyDownload || soldWatermark) ? "jpg" : appContext.imageExtensionFromBlob(blob);
         const base = appContext.safeDownloadName(
           [card.card_code, card.name].filter(Boolean).join(" - ") || "card"
         );

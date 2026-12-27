@@ -3,7 +3,7 @@ export function register(appContext){
 async function switchCardWatermarkVariant(card,target,onProgress){
     if(!card || !appContext.requireOwner("change card watermark")) return {ok:false,error:"Owner login required"};
     if(!appContext.cardImageVariantsSupported) return {ok:false,error:"Run the reversible watermark migration first"};
-    if(!["original","watermarked","website"].includes(target)) return {ok:false,error:"Invalid watermark target"};
+    if(!["original","watermarked","logo","website"].includes(target)) return {ok:false,error:"Invalid watermark target"};
 
     await appContext.ensureCardImagesLoaded(card);
     const currentImages=appContext.getImages(card).slice();
@@ -47,10 +47,12 @@ async function switchCardWatermarkVariant(card,target,onProgress){
           const previousWatermarked=appContext.safeHttpUrl(variant.watermarked_url)||"";
           const processed=target==="website"
             ? await appContext.applyWebsiteWatermarkToCardImageSource(original,1800,0.94)
-            : await appContext.applyWatermarkToCardImageSource(original,1800,0.94);
+            : target==="logo"
+              ? await appContext.applyLogoWatermarkToCardImageSource(original,1800,0.94)
+              : await appContext.applyWatermarkToCardImageSource(original,1800,0.94);
           const stored=await appContext.uploadPendingCardImage(processed,i);
           variant.watermarked_url=stored.url;
-          variant.watermark_style=target==="website" ? "website" : "full";
+          variant.watermark_style=target==="website" ? "website" : target==="logo" ? "logo" : "full";
           newlyUploadedPaths.push(stored.path);
           if(previousWatermarked){
             const oldPath=appContext.cardStoragePathFromUrl(previousWatermarked);
@@ -168,6 +170,7 @@ async function reapplyCardWatermarkVariants(card,onProgress){
 
         const previousWatermarked=appContext.safeHttpUrl(variant.watermarked_url)||"";
         const style=variant.watermark_style==="website" ? "website"
+          : variant.watermark_style==="logo" ? "logo"
           : variant.watermark_style==="full" ? "full"
           : "";
         if(!style){
@@ -176,9 +179,7 @@ async function reapplyCardWatermarkVariants(card,onProgress){
           if(typeof onProgress==="function") onProgress(i+1,currentImages.length);
           continue;
         }
-        const processed=style==="website"
-          ? await appContext.applyWebsiteWatermarkToCardImageSource(original,1800,0.94)
-          : await appContext.applyWatermarkToCardImageSource(original,1800,0.94);
+        const processed=await appContext.applyWatermarkStyleToCardImageSource(original,style,1800,0.94);
         const stored=await appContext.uploadPendingCardImage(processed,i);
 
         newlyUploadedPaths.push(stored.path);
@@ -396,13 +397,14 @@ function renderImageReprocessPage(fromBulkEdit=false){
         <div class="bulk-watermark-copy">
           <div class="eyebrow">Reversible watermark</div>
           <h3>All inventory photos</h3>
-          <p>Apply one image style to every photo on every card. Each watermark is regenerated from the saved clean original, so CTA + QR only never stacks on top of an existing watermark.</p>
+          <p>Apply one image style to every photo on every card. Each watermark is regenerated from the saved clean original, so Logo only or CTA + QR only never stacks on top of an existing watermark.</p>
         </div>
         <div class="bulk-watermark-actions">
           <button type="button" class="btn-primary" id="watermarkAllCardsBtn">Logo + CTA + QR · All Photos</button>
+          <button type="button" class="btn-ghost" id="logoOnlyAllCardsBtn">Logo only · All Photos</button>
           <button type="button" class="btn-ghost" id="websiteOnlyAllCardsBtn">CTA + QR only · All Photos</button>
           <button type="button" class="btn-ghost" id="originalAllCardsBtn">Use Originals · All Photos</button>
-          <button type="button" class="btn-ghost" id="reapplyAllWatermarksBtn">Reapply Logo + CTA + QR</button>
+          <button type="button" class="btn-ghost" id="reapplyAllWatermarksBtn">Reapply saved watermark styles</button>
         </div>
         <div class="bulk-watermark-progress" id="bulkWatermarkProgress">Ready</div>
       </section>
@@ -429,6 +431,8 @@ function renderImageReprocessPage(fromBulkEdit=false){
 
       const confirmText=target==="watermarked"
         ? `Apply Logo + CTA + QR to every photo across all ${eligibleCount} card listing${eligibleCount===1?"":"s"}?\n\nEach copy will be regenerated from its saved clean original. The originals remain preserved.`
+        : target==="logo"
+          ? `Apply Logo only to every photo across all ${eligibleCount} card listing${eligibleCount===1?"":"s"}?\n\nEach copy will be regenerated from its saved clean original, so no watermark is stacked on another watermark.`
         : target==="website"
           ? `Apply CTA + QR only to every photo across all ${eligibleCount} card listing${eligibleCount===1?"":"s"}?\n\nEach copy will be regenerated from its saved clean original, so no watermark is stacked on another watermark.`
           : `Switch every photo across all ${eligibleCount} card listing${eligibleCount===1?"":"s"} back to its saved original?\n\nThe reversible metadata is retained so a watermark can be applied again later.`;
@@ -436,11 +440,13 @@ function renderImageReprocessPage(fromBulkEdit=false){
       if(!confirm(confirmText)) return;
 
       const watermarkBtn=appContext.$("watermarkAllCardsBtn");
+      const logoOnlyBtn=appContext.$("logoOnlyAllCardsBtn");
       const websiteOnlyBtn=appContext.$("websiteOnlyAllCardsBtn");
       const reapplyBtn=appContext.$("reapplyAllWatermarksBtn");
       const originalBtn=appContext.$("originalAllCardsBtn");
       const progress=appContext.$("bulkWatermarkProgress");
       watermarkBtn.disabled=true;
+      if(logoOnlyBtn) logoOnlyBtn.disabled=true;
       if(websiteOnlyBtn) websiteOnlyBtn.disabled=true;
       if(reapplyBtn) reapplyBtn.disabled=true;
       originalBtn.disabled=true;
@@ -467,6 +473,7 @@ function renderImageReprocessPage(fromBulkEdit=false){
         await appContext.loadCards();
       }finally{
         watermarkBtn.disabled=false;
+        if(logoOnlyBtn) logoOnlyBtn.disabled=false;
         if(websiteOnlyBtn) websiteOnlyBtn.disabled=false;
         if(reapplyBtn) reapplyBtn.disabled=false;
         originalBtn.disabled=false;
@@ -488,17 +495,19 @@ function renderImageReprocessPage(fromBulkEdit=false){
 
       const ok=confirm(
         `Reapply each photo's saved watermark style to ${eligibleCount} card listing${eligibleCount===1?"":"s"}?\n\n`+
-        `Logo + CTA + QR and CTA + QR only are regenerated from the clean original. Photos with no saved style are left unchanged. Clean originals are not modified.`
+        `Logo + CTA + QR, Logo only and CTA + QR only are regenerated from the clean original. Photos with no saved style are left unchanged. Clean originals are not modified.`
       );
       if(!ok) return;
 
       const watermarkBtn=appContext.$("watermarkAllCardsBtn");
+      const logoOnlyBtn=appContext.$("logoOnlyAllCardsBtn");
       const websiteOnlyBtn=appContext.$("websiteOnlyAllCardsBtn");
       const reapplyBtn=appContext.$("reapplyAllWatermarksBtn");
       const originalBtn=appContext.$("originalAllCardsBtn");
       const progress=appContext.$("bulkWatermarkProgress");
 
       watermarkBtn.disabled=true;
+      if(logoOnlyBtn) logoOnlyBtn.disabled=true;
       if(websiteOnlyBtn) websiteOnlyBtn.disabled=true;
       reapplyBtn.disabled=true;
       originalBtn.disabled=true;
@@ -524,6 +533,7 @@ function renderImageReprocessPage(fromBulkEdit=false){
         await appContext.loadCards();
       }finally{
         watermarkBtn.disabled=false;
+        if(logoOnlyBtn) logoOnlyBtn.disabled=false;
         if(websiteOnlyBtn) websiteOnlyBtn.disabled=false;
         reapplyBtn.disabled=false;
         originalBtn.disabled=false;
@@ -531,6 +541,7 @@ function renderImageReprocessPage(fromBulkEdit=false){
     }
 
     appContext.$("watermarkAllCardsBtn")?.addEventListener("click",()=>runBulkWatermarkSwitch("watermarked"));
+    appContext.$("logoOnlyAllCardsBtn")?.addEventListener("click",()=>runBulkWatermarkSwitch("logo"));
     appContext.$("websiteOnlyAllCardsBtn")?.addEventListener("click",()=>runBulkWatermarkSwitch("website"));
     appContext.$("reapplyAllWatermarksBtn")?.addEventListener("click",runBulkWatermarkReapply);
     appContext.$("originalAllCardsBtn")?.addEventListener("click",()=>runBulkWatermarkSwitch("original"));

@@ -254,22 +254,35 @@ function drawWebsiteWatermark(ctx,canvas,banner,position){
     ctx.restore();
   }
 
-function drawWatermark(ctx, canvas, logo, banner, position){
-    // The watermark logo is preprocessed into a transparent canvas so its white background is removed.
-
+function logoWatermarkBounds(canvas, logo, position){
     const margin = Math.max(12, Math.round(Math.min(canvas.width, canvas.height) * 0.024));
     const targetWidth = Math.min(
       420,
       Math.max(120, Math.round(canvas.width * 0.20))
     );
-    const ratio = logo.naturalHeight && logo.naturalWidth
+    const ratio = logo?.naturalHeight && logo?.naturalWidth
       ? logo.naturalHeight / logo.naturalWidth
-      : 1;
+      : (logo?.height && logo?.width ? logo.height / logo.width : 1);
     const targetHeight = Math.round(targetWidth * ratio);
     const offsetLeft = Math.max(14, Math.round(targetWidth * 0.10));
     const offsetDown = Math.max(16, Math.round(targetHeight * 0.20));
-    const x = Math.max(margin, canvas.width - targetWidth - margin - offsetLeft);
-    const y = Math.min(canvas.height - targetHeight - margin, margin + offsetDown);
+    const defaultX = Math.max(margin, canvas.width - targetWidth - margin - offsetLeft);
+    const defaultY = Math.min(canvas.height - targetHeight - margin, margin + offsetDown);
+    const maxX = Math.max(0, canvas.width - targetWidth);
+    const maxY = Math.max(0, canvas.height - targetHeight);
+    const clamp = value => Math.max(0, Math.min(1, Number(value) || 0));
+    return {
+      x: position ? Math.round(maxX * clamp(position.x)) : defaultX,
+      y: position ? Math.round(maxY * clamp(position.y)) : defaultY,
+      width: targetWidth,
+      height: targetHeight
+    };
+  }
+
+function drawLogoWatermark(ctx, canvas, logo, position){
+    // The watermark logo is preprocessed into a transparent canvas so its white background is removed.
+    if(!logo) return;
+    const {x, y, width: targetWidth, height: targetHeight} = logoWatermarkBounds(canvas, logo, position);
     const glowBlur = Math.max(12, Math.round(targetWidth * 0.10));
     const lift = Math.max(3, Math.round(targetWidth * 0.018));
 
@@ -301,9 +314,11 @@ function drawWatermark(ctx, canvas, logo, banner, position){
     ctx.globalAlpha = 0.28;
     ctx.drawImage(logo, x, y, targetWidth, targetHeight);
     ctx.restore();
+  }
 
+function drawWatermark(ctx, canvas, logo, banner, position){
+    appContext.drawLogoWatermark(ctx, canvas, logo);
     appContext.drawWebsiteWatermark(ctx, canvas, banner, position);
-
   }
 
 function shouldApplySoldDownloadWatermark(card){
@@ -423,6 +438,9 @@ async function renderCardImage(img, maxDim = 1800, quality = 0.94, applyWatermar
       if(applyWatermark==="website"){
         const banner = await appContext.loadWebsiteWatermarkBanner();
         appContext.drawWebsiteWatermark(ctx, canvas, banner, position);
+      }else if(applyWatermark==="logo"){
+        const logo = await appContext.loadWatermarkLogo();
+        appContext.drawLogoWatermark(ctx, canvas, logo, position);
       }else{
         const [logo,banner] = await Promise.all([
           appContext.loadWatermarkLogo(),
@@ -626,6 +644,23 @@ async function applyWebsiteWatermarkToCardImageSource(source, maxDim = 1800, qua
     return appContext.processCardImageUrl(source,maxDim,quality,"website",position);
   }
 
+async function applyLogoWatermarkToCardImageSource(source, maxDim = 1800, quality = 0.94, position){
+    if(!appContext.requireOwner("apply logo watermark")) throw new Error("Owner login required");
+
+    if(appContext.isPendingCardImage(source)){
+      const img=await appContext.loadImageFromDataUrl(source);
+      return appContext.renderCardImage(img,maxDim,quality,"logo",position);
+    }
+
+    return appContext.processCardImageUrl(source,maxDim,quality,"logo",position);
+  }
+
+async function renderLogoOnlyDownloadBlob(source, position, maxDim = 1800, quality = 0.94){
+    if(!appContext.requireOwner("download logo-only listing photos")) throw new Error("Owner login required");
+    const dataUrl=await appContext.applyLogoWatermarkToCardImageSource(source,maxDim,quality,position);
+    return appContext.dataUrlToImageBlob(dataUrl);
+  }
+
 async function watermarkImageUrl(url, maxDim = 1800, quality = 0.94){
     return appContext.processCardImageUrl(url,maxDim,quality,true);
   }
@@ -697,26 +732,43 @@ function cardStorageExtensionForMime(mime){
   }
 
 function watermarkRenderStyle(mode){
-    return mode==="website" ? "website" : mode==="full" ? "full" : "";
+    return mode==="website" ? "website" : mode==="logo" ? "logo" : mode==="full" ? "full" : "";
   }
 
 function watermarkStyleToSave(mode,active){
     if(active!==true) return null;
-    return mode==="website" ? "website" : mode==="full" ? "full" : null;
+    return mode==="website" ? "website" : mode==="logo" ? "logo" : mode==="full" ? "full" : null;
   }
 
 function watermarkModeForSavedPhoto(imageUrl,stored){
     if(!stored || stored.watermarked_url!==imageUrl) return "original";
     return stored.watermark_style==="website" ? "website"
+      : stored.watermark_style==="logo" ? "logo"
       : stored.watermark_style==="full" ? "full"
       : "unknown";
   }
 
 function watermarkChoiceLabel(mode){
     return mode==="website" ? "CTA + QR only"
+      : mode==="logo" ? "Logo only"
       : mode==="full" ? "Logo + CTA + QR"
       : mode==="unknown" ? "Watermarked"
       : "Original";
+  }
+
+function normalizeWatermarkMode(mode){
+    if(mode==="website") return "website";
+    if(mode==="logo") return "logo";
+    if(mode===true || mode==="full") return "full";
+    return "original";
+  }
+
+async function applyWatermarkStyleToCardImageSource(source, mode, maxDim = 1800, quality = 0.94, position){
+    const style=watermarkRenderStyle(mode);
+    if(style==="website") return appContext.applyWebsiteWatermarkToCardImageSource(source,maxDim,quality,position);
+    if(style==="logo") return appContext.applyLogoWatermarkToCardImageSource(source,maxDim,quality,position);
+    if(style==="full") return appContext.applyWatermarkToCardImageSource(source,maxDim,quality,position);
+    throw new Error("Unknown watermark style");
   }
 
 async function uploadPendingCardImage(dataUrl,index){
@@ -1001,7 +1053,7 @@ function setupCardImageRecovery(){
     },true);
   }
 
-  Object.assign(appContext,{isNearWhiteBackgroundPixel,createTransparentWatermarkLogo,loadWatermarkLogo,loadWebsiteWatermarkBanner,drawWebsiteWatermarkCta,websiteWatermarkBounds,drawWebsiteWatermark,drawWatermark,shouldApplySoldDownloadWatermark,drawSoldDownloadWatermark,canvasToBlob,loadImageElementFromSource,renderSoldDownloadBlob,renderCardImage,renderWatermarkedImage,rotateCardImageSource,loadImageFromDataUrl,normalizedImageMime,imageExtensionMatchesMime,verifyImageDecodes,validateOwnerImageFile,resizeImageFile,processCardImageUrl,applyWatermarkToCardImageSource,applyWebsiteWatermarkToCardImageSource,watermarkImageUrl,applyPsaPrivacyMaskToCardImageSource,isPendingCardImage,dataUrlToImageBlob,cardStorageExtensionForMime,watermarkRenderStyle,watermarkStyleToSave,watermarkModeForSavedPhoto,watermarkChoiceLabel,uploadPendingCardImage,removeCardStoragePaths,cardStoragePathFromUrl,prepareCardImagesForStorage,cleanupRemovedCardStorageImages,cardImageStorageErrorText,setupCardImageRecovery});
+  Object.assign(appContext,{isNearWhiteBackgroundPixel,createTransparentWatermarkLogo,loadWatermarkLogo,loadWebsiteWatermarkBanner,drawWebsiteWatermarkCta,websiteWatermarkBounds,logoWatermarkBounds,drawWebsiteWatermark,drawLogoWatermark,drawWatermark,shouldApplySoldDownloadWatermark,drawSoldDownloadWatermark,canvasToBlob,loadImageElementFromSource,renderSoldDownloadBlob,renderCardImage,renderWatermarkedImage,rotateCardImageSource,loadImageFromDataUrl,normalizedImageMime,imageExtensionMatchesMime,verifyImageDecodes,validateOwnerImageFile,resizeImageFile,processCardImageUrl,applyWatermarkToCardImageSource,applyWebsiteWatermarkToCardImageSource,applyLogoWatermarkToCardImageSource,applyWatermarkStyleToCardImageSource,renderLogoOnlyDownloadBlob,watermarkImageUrl,applyPsaPrivacyMaskToCardImageSource,isPendingCardImage,dataUrlToImageBlob,cardStorageExtensionForMime,watermarkRenderStyle,watermarkStyleToSave,watermarkModeForSavedPhoto,watermarkChoiceLabel,normalizeWatermarkMode,uploadPendingCardImage,removeCardStoragePaths,cardStoragePathFromUrl,prepareCardImagesForStorage,cleanupRemovedCardStorageImages,cardImageStorageErrorText,setupCardImageRecovery});
 }
 
 /** State and event initialization; called in preserved startup order. */

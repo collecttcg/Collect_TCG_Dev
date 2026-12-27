@@ -486,7 +486,7 @@ async function fetchOwnerCardImageVariants(cardId, {throwOnError=false}={}){
       original_url:appContext.safeHttpUrl(row.original_url)||"",
       watermarked_url:appContext.safeHttpUrl(row.watermarked_url)||"",
       active_variant:row.active_variant==="watermarked" ? "watermarked" : "original",
-      watermark_style:row.watermark_style==="website" ? "website" : row.watermark_style==="full" ? "full" : null
+      watermark_style:row.watermark_style==="website" ? "website" : row.watermark_style==="logo" ? "logo" : row.watermark_style==="full" ? "full" : null
     })).filter(row=>row.image_key && row.original_url);
   }
 
@@ -508,7 +508,7 @@ async function saveOwnerCardImageVariants(cardId,variantRecords){
       watermarked_url:appContext.safeHttpUrl(v.watermarked_url)||null,
       active_variant:v.active_variant==="watermarked" ? "watermarked" : "original",
       watermark_style:v.active_variant==="watermarked"
-        ? (v.watermark_style==="website" ? "website" : v.watermark_style==="full" ? "full" : null)
+        ? (v.watermark_style==="website" ? "website" : v.watermark_style==="logo" ? "logo" : v.watermark_style==="full" ? "full" : null)
         : null,
       updated_at:new Date().toISOString()
     })).filter(v=>v.image_key && v.original_url);
