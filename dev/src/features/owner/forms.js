@@ -756,10 +756,10 @@ function wireImageControls(p, formState){
       box.appendChild(guide);
 
       let position, drag, logoImage=null;
-      function placementBounds(nextPosition){
+      function placementBounds(nextPosition, autoPlacement){
         const canvas={width:img.naturalWidth,height:img.naturalHeight};
         return mode==="logo"
-          ? appContext.logoWatermarkBounds(canvas,logoImage||{width:1,height:1},nextPosition)
+          ? appContext.logoWatermarkBounds(canvas,logoImage||{width:1,height:1},nextPosition,autoPlacement)
           : appContext.websiteWatermarkBounds(canvas,nextPosition);
       }
       function layout(){
@@ -798,7 +798,18 @@ function wireImageControls(p, formState){
           try{ logoImage=await appContext.loadWatermarkLogo(); }
           catch{ logoImage={width:1,height:1}; }
         }
-        const {x,y,width,height}=placementBounds(watermarkPositions[index]);
+        let autoPlacement=null;
+        if(mode==="logo" && !watermarkPositions[index] && typeof appContext.logoOnlyAutoBoundsForSource==="function"){
+          try{
+            autoPlacement=await appContext.logoOnlyAutoBoundsForSource(
+              formState.imageCleanSources[index] || formState.images[index],
+              logoImage
+            );
+          }catch{
+            autoPlacement=null;
+          }
+        }
+        const {x,y,width,height}=placementBounds(watermarkPositions[index], autoPlacement);
         position={x:x/Math.max(1,img.naturalWidth-width),y:y/Math.max(1,img.naturalHeight-height)};
         showGuide();
         guide.hidden=false;

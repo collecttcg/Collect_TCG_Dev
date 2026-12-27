@@ -487,14 +487,15 @@ async function downloadSingleCardImagesZip(card, progressCallback, {includeInven
     let images = displayedImages;
     let soldWatermark = appContext.shouldApplySoldDownloadWatermark(card);
     const logoOnlyDownload = useLogoOnlyPhotos===true;
+    let logoOnlyVariants = [];
     if(useOriginalPhotos || logoOnlyDownload){
       if(!appContext.isOwnerMode()){
         throw new Error(logoOnlyDownload
           ? "Owner login required to download logo-only listing photos"
           : "Owner login required to download original listing photos");
       }
-      const variants = await appContext.fetchOwnerCardImageVariants(card.id, {throwOnError:true});
-      images = displayedImages.map(image=>originalPhotoUrlForDisplayedImage(image, variants));
+      logoOnlyVariants = await appContext.fetchOwnerCardImageVariants(card.id, {throwOnError:true});
+      images = displayedImages.map(image=>originalPhotoUrlForDisplayedImage(image, logoOnlyVariants));
       soldWatermark = false;
     }
 
@@ -506,8 +507,21 @@ async function downloadSingleCardImagesZip(card, progressCallback, {includeInven
     const totalItems = images.length + (includeInventoryQr ? 1 : 0);
     for(let i=0;i<images.length;i++){
       try{
+        const displayed = displayedImages[i];
+        const variant = logoOnlyVariants.find(row=>{
+          const original = String(row?.original_url || "");
+          const watermarked = String(row?.watermarked_url || "");
+          return original === images[i] || watermarked === displayed || original === displayed || watermarked === images[i];
+        });
+        const skipLogo = logoOnlyDownload && (
+          appContext.shouldSkipLogoOnlyDownload?.(images[i], displayed, variant)
+          || appContext.isErrorComparisonImageSource?.(images[i])
+          || appContext.isErrorComparisonImageSource?.(displayed)
+        );
         const blob = logoOnlyDownload
-          ? await appContext.renderLogoOnlyDownloadBlob(images[i])
+          ? (skipLogo
+            ? await appContext.imageSourceToBlob(images[i])
+            : await appContext.renderLogoOnlyDownloadBlob(images[i]))
           : soldWatermark
             ? await appContext.renderSoldDownloadBlob(images[i], card)
             : await appContext.imageSourceToBlob(images[i]);

@@ -1,5 +1,5 @@
 name: Development Release
-# 2026-12-27-v01 — Logo-only watermark option and eBay generator Logo-only image downloads.
+# 2026-12-27-v02 — Automatic non-overlapping Logo-only watermark placement.
 on:
   workflow_dispatch:
   push:
@@ -61,9 +61,9 @@ jobs:
           grep -q '/dev/collections/one-piece-carddass-hyper-battle/' dev/sitemap.xml
       - name: Create and verify packages
         env:
-          RELEASE_VERSION: 2026-12-27-v01
-          PREVIOUS_VERSION: 2026-12-26-v02
-          PREVIOUS_COMMIT: f77db0c153919fea7b2721bfaaf585e052cb41e0
+          RELEASE_VERSION: 2026-12-27-v02
+          PREVIOUS_VERSION: 2026-12-27-v01
+          PREVIOUS_COMMIT: 044c91cce53c683ee1fe721ef0bb3dd0ef584351
         run: |
           set -euo pipefail
           rm -rf .release-patch release
@@ -80,35 +80,35 @@ jobs:
       - name: Upload packages
         uses: actions/upload-artifact@v4
         with:
-          name: Collect-TCG-Dev-2026-12-27-v01-packages
+          name: Collect-TCG-Dev-2026-12-27-v02-packages
           path: |
-            release/Collect-TCG-Dev-2026-12-27-v01-full.zip
-            release/Collect-TCG-Dev-2026-12-26-v02-to-2026-12-27-v01-patch.zip
+            release/Collect-TCG-Dev-2026-12-27-v02-full.zip
+            release/Collect-TCG-Dev-2026-12-27-v01-to-2026-12-27-v02-patch.zip
             release/checksums.txt
           if-no-files-found: error
           retention-days: 30
       - name: Record immutable release manifest
         run: |
           set -euo pipefail
-          MANIFEST='release-manifests/2026-12-27-v01.txt'
+          MANIFEST='release-manifests/2026-12-27-v02.txt'
           test ! -e "$MANIFEST"
           {
-            echo 'Version: 2026-12-27-v01'
-            echo 'Previous version: 2026-12-26-v02'
+            echo 'Version: 2026-12-27-v02'
+            echo 'Previous version: 2026-12-27-v01'
             echo "Source commit: $(git rev-parse HEAD)"
-            echo 'Purpose: Add the Logo only watermark option in the card photo editor and make eBay generator image downloads apply the Collect TCG logo only from the clean original.'
-            echo 'Full ZIP: Collect-TCG-Dev-2026-12-27-v01-full.zip'
-            echo 'Patch ZIP: Collect-TCG-Dev-2026-12-26-v02-to-2026-12-27-v01-patch.zip'
-            echo 'Changed files: Photo editor and bulk watermark controls, watermark renderer, card image variant style mapping, eBay generator ZIP downloads, cache-busting imports, sw.js cache key, generated card page script refs, watermark/eBay tests, release workflow, SQL constraint migration, and baseline.'
-            echo 'SQL required: Yes. Shared constraint card_image_variants_watermark_style_check must allow logo in addition to null, full and website. Migration file migrations/2026/2026-12-27-v01-CARD-IMAGE-WATERMARK-LOGO.sql. Not applied by this workflow.'
-            echo 'Validation: npm run validate, owner/eBay/Facebook/private-listing/SEO fixtures, synthetic Chromium watermark renders, full and patch ZIP integrity.'
-            echo 'Validation limitations: Synthetic images only. Live owner session, native Safari, and Production were not exercised. Logo-only saves on the live shared database wait for the SQL constraint update.'
+            echo 'Purpose: Place the Logo only watermark in a clear dark-mat corner, or on an automatic slim bottom strip when every corner is occupied, without covering cards.'
+            echo 'Full ZIP: Collect-TCG-Dev-2026-12-27-v02-full.zip'
+            echo 'Patch ZIP: Collect-TCG-Dev-2026-12-27-v01-to-2026-12-27-v02-patch.zip'
+            echo 'Changed files: Logo-only watermark renderer, photo editor Move watermark bounds, eBay Logo-only download exclusions, cache-busting imports, sw.js cache key, generated card page script refs, placement tests, release workflow, and baseline.'
+            echo 'SQL required: No.'
+            echo 'Validation: npm run validate, owner/eBay/Facebook/private-listing/SEO fixtures, Chromium Logo-only placement renders, full and patch ZIP integrity.'
+            echo 'Validation limitations: Live owner session, native Safari, and Production were not exercised.'
             echo
             cat release/checksums.txt
           } > "$MANIFEST"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add "$MANIFEST"
-          git commit -m 'Development 2026-12-27-v01: record package validation'
+          git commit -m 'Development 2026-12-27-v02: record package validation'
           git pull --rebase origin main
           git push
