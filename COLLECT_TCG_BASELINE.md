@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `4aad8ebea9dfa451bf134e4e1ec90b7822d6afed`.
-- Production latest non-baseline commit: `7344108aa00e614c64bbfbbf69e5bc4b7ac488ec`.
-- Production rollback ref: `da2db3e1292c19cc899f5fbc035ee515a783e8ca`.
-- Latest local release manifest: [`2026-12-26-v02`](release-manifests/2026-12-26-v02.txt) from `f77db0c153919fea7b2721bfaaf585e052cb41e0`.
-- Latest local change: `4aad8ebea9dfa451bf134e4e1ec90b7822d6afed` · Add Logo only watermark and eBay Logo-only image downloads (#11).
+- Development latest non-baseline commit: `52c61974c1c89199bd88013b6055352159b769f8`.
+- Production latest non-baseline commit: `55907e5250cc8ea1e95f53f02bb9d754a06d8d77`.
+- Production rollback ref: `55907e5250cc8ea1e95f53f02bb9d754a06d8d77`.
+- Latest local release manifest: [`2026-12-27-v01`](release-manifests/2026-12-27-v01.txt) from `4aad8ebea9dfa451bf134e4e1ec90b7822d6afed`.
+- Latest local change: `52c61974c1c89199bd88013b6055352159b769f8` · Add automatic non-overlapping Logo-only watermark placement (#12).
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
