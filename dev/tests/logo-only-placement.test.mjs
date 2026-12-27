@@ -40,68 +40,148 @@ function fillRect(image, x, y, w, h, color){
   }
 }
 
+function paintCard(image, x, y, w, h){
+  fillRect(image, x, y, w, h, [214,186,92]);
+  fillRect(image, x+18, y+18, w-36, h-36, [36,92,188]);
+  fillRect(image, x+40, y+70, w-80, 70, [220,60,50]);
+  fillRect(image, x, y, w, 10, [18,18,20]);
+  fillRect(image, x, y+h-10, w, 10, [18,18,20]);
+  fillRect(image, x, y, 10, h, [18,18,20]);
+  fillRect(image, x+w-10, y, 10, h, [18,18,20]);
+}
+
+function addWeaveAndGlare(image){
+  for(let y=0; y<image.height; y++){
+    for(let x=0; x<image.width; x++){
+      const i=(y*image.width+x)*4;
+      const weave=((x%6<2)||(y%6<2)) ? 18 : -8;
+      const glare=Math.exp(-(((y-image.height*0.72)/180)**2 + ((x-image.width*0.22)/140)**2)) * 90;
+      image.data[i]=Math.max(0, Math.min(255, image.data[i] + weave + glare));
+      image.data[i+1]=Math.max(0, Math.min(255, image.data[i+1] + weave + glare));
+      image.data[i+2]=Math.max(0, Math.min(255, image.data[i+2] + weave + glare));
+    }
+  }
+}
+
+function addWoodGrain(image){
+  for(let y=0; y<image.height; y++){
+    for(let x=0; x<image.width; x++){
+      const i=(y*image.width+x)*4;
+      const grain=Math.round(Math.sin(y/7)*10 + Math.sin((x+y)/18)*8);
+      image.data[i]=Math.max(0, Math.min(255, image.data[i] + grain));
+      image.data[i+1]=Math.max(0, Math.min(255, image.data[i+1] + grain));
+      image.data[i+2]=Math.max(0, Math.min(255, image.data[i+2] + grain));
+    }
+  }
+}
+
+function overlaps(plan, x, y, w, h){
+  return plan.x < x + w && plan.x + plan.width > x && plan.y < y + h && plan.y + plan.height > y;
+}
+
 const logo={width:900,height:900};
 
-test("empty dark-mat corners place the logo in the top-right without a margin strip", ()=>{
+test("empty dark-mat corners place the logo in a clear corner without changing dimensions", ()=>{
   const ctx=imageContext();
   const image=makeImage(900,1200,[24,25,28]);
-  fillRect(image, 250, 280, 400, 640, [214,186,92]);
+  paintCard(image, 250, 280, 400, 640);
   const plan=ctx.planLogoOnlyPlacement(image, logo);
   assert.equal(plan.mode, "corner");
-  assert.equal(plan.corner, "tr");
   assert.equal(plan.stripHeight, 0);
   assert.equal(plan.outputWidth, 900);
   assert.equal(plan.outputHeight, 1200);
-  assert.ok(plan.x + plan.width < 900);
+  assert.ok(plan.x + plan.width <= 900);
   assert.ok(plan.y >= 0);
-  const cardRight=650;
-  const cardTop=280;
-  const overlapsCard = plan.x < cardRight && plan.x + plan.width > 250 && plan.y < 920 && plan.y + plan.height > cardTop;
-  assert.equal(overlapsCard, false);
+  assert.equal(overlaps(plan, 250, 280, 400, 640), false);
 });
 
-test("occupied corners fall back to a slim bottom margin and keep the original photo size", ()=>{
+test("textured woven mat with glare still finds an open corner", ()=>{
+  const ctx=imageContext();
+  const image=makeImage(900,1200,[22,22,24]);
+  addWeaveAndGlare(image);
+  paintCard(image, 250, 280, 400, 640);
+  const plan=ctx.planLogoOnlyPlacement(image, logo);
+  assert.equal(plan.mode, "corner");
+  assert.equal(plan.outputWidth, 900);
+  assert.equal(plan.outputHeight, 1200);
+  assert.equal(overlaps(plan, 250, 280, 400, 640), false);
+});
+
+test("light desk and warm wood backgrounds place the logo without assuming a black mat", ()=>{
+  const ctx=imageContext();
+  const light=makeImage(900,1200,[236,236,232]);
+  paintCard(light, 250, 280, 400, 640);
+  const lightPlan=ctx.planLogoOnlyPlacement(light, logo);
+  assert.equal(lightPlan.mode, "corner");
+  assert.equal(overlaps(lightPlan, 250, 280, 400, 640), false);
+
+  const wood=makeImage(900,1200,[168,122,74]);
+  addWoodGrain(wood);
+  paintCard(wood, 250, 280, 400, 640);
+  const woodPlan=ctx.planLogoOnlyPlacement(wood, logo);
+  assert.equal(woodPlan.mode, "corner");
+  assert.equal(overlaps(woodPlan, 250, 280, 400, 640), false);
+});
+
+test("edge-hugging close-ups use the open mat side instead of a poisoned global border sample", ()=>{
+  const ctx=imageContext();
+  const leftOpen=makeImage(900,1200,[30,30,32]);
+  addWeaveAndGlare(leftOpen);
+  paintCard(leftOpen, 360, 300, 540, 900);
+  const leftPlan=ctx.planLogoOnlyPlacement(leftOpen, logo);
+  assert.equal(leftPlan.mode, "corner");
+  assert.ok(leftPlan.corner === "tl" || leftPlan.corner === "bl");
+  assert.equal(overlaps(leftPlan, 360, 300, 540, 900), false);
+
+  const rightOpen=makeImage(900,1200,[30,30,32]);
+  addWeaveAndGlare(rightOpen);
+  paintCard(rightOpen, 0, 300, 540, 900);
+  const rightPlan=ctx.planLogoOnlyPlacement(rightOpen, logo);
+  assert.equal(rightPlan.mode, "corner");
+  assert.ok(rightPlan.corner === "tr" || rightPlan.corner === "br");
+  assert.equal(overlaps(rightPlan, 0, 300, 540, 900), false);
+});
+
+test("occupied corners leave the photo unwatermarked and keep original dimensions", ()=>{
   const ctx=imageContext();
   const image=makeImage(1200,900,[22,23,26]);
-  fillRect(image, 20, 18, 360, 410, [196,154,72]);
-  fillRect(image, 420, 18, 360, 410, [188,148,70]);
-  fillRect(image, 820, 18, 360, 410, [200,160,80]);
-  fillRect(image, 20, 470, 360, 410, [190,150,74]);
-  fillRect(image, 420, 470, 360, 410, [184,146,68]);
-  fillRect(image, 820, 470, 360, 410, [198,158,78]);
+  paintCard(image, 20, 18, 360, 410);
+  paintCard(image, 420, 18, 360, 410);
+  paintCard(image, 820, 18, 360, 410);
+  paintCard(image, 20, 470, 360, 410);
+  paintCard(image, 420, 470, 360, 410);
+  paintCard(image, 820, 470, 360, 410);
   const plan=ctx.planLogoOnlyPlacement(image, logo);
-  assert.equal(plan.mode, "margin");
-  assert.ok(plan.stripHeight > plan.height);
+  assert.equal(plan.mode, "none");
+  assert.equal(plan.stripHeight, 0);
   assert.equal(plan.outputWidth, 1200);
-  assert.equal(plan.outputHeight, 900 + plan.stripHeight);
-  assert.ok(plan.y >= 900);
-  assert.ok(plan.y + plan.height <= plan.outputHeight);
+  assert.equal(plan.outputHeight, 900);
   assert.equal(plan.corners.every(corner=>corner.pass===false), true);
 });
 
-test("replanning from the clean original never stacks a second margin strip", ()=>{
+test("replanning from the clean original never adds a strip or stacks placement", ()=>{
   const ctx=imageContext();
   const image=makeImage(1200,900,[22,23,26]);
-  fillRect(image, 20, 18, 360, 410, [196,154,72]);
-  fillRect(image, 420, 18, 360, 410, [188,148,70]);
-  fillRect(image, 820, 18, 360, 410, [200,160,80]);
-  fillRect(image, 20, 470, 360, 410, [190,150,74]);
-  fillRect(image, 420, 470, 360, 410, [184,146,68]);
-  fillRect(image, 820, 470, 360, 410, [198,158,78]);
+  paintCard(image, 20, 18, 360, 410);
+  paintCard(image, 420, 18, 360, 410);
+  paintCard(image, 820, 18, 360, 410);
+  paintCard(image, 20, 470, 360, 410);
+  paintCard(image, 420, 470, 360, 410);
+  paintCard(image, 820, 470, 360, 410);
   const first=ctx.planLogoOnlyPlacement(image, logo);
   const second=ctx.planLogoOnlyPlacement(image, logo);
   assert.deepEqual(
     {mode:first.mode, outputHeight:first.outputHeight, y:first.y, stripHeight:first.stripHeight},
     {mode:second.mode, outputHeight:second.outputHeight, y:second.y, stripHeight:second.stripHeight}
   );
-  assert.equal(first.outputHeight, 900 + first.stripHeight);
+  assert.equal(first.outputHeight, 900);
 });
 
 test("manual Move watermark bounds still honor an explicit owner position", ()=>{
   const ctx=imageContext();
   const canvas={width:1000, height:1400};
   const moved=ctx.logoWatermarkBounds(canvas, logo, {x:0.1, y:0.8});
-  const auto=ctx.logoWatermarkBounds(canvas, logo, null, {x:40, y:50, width:200, height:200});
+  const auto=ctx.logoWatermarkBounds(canvas, logo, null, {mode:"corner", x:40, y:50, width:200, height:200});
   assert.ok(moved.x < 200);
   assert.ok(moved.y > 900);
   assert.equal(auto.x, 40);
@@ -126,6 +206,8 @@ test("photo editor, bulk tools and eBay downloads keep Logo-only auto-placement 
   assert.match(images, /planLogoOnlyPlacement/);
   assert.match(images, /applyAutoLogoOnlyWatermark/);
   assert.match(images, /if\(position\)/);
+  assert.match(images, /LOGO_ONLY_MIN_SCALE/);
+  assert.doesNotMatch(images, /mode === "margin"/);
   assert.match(forms, /logoOnlyAutoBoundsForSource/);
   assert.match(forms, /Logo only all photos/);
   assert.match(details, /shouldSkipLogoOnlyDownload/);
