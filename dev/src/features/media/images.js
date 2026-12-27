@@ -254,8 +254,9 @@ function drawWebsiteWatermark(ctx,canvas,banner,position){
     ctx.restore();
   }
 
-const LOGO_ONLY_MAT_FALLBACK = Object.freeze({r:0x1a, g:0x1b, b:0x1e});
-  const LOGO_ONLY_CORNER_ORDER = Object.freeze(["tr","tl","br","bl"]);
+const LOGO_ONLY_CORNER_ORDER = Object.freeze(["tr","br","tl","bl"]);
+  const LOGO_ONLY_MIN_SCALE = 0.68;
+  const LOGO_ONLY_SCALE_STEP = 0.04;
 
   function logoOnlyLuma(r, g, b){
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -265,23 +266,29 @@ const LOGO_ONLY_MAT_FALLBACK = Object.freeze({r:0x1a, g:0x1b, b:0x1e});
     return Math.max(r, g, b) - Math.min(r, g, b);
   }
 
-  function logoOnlyColorDistance(r, g, b, mat){
-    const dr = r - mat.r;
-    const dg = g - mat.g;
-    const db = b - mat.b;
+  function logoOnlyColorDistance(r, g, b, other){
+    const dr = r - other.r;
+    const dg = g - other.g;
+    const db = b - other.b;
     return Math.sqrt(dr * dr + dg * dg + db * db);
   }
 
-  function logoOnlyLogoMetrics(width, height, logo){
+  function logoOnlyLogoMetrics(width, height, logo, scale = 1){
     const margin = Math.max(12, Math.round(Math.min(width, height) * 0.024));
-    const targetWidth = Math.min(420, Math.max(120, Math.round(width * 0.20)));
+    const baseWidth = Math.min(420, Math.max(120, Math.round(width * 0.20)));
     const ratio = logo?.naturalHeight && logo?.naturalWidth
       ? logo.naturalHeight / logo.naturalWidth
       : (logo?.height && logo?.width ? logo.height / logo.width : 1);
+    const requested = Number(scale);
+    const useScale = Number.isFinite(requested) && requested > 0 && requested < 0.999
+      ? Math.max(LOGO_ONLY_MIN_SCALE, Math.min(1, requested))
+      : 1;
+    const minReadable = useScale < 1 ? 72 : 1;
+    const targetWidth = Math.max(minReadable, Math.round(baseWidth * useScale));
     const targetHeight = Math.max(1, Math.round(targetWidth * ratio));
     const offsetLeft = Math.max(14, Math.round(targetWidth * 0.10));
     const offsetDown = Math.max(16, Math.round(targetHeight * 0.20));
-    return {margin, targetWidth, targetHeight, offsetLeft, offsetDown};
+    return {margin, targetWidth, targetHeight, offsetLeft, offsetDown, scale:useScale, baseWidth};
   }
 
   function logoOnlyCornerBox(width, height, metrics, corner){
@@ -301,251 +308,294 @@ const LOGO_ONLY_MAT_FALLBACK = Object.freeze({r:0x1a, g:0x1b, b:0x1e});
     return [image.data[i], image.data[i + 1], image.data[i + 2], image.data[i + 3]];
   }
 
-  function logoOnlyMedian(values){
-    if(!values.length) return 0;
-    const sorted = values.slice().sort((a, b) => a - b);
-    return sorted[Math.floor(sorted.length / 2)];
+  function logoOnlyBlockSize(width, height){
+    return Math.max(12, Math.round(Math.min(width, height) / 56));
   }
 
-  function sampleLogoOnlyMat(image){
-    const width = image?.width || 0;
-    const height = image?.height || 0;
-    const data = image?.data;
-    if(!width || !height || !data) {
-      return {...LOGO_ONLY_MAT_FALLBACK, luma:logoOnlyLuma(LOGO_ONLY_MAT_FALLBACK.r, LOGO_ONLY_MAT_FALLBACK.g, LOGO_ONLY_MAT_FALLBACK.b), dark:false, count:0};
-    }
-
-    const band = Math.max(3, Math.round(Math.min(width, height) * 0.012));
-    const reds = [];
-    const greens = [];
-    const blues = [];
-    const lumas = [];
-    const consider = (x, y) => {
-      const [r, g, b, a] = logoOnlyPixel(image, x, y);
-      if(a < 16) return;
-      const luma = logoOnlyLuma(r, g, b);
-      const sat = logoOnlySaturation(r, g, b);
-      if(sat > 38 || luma > 92) return;
-      reds.push(r);
-      greens.push(g);
-      blues.push(b);
-      lumas.push(luma);
-    };
-
-    for(let y = 0; y < height; y++){
-      for(let x = 0; x < band; x++) consider(x, y);
-      for(let x = Math.max(band, width - band); x < width; x++) consider(x, y);
-    }
-    for(let x = band; x < width - band; x++){
-      for(let y = 0; y < band; y++) consider(x, y);
-      for(let y = Math.max(band, height - band); y < height; y++) consider(x, y);
-    }
-
-    if(reds.length < 24){
-      return {...LOGO_ONLY_MAT_FALLBACK, luma:logoOnlyLuma(LOGO_ONLY_MAT_FALLBACK.r, LOGO_ONLY_MAT_FALLBACK.g, LOGO_ONLY_MAT_FALLBACK.b), dark:false, count:reds.length};
-    }
-
-    const mat = {
-      r: Math.round(logoOnlyMedian(reds)),
-      g: Math.round(logoOnlyMedian(greens)),
-      b: Math.round(logoOnlyMedian(blues)),
-      luma: logoOnlyMedian(lumas),
-      dark: true,
-      count: reds.length
-    };
-    return mat;
-  }
-
-  function sampleLogoOnlyCornerStrip(image, corner, mat){
+  function logoOnlyBuildCoarseMap(image){
     const width = image.width;
     const height = image.height;
-    const band = Math.max(4, Math.round(Math.min(width, height) * 0.018));
-    const spanX = Math.max(band, Math.round(width * 0.18));
-    const spanY = Math.max(band, Math.round(height * 0.18));
-    const x0 = corner === "tr" || corner === "br" ? width - spanX : 0;
-    const x1 = corner === "tr" || corner === "br" ? width : spanX;
-    const y0 = corner === "bl" || corner === "br" ? height - spanY : 0;
-    const y1 = corner === "bl" || corner === "br" ? height : spanY;
-    const reds = [];
-    const greens = [];
-    const blues = [];
-    const lumas = [];
-    const grads = [];
-    let cardish = 0;
-    let total = 0;
+    const block = logoOnlyBlockSize(width, height);
+    const cols = Math.max(1, Math.ceil(width / block));
+    const rows = Math.max(1, Math.ceil(height / block));
+    const count = rows * cols;
+    const r = new Float32Array(count);
+    const g = new Float32Array(count);
+    const b = new Float32Array(count);
+    const luma = new Float32Array(count);
+    const sat = new Float32Array(count);
 
-    const inOuterStrip = (x, y) => {
-      const nearVertical = corner === "tl" || corner === "bl" ? x < band : x >= width - band;
-      const nearHorizontal = corner === "tl" || corner === "tr" ? y < band : y >= height - band;
-      return nearVertical || nearHorizontal;
-    };
-
-    for(let y = y0; y < y1; y++){
-      for(let x = x0; x < x1; x++){
-        if(!inOuterStrip(x, y)) continue;
-        const [r, g, b] = logoOnlyPixel(image, x, y);
-        const luma = logoOnlyLuma(r, g, b);
-        const sat = logoOnlySaturation(r, g, b);
-        total++;
-        reds.push(r);
-        greens.push(g);
-        blues.push(b);
-        lumas.push(luma);
-        if(x > 0 && y > 0 && x < width - 1 && y < height - 1){
-          const [r1, g1, b1] = logoOnlyPixel(image, x + 1, y);
-          const [r0, g0, b0] = logoOnlyPixel(image, x - 1, y);
-          const [r2, g2, b2] = logoOnlyPixel(image, x, y + 1);
-          const [r3, g3, b3] = logoOnlyPixel(image, x, y - 1);
-          const gx = logoOnlyLuma(r1, g1, b1) - logoOnlyLuma(r0, g0, b0);
-          const gy = logoOnlyLuma(r2, g2, b2) - logoOnlyLuma(r3, g3, b3);
-          grads.push(Math.sqrt(gx * gx + gy * gy));
+    for(let by = 0; by < rows; by++){
+      for(let bx = 0; bx < cols; bx++){
+        const x0 = bx * block;
+        const y0 = by * block;
+        const x1 = Math.min(width, x0 + block);
+        const y1 = Math.min(height, y0 + block);
+        let sr = 0, sg = 0, sb = 0, n = 0;
+        for(let y = y0; y < y1; y++){
+          for(let x = x0; x < x1; x++){
+            const [pr, pg, pb, pa] = logoOnlyPixel(image, x, y);
+            if(pa < 16) continue;
+            sr += pr; sg += pg; sb += pb; n++;
+          }
         }
-        const dist = logoOnlyColorDistance(r, g, b, mat);
-        if(sat > 42 || luma > Math.max(88, mat.luma + 36) || dist > 46) cardish++;
+        const idx = by * cols + bx;
+        if(!n){
+          r[idx] = 0; g[idx] = 0; b[idx] = 0; luma[idx] = 0; sat[idx] = 0;
+        }else{
+          r[idx] = sr / n; g[idx] = sg / n; b[idx] = sb / n;
+          luma[idx] = logoOnlyLuma(r[idx], g[idx], b[idx]);
+          sat[idx] = logoOnlySaturation(r[idx], g[idx], b[idx]);
+        }
       }
     }
 
-    const local = {
-      r: reds.length ? Math.round(logoOnlyMedian(reds)) : mat.r,
-      g: greens.length ? Math.round(logoOnlyMedian(greens)) : mat.g,
-      b: blues.length ? Math.round(logoOnlyMedian(blues)) : mat.b,
-      luma: lumas.length ? logoOnlyMedian(lumas) : mat.luma,
-      sat: reds.length ? logoOnlySaturation(logoOnlyMedian(reds), logoOnlyMedian(greens), logoOnlyMedian(blues)) : 0,
-      gradP90: grads.length ? grads.slice().sort((a, b) => a - b)[Math.floor(grads.length * 0.9)] : 18,
-      cardishRatio: total ? cardish / total : 1,
-      count: total
-    };
-    return local;
-  }
-
-  function logoOnlyPixelOccupied(image, x, y, localMat, globalMat){
-    const [r, g, b] = logoOnlyPixel(image, x, y);
-    const luma = logoOnlyLuma(r, g, b);
-    const sat = logoOnlySaturation(r, g, b);
-    const localDist = logoOnlyColorDistance(r, g, b, localMat);
-    const globalDist = logoOnlyColorDistance(r, g, b, globalMat);
-    const lumaTol = Math.max(20, Math.min(34, 16 + Math.abs(localMat.luma) * 0.18));
-    const colorTol = Math.max(26, Math.min(44, 22 + localMat.sat * 0.4));
-
-    if(sat > 46 && localDist > 18) return true;
-    if(luma > localMat.luma + lumaTol && luma > 54) return true;
-    if(localDist > colorTol) return true;
-    if(globalMat.dark && globalDist > colorTol + 10 && localDist > colorTol * 0.72 && luma > globalMat.luma + 18) return true;
-
-    if(x > 0 && y > 0 && x < image.width - 1 && y < image.height - 1){
-      const [r1, g1, b1] = logoOnlyPixel(image, x + 1, y);
-      const [r0, g0, b0] = logoOnlyPixel(image, x - 1, y);
-      const [r2, g2, b2] = logoOnlyPixel(image, x, y + 1);
-      const [r3, g3, b3] = logoOnlyPixel(image, x, y - 1);
-      const gx = logoOnlyLuma(r1, g1, b1) - logoOnlyLuma(r0, g0, b0);
-      const gy = logoOnlyLuma(r2, g2, b2) - logoOnlyLuma(r3, g3, b3);
-      const grad = Math.sqrt(gx * gx + gy * gy);
-      const edgeCut = Math.max(38, (localMat.gradP90 || 18) * 1.85 + 16);
-      if(grad > edgeCut && (localDist > 14 || sat > 28 || Math.abs(luma - localMat.luma) > 16)) return true;
+    const mag = new Float32Array(count);
+    const step = new Float32Array(count);
+    const satRange = new Float32Array(count);
+    for(let by = 0; by < rows; by++){
+      for(let bx = 0; bx < cols; bx++){
+        const idx = by * cols + bx;
+        const left = bx > 0 ? idx - 1 : idx;
+        const right = bx < cols - 1 ? idx + 1 : idx;
+        const up = by > 0 ? idx - cols : idx;
+        const down = by < rows - 1 ? idx + cols : idx;
+        const gx = (luma[right] - luma[left]) * 0.5;
+        const gy = (luma[down] - luma[up]) * 0.5;
+        mag[idx] = Math.sqrt(gx * gx + gy * gy);
+        let maxStep = 0;
+        const consider = other => {
+          const d = logoOnlyColorDistance(r[idx], g[idx], b[idx], {r:r[other], g:g[other], b:b[other]});
+          if(d > maxStep) maxStep = d;
+        };
+        if(bx > 0) consider(idx - 1);
+        if(bx < cols - 1) consider(idx + 1);
+        if(by > 0) consider(idx - cols);
+        if(by < rows - 1) consider(idx + cols);
+        step[idx] = maxStep;
+        let range = 0;
+        for(let oy = -1; oy <= 1; oy++){
+          for(let ox = -1; ox <= 1; ox++){
+            const nx = bx + ox;
+            const ny = by + oy;
+            if(nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+            range = Math.max(range, Math.abs(sat[ny * cols + nx] - sat[idx]));
+          }
+        }
+        satRange[idx] = range;
+      }
     }
-    return false;
+
+    return {block, cols, rows, r, g, b, luma, sat, mag, step, satRange};
   }
 
-  function evaluateLogoOnlyCorner(image, metrics, corner, globalMat){
+  function logoOnlyDilateMask(mask, cols, rows, radius){
+    let current = mask;
+    for(let pass = 0; pass < radius; pass++){
+      const next = new Uint8Array(current.length);
+      for(let y = 0; y < rows; y++){
+        for(let x = 0; x < cols; x++){
+          if(!current[y * cols + x]) continue;
+          for(let oy = -1; oy <= 1; oy++){
+            for(let ox = -1; ox <= 1; ox++){
+              const nx = x + ox;
+              const ny = y + oy;
+              if(nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+              next[ny * cols + nx] = 1;
+            }
+          }
+        }
+      }
+      current = next;
+    }
+    return current;
+  }
+
+  function logoOnlyErodeMask(mask, cols, rows, radius){
+    let current = mask;
+    for(let pass = 0; pass < radius; pass++){
+      const next = new Uint8Array(current.length);
+      for(let y = 0; y < rows; y++){
+        for(let x = 0; x < cols; x++){
+          let keep = 1;
+          for(let oy = -1; oy <= 1 && keep; oy++){
+            for(let ox = -1; ox <= 1; ox++){
+              const nx = x + ox;
+              const ny = y + oy;
+              if(nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+              if(!current[ny * cols + nx]){
+                keep = 0;
+                break;
+              }
+            }
+          }
+          next[y * cols + x] = keep;
+        }
+      }
+      current = next;
+    }
+    return current;
+  }
+
+  function logoOnlySegmentBackground(coarse){
+    const {cols, rows, r, g, b, mag, step, satRange} = coarse;
+    const count = rows * cols;
+    const smooth = new Uint8Array(count);
+    for(let i = 0; i < count; i++){
+      if(mag[i] < 13.5 && satRange[i] < 14 && step[i] < 52) smooth[i] = 1;
+    }
+
+    const background = new Uint8Array(count);
+    const queue = new Int32Array(count);
+    let head = 0;
+    let tail = 0;
+    const seed = idx => {
+      if(!smooth[idx] || background[idx]) return;
+      background[idx] = 1;
+      queue[tail++] = idx;
+    };
+    for(let x = 0; x < cols; x++){
+      seed(x);
+      seed((rows - 1) * cols + x);
+    }
+    for(let y = 0; y < rows; y++){
+      seed(y * cols);
+      seed(y * cols + cols - 1);
+    }
+
+    while(head < tail){
+      const idx = queue[head++];
+      const x = idx % cols;
+      const y = (idx - x) / cols;
+      const neighbors = [];
+      if(x > 0) neighbors.push(idx - 1);
+      if(x < cols - 1) neighbors.push(idx + 1);
+      if(y > 0) neighbors.push(idx - cols);
+      if(y < rows - 1) neighbors.push(idx + cols);
+      for(const next of neighbors){
+        if(background[next] || !smooth[next]) continue;
+        const dist = logoOnlyColorDistance(r[idx], g[idx], b[idx], {r:r[next], g:g[next], b:b[next]});
+        if(dist > 48) continue;
+        background[next] = 1;
+        queue[tail++] = next;
+      }
+    }
+
+    const closed = logoOnlyErodeMask(logoOnlyDilateMask(background, cols, rows, 1), cols, rows, 1);
+    const foreground = logoOnlyDilateMask((() => {
+      const inv = new Uint8Array(count);
+      for(let i = 0; i < count; i++) inv[i] = closed[i] ? 0 : 1;
+      return inv;
+    })(), cols, rows, 1);
+
+    return {background: closed, foreground, smooth};
+  }
+
+  function logoOnlyCornerBackgroundFraction(background, cols, rows, corner){
+    const spanX = Math.max(2, Math.round(cols * 0.22));
+    const spanY = Math.max(2, Math.round(rows * 0.22));
+    const x0 = corner === "tr" || corner === "br" ? cols - spanX : 0;
+    const y0 = corner === "bl" || corner === "br" ? rows - spanY : 0;
+    let bg = 0;
+    let total = 0;
+    for(let y = y0; y < y0 + spanY; y++){
+      for(let x = x0; x < x0 + spanX; x++){
+        total++;
+        if(background[y * cols + x]) bg++;
+      }
+    }
+    return total ? bg / total : 0;
+  }
+
+  function evaluateLogoOnlyCorner(image, metrics, corner, scene){
     const box = logoOnlyCornerBox(image.width, image.height, metrics, corner);
-    const pad = Math.max(18, Math.round(Math.max(metrics.targetWidth, metrics.targetHeight) * 0.18));
+    const pad = Math.max(18, Math.round(Math.max(metrics.targetWidth, metrics.targetHeight) * 0.20));
     const x0 = Math.max(0, box.x - pad);
     const y0 = Math.max(0, box.y - pad);
     const x1 = Math.min(image.width, box.x + box.width + pad);
     const y1 = Math.min(image.height, box.y + box.height + pad);
-    const local = sampleLogoOnlyCornerStrip(image, corner, globalMat);
-    const darkCorner = local.luma <= 84 && local.sat <= 42 && local.cardishRatio <= 0.18;
-    if(!darkCorner){
-      return {corner, box, pad, pass:false, score:0, occupiedRatio:1, local};
-    }
-
-    const width = x1 - x0;
-    const height = y1 - y0;
-    const occupied = new Uint8Array(Math.max(0, width * height));
-    let occupiedCount = 0;
-    let deviation = 0;
+    const {block, cols, rows, foreground, background} = scene;
+    const bx0 = Math.max(0, Math.floor(x0 / block));
+    const by0 = Math.max(0, Math.floor(y0 / block));
+    const bx1 = Math.min(cols - 1, Math.floor((x1 - 1) / block));
+    const by1 = Math.min(rows - 1, Math.floor((y1 - 1) / block));
+    let occupied = 0;
     let total = 0;
-
-    for(let y = y0; y < y1; y++){
-      for(let x = x0; x < x1; x++){
-        const idx = (y - y0) * width + (x - x0);
-        const [r, g, b] = logoOnlyPixel(image, x, y);
-        deviation += logoOnlyColorDistance(r, g, b, local);
+    for(let by = by0; by <= by1; by++){
+      for(let bx = bx0; bx <= bx1; bx++){
         total++;
-        if(logoOnlyPixelOccupied(image, x, y, local, globalMat)) occupied[idx] = 1;
+        if(foreground[by * cols + bx]) occupied++;
       }
     }
-
-    const dilated = new Uint8Array(occupied.length);
-    for(let y = 0; y < height; y++){
-      for(let x = 0; x < width; x++){
-        if(!occupied[y * width + x]) continue;
-        for(let oy = -2; oy <= 2; oy++){
-          for(let ox = -2; ox <= 2; ox++){
-            const nx = x + ox;
-            const ny = y + oy;
-            if(nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
-            dilated[ny * width + nx] = 1;
-          }
-        }
-      }
-    }
-    for(let i = 0; i < dilated.length; i++) if(dilated[i]) occupiedCount++;
-
-    const occupiedRatio = total ? occupiedCount / total : 1;
-    const meanDeviation = total ? deviation / total : 255;
-    const pass = occupiedRatio <= 0.0035;
-    const score = (1 - occupiedRatio) * 100 - meanDeviation;
-    return {corner, box, pad, pass, score, occupiedRatio, meanDeviation, local};
+    const occupiedRatio = total ? occupied / total : 1;
+    const backgroundFraction = logoOnlyCornerBackgroundFraction(background, cols, rows, corner);
+    const pass = occupiedRatio <= 0.015 && backgroundFraction >= 0.50;
+    const score = (1 - occupiedRatio) * 100 + backgroundFraction * 20;
+    return {corner, box, pad, pass, score, occupiedRatio, backgroundFraction};
   }
 
   function planLogoOnlyPlacement(image, logo){
     const width = image?.width || 0;
     const height = image?.height || 0;
-    const metrics = logoOnlyLogoMetrics(width, height, logo);
-    const mat = sampleLogoOnlyMat(image);
-    const corners = LOGO_ONLY_CORNER_ORDER.map(corner => evaluateLogoOnlyCorner(image, metrics, corner, mat));
-    const preferred = corners[0];
-    const passing = corners.filter(item => item.pass);
-    let chosen = null;
-    if(preferred?.pass) chosen = preferred;
-    else if(passing.length){
-      chosen = passing.slice().sort((a, b) => b.score - a.score)[0];
+    const empty = {
+      mode: "none",
+      corner: null,
+      x: 0,
+      y: 0,
+      width: 0,
+      height: 0,
+      scale: 1,
+      stripHeight: 0,
+      outputWidth: width,
+      outputHeight: height,
+      corners: []
+    };
+    if(!width || !height || !image?.data) return empty;
+
+    const coarse = logoOnlyBuildCoarseMap(image);
+    const scene = {...coarse, ...logoOnlySegmentBackground(coarse)};
+    const scales = [];
+    for(let scale = 1; scale >= LOGO_ONLY_MIN_SCALE - 1e-9; scale = Math.round((scale - LOGO_ONLY_SCALE_STEP) * 100) / 100){
+      scales.push(scale);
     }
 
-    if(chosen){
+    let chosen = null;
+    let chosenMetrics = null;
+    let chosenCorners = [];
+    for(const scale of scales){
+      const metrics = logoOnlyLogoMetrics(width, height, logo, scale);
+      const corners = LOGO_ONLY_CORNER_ORDER.map(corner => evaluateLogoOnlyCorner(image, metrics, corner, scene));
+      chosenCorners = corners;
+      const passing = corners.filter(item => item.pass);
+      if(!passing.length) continue;
+      passing.sort((a, b) => {
+        if(a.occupiedRatio !== b.occupiedRatio) return a.occupiedRatio - b.occupiedRatio;
+        if(a.backgroundFraction !== b.backgroundFraction) return b.backgroundFraction - a.backgroundFraction;
+        return LOGO_ONLY_CORNER_ORDER.indexOf(a.corner) - LOGO_ONLY_CORNER_ORDER.indexOf(b.corner);
+      });
+      chosen = passing[0];
+      chosenMetrics = metrics;
+      chosenCorners = corners;
+      break;
+    }
+
+    if(chosen && chosenMetrics){
       return {
         mode: "corner",
         corner: chosen.corner,
         x: chosen.box.x,
         y: chosen.box.y,
-        width: metrics.targetWidth,
-        height: metrics.targetHeight,
+        width: chosenMetrics.targetWidth,
+        height: chosenMetrics.targetHeight,
+        scale: chosenMetrics.scale,
         stripHeight: 0,
         outputWidth: width,
         outputHeight: height,
-        mat,
-        corners
+        corners: chosenCorners
       };
     }
 
-    const padY = Math.max(metrics.margin, Math.round(metrics.targetHeight * 0.18));
-    const stripHeight = metrics.targetHeight + padY * 2;
-    const fill = mat.dark ? {r:mat.r, g:mat.g, b:mat.b} : {...LOGO_ONLY_MAT_FALLBACK};
-    const stripBox = logoOnlyCornerBox(width, height, metrics, "tr");
-    return {
-      mode: "margin",
-      corner: "strip",
-      x: stripBox.x,
-      y: height + padY,
-      width: metrics.targetWidth,
-      height: metrics.targetHeight,
-      stripHeight,
-      outputWidth: width,
-      outputHeight: height + stripHeight,
-      mat: fill,
-      corners
-    };
+    return {...empty, corners: chosenCorners};
   }
 
   function isErrorComparisonImageSource(source){
@@ -570,23 +620,12 @@ const LOGO_ONLY_MAT_FALLBACK = Object.freeze({r:0x1a, g:0x1b, b:0x1e});
   function applyAutoLogoOnlyWatermark(canvas, logo){
     const image = readLogoOnlyImageData(canvas);
     const plan = planLogoOnlyPlacement(image, logo);
-    let output = canvas;
-    if(plan.mode === "margin"){
-      output = document.createElement("canvas");
-      output.width = plan.outputWidth;
-      output.height = plan.outputHeight;
-      const outCtx = output.getContext("2d", {alpha:false});
-      if(!outCtx) throw new Error("canvas unavailable");
-      outCtx.fillStyle = `rgb(${plan.mat.r},${plan.mat.g},${plan.mat.b})`;
-      outCtx.fillRect(0, 0, output.width, output.height);
-      outCtx.drawImage(canvas, 0, 0);
-      appContext.drawLogoWatermark(outCtx, output, logo, null, plan);
-    }else{
+    if(plan.mode === "corner"){
       const ctx = canvas.getContext("2d", {alpha:false});
       appContext.drawLogoWatermark(ctx, canvas, logo, null, plan);
     }
-    output.logoOnlyPlacement = plan;
-    return output;
+    canvas.logoOnlyPlacement = plan;
+    return canvas;
   }
 
   async function logoOnlyAutoBoundsForSource(source, logo, maxDim = 1800){
@@ -628,7 +667,7 @@ function logoWatermarkBounds(canvas, logo, position, autoPlacement){
         height: metrics.targetHeight
       };
     }
-    if(autoPlacement && Number.isFinite(autoPlacement.x) && Number.isFinite(autoPlacement.y)){
+    if(autoPlacement && autoPlacement.mode !== "none" && Number.isFinite(autoPlacement.x) && Number.isFinite(autoPlacement.y) && autoPlacement.width > 0 && autoPlacement.height > 0){
       return {
         x: Math.round(autoPlacement.x),
         y: Math.round(autoPlacement.y),
@@ -1425,7 +1464,7 @@ function setupCardImageRecovery(){
     },true);
   }
 
-  Object.assign(appContext,{isNearWhiteBackgroundPixel,createTransparentWatermarkLogo,loadWatermarkLogo,loadWebsiteWatermarkBanner,drawWebsiteWatermarkCta,websiteWatermarkBounds,logoWatermarkBounds,drawWebsiteWatermark,drawLogoWatermark,drawWatermark,shouldApplySoldDownloadWatermark,drawSoldDownloadWatermark,canvasToBlob,loadImageElementFromSource,renderSoldDownloadBlob,renderCardImage,renderWatermarkedImage,rotateCardImageSource,loadImageFromDataUrl,normalizedImageMime,imageExtensionMatchesMime,verifyImageDecodes,validateOwnerImageFile,resizeImageFile,processCardImageUrl,applyWatermarkToCardImageSource,applyWebsiteWatermarkToCardImageSource,applyLogoWatermarkToCardImageSource,applyWatermarkStyleToCardImageSource,renderLogoOnlyDownloadBlob,watermarkImageUrl,applyPsaPrivacyMaskToCardImageSource,isPendingCardImage,dataUrlToImageBlob,cardStorageExtensionForMime,watermarkRenderStyle,watermarkStyleToSave,watermarkModeForSavedPhoto,watermarkChoiceLabel,normalizeWatermarkMode,uploadPendingCardImage,removeCardStoragePaths,cardStoragePathFromUrl,prepareCardImagesForStorage,cleanupRemovedCardStorageImages,cardImageStorageErrorText,setupCardImageRecovery,planLogoOnlyPlacement,sampleLogoOnlyMat,isErrorComparisonImageSource,shouldSkipLogoOnlyDownload,applyAutoLogoOnlyWatermark,logoOnlyAutoBoundsForSource,logoOnlyLogoMetrics});
+  Object.assign(appContext,{isNearWhiteBackgroundPixel,createTransparentWatermarkLogo,loadWatermarkLogo,loadWebsiteWatermarkBanner,drawWebsiteWatermarkCta,websiteWatermarkBounds,logoWatermarkBounds,drawWebsiteWatermark,drawLogoWatermark,drawWatermark,shouldApplySoldDownloadWatermark,drawSoldDownloadWatermark,canvasToBlob,loadImageElementFromSource,renderSoldDownloadBlob,renderCardImage,renderWatermarkedImage,rotateCardImageSource,loadImageFromDataUrl,normalizedImageMime,imageExtensionMatchesMime,verifyImageDecodes,validateOwnerImageFile,resizeImageFile,processCardImageUrl,applyWatermarkToCardImageSource,applyWebsiteWatermarkToCardImageSource,applyLogoWatermarkToCardImageSource,applyWatermarkStyleToCardImageSource,renderLogoOnlyDownloadBlob,watermarkImageUrl,applyPsaPrivacyMaskToCardImageSource,isPendingCardImage,dataUrlToImageBlob,cardStorageExtensionForMime,watermarkRenderStyle,watermarkStyleToSave,watermarkModeForSavedPhoto,watermarkChoiceLabel,normalizeWatermarkMode,uploadPendingCardImage,removeCardStoragePaths,cardStoragePathFromUrl,prepareCardImagesForStorage,cleanupRemovedCardStorageImages,cardImageStorageErrorText,setupCardImageRecovery,planLogoOnlyPlacement,isErrorComparisonImageSource,shouldSkipLogoOnlyDownload,applyAutoLogoOnlyWatermark,logoOnlyAutoBoundsForSource,logoOnlyLogoMetrics});
 }
 
 /** State and event initialization; called in preserved startup order. */
