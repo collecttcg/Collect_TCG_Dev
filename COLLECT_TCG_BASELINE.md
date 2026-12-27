@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `f5c95741c510bc7184d6bd789d68d7a4f392126f`.
-- Production latest non-baseline commit: `4880daec6be0609eb4131a1ae4416962ddfd6a76`.
-- Production rollback ref: `4880daec6be0609eb4131a1ae4416962ddfd6a76`.
-- Latest local release manifest: [`2026-12-27-v02`](release-manifests/2026-12-27-v02.txt) from `52c61974c1c89199bd88013b6055352159b769f8`.
-- Latest local change: `ac4447c0630705951c37ec04e6ad7650b49c386a` · Place Logo only watermarks in open corners without extending the canvas.
+- Development latest non-baseline commit: `5472fc30f0ff40fba62350a59e20337c13d808da`.
+- Production latest non-baseline commit: `2f735dd04cd2d6ec2f34fe2d57d0a34014f11211`.
+- Production rollback ref: `2f735dd04cd2d6ec2f34fe2d57d0a34014f11211`.
+- Latest local release manifest: [`2026-12-27-v03`](release-manifests/2026-12-27-v03.txt) from `f5c95741c510bc7184d6bd789d68d7a4f392126f`.
+- Latest local change: `5472fc30f0ff40fba62350a59e20337c13d808da` · Development 2026-12-27-v03: record package validation.
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
