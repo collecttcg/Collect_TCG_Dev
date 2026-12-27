@@ -1,0 +1,13 @@
+Version: 2026-12-27-v01
+Previous version: 2026-12-26-v02
+Source commit: 4aad8ebea9dfa451bf134e4e1ec90b7822d6afed
+Purpose: Add the Logo only watermark option in the card photo editor and make eBay generator image downloads apply the Collect TCG logo only from the clean original.
+Full ZIP: Collect-TCG-Dev-2026-12-27-v01-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-12-26-v02-to-2026-12-27-v01-patch.zip
+Changed files: Photo editor and bulk watermark controls, watermark renderer, card image variant style mapping, eBay generator ZIP downloads, cache-busting imports, sw.js cache key, generated card page script refs, watermark/eBay tests, release workflow, SQL constraint migration, and baseline.
+SQL required: Yes. Shared constraint card_image_variants_watermark_style_check must allow logo in addition to null, full and website. Migration file migrations/2026/2026-12-27-v01-CARD-IMAGE-WATERMARK-LOGO.sql. Not applied by this workflow.
+Validation: npm run validate, owner/eBay/Facebook/private-listing/SEO fixtures, synthetic Chromium watermark renders, full and patch ZIP integrity.
+Validation limitations: Synthetic images only. Live owner session, native Safari, and Production were not exercised. Logo-only saves on the live shared database wait for the SQL constraint update.
+
+472aa7cb648682118a38bfd82d97683d441b30bdd2b385554eaf2b1763c91555  release/Collect-TCG-Dev-2026-12-27-v01-full.zip
+991cb40c095925414e8e540f6d3dbe99c70abd9b0abc090b8addb7af6b746280  release/Collect-TCG-Dev-2026-12-26-v02-to-2026-12-27-v01-patch.zip
