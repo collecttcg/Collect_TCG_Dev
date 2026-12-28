@@ -13349,8 +13349,14 @@ html{
     height:calc(100dvh - 150px - var(--safe-top) - var(--safe-bottom)) !important;
   }
 
-  .pill-filter-summary:not([hidden]){
-    top:calc(var(--mobile-header-h) + var(--safe-top)) !important;
+  /* Active filters stay in document flow above the card grid.
+     A sticky-era header offset on this relatively positioned bar shifted
+     it down over the first listings and left an empty gap underneath
+     the Inventory / Sold controls. */
+  .pill-filter-summary:not([hidden]),
+  .active-filter-result-bridge:not([hidden]){
+    position:relative !important;
+    top:auto !important;
   }
 
   .sticky-mobile-results-bar{
