@@ -1,0 +1,13 @@
+Version: 2026-12-28-v02
+Previous version: 2026-12-28-v01
+Source commit: 598fbc1943ce76d184d82c7b14ebc6a4fc869bee
+Purpose: Add Collectibles as a fourth listing type using format Collectible and public grading jsonb metadata, with Inventory/Sold filters, type-aware Add/Edit, tiles, details, SEO and eBay generation.
+Full ZIP: Collect-TCG-Dev-2026-12-28-v02-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-12-28-v01-to-2026-12-28-v02-patch.zip
+Changed files: Collectible helpers, catalogue persistence, filters, tiles, details, Add/Edit form, eBay/SEO generators, cache-busting CSS/JS imports, sw.js cache key, generated card page asset refs, release workflow, and baseline.
+SQL required: No.
+Validation: npm run validate, owner/eBay/Facebook/private-listing/SEO fixtures, Chromium Collectibles checks at 390 and 1280, full and patch ZIP integrity.
+Validation limitations: Live owner session, native Safari, and Production were not exercised.
+
+04590b5ba4c8daf749a4a7fafbac7757400135fa32ad980c92b9f2cf527b7e8f  release/Collect-TCG-Dev-2026-12-28-v02-full.zip
+ff6922f26d55eb0de1c74399f05af672c4f037b72658d19d2ca165cc019be645  release/Collect-TCG-Dev-2026-12-28-v01-to-2026-12-28-v02-patch.zip
