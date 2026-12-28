@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `598fbc1943ce76d184d82c7b14ebc6a4fc869bee`.
+- Development latest non-baseline commit: `894ef809c64163ffd78d9163950c04b9c13d179f`.
 - Production latest non-baseline commit: `3429430169de6bfd8c96e17cd951f7eef7817e88`.
 - Production rollback ref: `3429430169de6bfd8c96e17cd951f7eef7817e88`.
-- Latest local release manifest: [`2026-12-28-v01`](release-manifests/2026-12-28-v01.txt) from `60dbb2a65f74e1aed58ca38aa68787f1df9ece6e`.
-- Latest local change: `490f1d577f11b04da8689ceac5c4f836830309fd` · Add Collectibles as a fourth listing type on Development.
+- Latest local release manifest: [`2026-12-28-v02`](release-manifests/2026-12-28-v02.txt) from `598fbc1943ce76d184d82c7b14ebc6a4fc869bee`.
+- Latest local change: `894ef809c64163ffd78d9163950c04b9c13d179f` · Development 2026-12-28-v02: record package validation.
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
