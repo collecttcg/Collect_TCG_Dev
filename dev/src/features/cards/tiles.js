@@ -27,7 +27,7 @@ function cardTileHTML(c, renderIndex=999){
     const grades = appContext.validGradingEntries(c);
     const baseGradeText = grades.length
       ? appContext.gradingSummaryLabel(c)
-      : (format === "Sealed" ? "Sealed" : (appContext.rawConditionShortLabel(c.condition) || "—"));
+      : (format === "Sealed" ? "Sealed" : (format === "Collectible" ? (appContext.rawConditionShortLabel(c.condition) || "Collectible") : (appContext.rawConditionShortLabel(c.condition) || "—")));
     const firstGradePop=appContext.gradingPopSummaryLabel(c);
     const gradeText=firstGradePop ? `${baseGradeText} · ${firstGradePop}` : baseGradeText;
 
@@ -37,7 +37,9 @@ function cardTileHTML(c, renderIndex=999){
           : baseGradeText)
       : (format === "Sealed"
           ? "Sealed"
-          : (appContext.rawConditionFilterLabel(c.condition) || gradeText));
+          : (format === "Collectible"
+              ? (appContext.rawConditionFilterLabel(c.condition) || "Collectible")
+              : (appContext.rawConditionFilterLabel(c.condition) || gradeText)));
 
     const seriesText = appContext.normalizeStoredLabel(c.series || "");
     return `
@@ -93,7 +95,14 @@ function cardTileHTML(c, renderIndex=999){
               </div>
             </div>
             <div class="clean-card-reference-toggle-row">
-              ${(c.card_code || c.year) ? `<div class="clean-card-reference">${c.card_code ? `<span>${appContext.escapeHtml(c.card_code)}</span>` : ""}${c.card_code && c.year ? `<span class="clean-card-reference-dot">·</span>` : ""}${c.year ? `<span>${appContext.escapeHtml(c.year)}</span>` : ""}</div>` : `<span class="clean-card-reference-spacer" aria-hidden="true"></span>`}
+              ${(() => {
+                const subtitle = format === "Collectible" && appContext.collectibleTileSubtitle
+                  ? appContext.collectibleTileSubtitle(c)
+                  : [c.card_code, c.year].filter(Boolean).join(" · ");
+                if(!subtitle) return `<span class="clean-card-reference-spacer" aria-hidden="true"></span>`;
+                const parts=subtitle.split(" · ");
+                return `<div class="clean-card-reference">${parts.map((part,index)=>`${index?`<span class="clean-card-reference-dot">·</span>`:""}<span>${appContext.escapeHtml(part)}</span>`).join("")}</div>`;
+              })()}
               <button type="button"
                       class="card-overview-pill-toggle"
                       data-card-pill-toggle
@@ -105,7 +114,7 @@ function cardTileHTML(c, renderIndex=999){
             ${appContext.normalizeFilterValue(c.availability) === "sold" && c.sold_at ? `<div class="sold-archive-date">Sold ${appContext.escapeHtml(appContext.formatSoldDate(c.sold_at))}</div>` : ""}
             <div class="clean-card-subrow clean-all-pills card-overview-collapsible-pills" hidden>
               ${c.game ? `<button type="button" class="clean-meta-pill clean-game-pill filter-pill-btn ${appContext.selectedSetMatches(appContext.pillFilterState.game, c.game) && appContext.pillFilterState.game.size ? "pill-selected" : ""}" data-pill-filter="game" data-pill-value="${appContext.escapeHtml(String(c.game))}" title="Filter by ${appContext.escapeHtml(String(c.game))}">${appContext.escapeHtml(String(c.game))}</button>` : ""}
-              ${(grades.length || format === "Raw" || format === "Sealed")
+              ${(grades.length || format === "Raw" || format === "Sealed" || format === "Collectible")
                 ? `<button type="button" class="clean-grade-badge filter-pill-btn ${appContext.pillFilterState.grade.size && appContext.selectedSetMatches(appContext.pillFilterState.grade,gradeFilterText) ? "pill-selected" : ""}" data-pill-filter="grade" data-pill-value="${appContext.escapeHtml(gradeFilterText)}" title="Filter by ${appContext.escapeHtml(gradeFilterText)}">${appContext.escapeHtml(gradeText)}</button>`
                 : `<span class="clean-grade-badge">${appContext.escapeHtml(gradeText)}</span>`}
               ${c.availability ? `<button type="button" class="clean-meta-pill clean-availability-pill filter-pill-btn ${appContext.selectedSetMatches(appContext.pillFilterState.availability, c.availability) && appContext.pillFilterState.availability.size ? "pill-selected" : ""}" data-pill-filter="availability" data-pill-value="${appContext.escapeHtml(appContext.canonicalAvailability(c.availability))}" title="Filter by ${appContext.escapeHtml(appContext.canonicalAvailability(c.availability))}">${appContext.escapeHtml(appContext.canonicalAvailability(c.availability))}</button>` : ""}

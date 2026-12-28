@@ -1,11 +1,11 @@
 import { createInventoryPagination, fullRowPageSize } from './pagination.js?v=2026-11-30-v02';
-import { registerInventoryShell } from './page-shell.js?v=2026-12-22-v01';
+import { registerInventoryShell } from './page-shell.js?v=2026-12-28-v02';
 /** 2026-09-29-v09: inventory interaction controller. */
 export function register(appContext){
   registerInventoryShell(appContext);
 
   function normalizeInventoryQuickFilter(value){
-    return ["all","new","graded","raw","sealed","championship","ebay","vintage","trending"].includes(value) ? value : "all";
+    return ["all","new","graded","raw","sealed","collectible","championship","ebay","vintage","trending"].includes(value) ? value : "all";
   }
 
   async function loadFacebookListingIds(){
@@ -177,7 +177,7 @@ function renderInventoryPage(scope = "inventory"){
       const allTile=`
         <button type="button" class="inventory-game-tile ${allActive ? "active" : ""}" data-inventory-game-family="all" aria-pressed="${allActive ? "true" : "false"}">
           <span class="inventory-game-art inventory-game-art-all" aria-hidden="true"><span>ALL</span></span>
-          <span class="inventory-game-tile-copy"><strong>All ${browserLabel}</strong><small>${scopedCards.length.toLocaleString()} ${scopedCards.length===1?"card":"cards"}</small></span>
+          <span class="inventory-game-tile-copy"><strong>All ${browserLabel}</strong><small>${scopedCards.length.toLocaleString()} ${scopedCards.length===1?"item":"items"}</small></span>
         </button>`;
 
       const familyTiles=families.map(family=>{
@@ -193,7 +193,7 @@ function renderInventoryPage(scope = "inventory"){
                 ? `<img src="${appContext.escapeHtml(image)}" alt="" loading="lazy" decoding="async">`
                 : `<span>${appContext.escapeHtml(family.label.slice(0,3).toUpperCase())}</span>`)}
             </span>
-            <span class="inventory-game-tile-copy"><strong>${appContext.escapeHtml(family.label)}</strong><small>${family.cards.length.toLocaleString()} ${family.cards.length===1?"card":"cards"}</small></span>
+            <span class="inventory-game-tile-copy"><strong>${appContext.escapeHtml(family.label)}</strong><small>${family.cards.length.toLocaleString()} ${family.cards.length===1?"item":"items"}</small></span>
           </button>`;
       }).join("");
 
@@ -1885,6 +1885,7 @@ function renderInventoryPage(scope = "inventory"){
           graded:"Slabs",
           raw:"Raw",
           sealed:"Sealed",
+          collectible:"Collectibles",
           championship:"Championship",
           ebay:"Listed on eBay",
           vintage:"Vintage",

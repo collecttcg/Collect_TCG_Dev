@@ -16,6 +16,7 @@ function syncQuickFilterUI(){
         graded:"Slabs",
         raw:"Raw",
         sealed:"Sealed",
+        collectible:"Collectibles",
         championship:"Championship",
         ebay:"Listed on eBay",
         vintage:"Vintage",
@@ -32,6 +33,7 @@ function inventoryQuickFiltersHTML(){
       ["graded","Slabs","Slabs"],
       ["raw","Raw","Raw"],
       ["sealed","Sealed","Sealed"],
+      ["collectible","Collectibles","Collectibles"],
       ["ebay","Listed on eBay","Listed on eBay"],
       ["vintage","Vintage","Vintage"],
       ["trending","🔥 Trending","Trending"],
@@ -184,7 +186,7 @@ function inventoryPageHTML(scopeMeta,scope){
                  id="mobileInventorySearch"
                  maxlength="100"
                  autocomplete="off"
-                 placeholder="Search cards…"
+                   placeholder="Search inventory.."
                  aria-autocomplete="list"
                  aria-controls="mobileSearchSuggestions">
           <button type="button" class="mobile-inventory-search-clear" id="mobileInventorySearchClear" aria-label="Clear search" hidden>×</button>
@@ -309,10 +311,10 @@ function inventoryPageHTML(scopeMeta,scope){
           ${!isCollection ? `
             <label class="mobile-cards-per-page-control" for="mobileListingPerPageSelect">
               <span>
-                <strong>Cards per page</strong>
+                <strong>Items per page</strong>
                 <small>Choose how many listings to load on each page</small>
               </span>
-              <select id="mobileListingPerPageSelect" aria-label="Cards per page">
+              <select id="mobileListingPerPageSelect" aria-label="Items per page">
                 ${appContext.LISTING_PER_PAGE_OPTIONS.map(value=>`
                   <option value="${value}" ${appContext.listingPerPage===value?"selected":""}>${value}</option>
                 `).join("")}
@@ -361,7 +363,7 @@ function inventoryPageHTML(scopeMeta,scope){
       <div class="sticky-mobile-results-bar" id="stickyMobileResultsBar" aria-label="Results controls">
         <div class="sticky-mobile-results-count">
           <strong id="stickyMobileResultCount">Loading listings…</strong>
-          <span id="stickyMobileResultLabel" hidden>Cards</span>
+          <span id="stickyMobileResultLabel" hidden>Items</span>
         </div>
 
         <button type="button" class="sticky-mobile-results-action" id="stickyMobileSortBtn" aria-expanded="false">
@@ -415,7 +417,14 @@ function inventoryFilterOptions(scopedCards){
       ? ["Sealed"]
       : [];
 
-    const gradeOptions=[...slabGradeOptions,...rawConditionOptions,...sealedOptions];
+    const collectibleConditionOptions=rawConditionOrder.filter(label=>
+      scopedCards.some(card=>
+        appContext.effectiveFormat(card)==="Collectible" &&
+        (appContext.CONDITION_LABEL[card.condition]||card.condition||"")===label
+      )
+    );
+
+    const gradeOptions=[...slabGradeOptions,...rawConditionOptions,...collectibleConditionOptions.filter(label=>!rawConditionOptions.includes(label)),...sealedOptions];
 
     // Grade shortcuts are grouped logically instead of mixing slab grades
     // with raw conditions. Order:
@@ -451,6 +460,7 @@ function inventoryFilterOptions(scopedCards){
     const shortcutValues=[
       ...slabShortcutValues,
       ...rawConditionOptions,
+      ...collectibleConditionOptions.filter(label=>!rawConditionOptions.includes(label)),
       ...sealedOptions
     ].filter(value=>appContext.normalizeFilterValue(value)!=="not applicable").slice(0,10);
 

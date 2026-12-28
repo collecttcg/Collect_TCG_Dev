@@ -10599,6 +10599,20 @@ body.light-mode .desktop-listing-currency-control select{
     line-height:1 !important;
   }
 
+  .collectible-spec-row{
+    align-items:end;
+    margin-bottom:8px;
+  }
+  .collectible-spec-remove{
+    margin-bottom:2px;
+  }
+  .collectible-fields[hidden],
+  .grading-section[hidden],
+  #addGradingHeading[hidden],
+  #editGradingHeading[hidden]{
+    display:none !important;
+  }
+
   #invGrid.grid:not(.compact-list) .new-card-badge{
     min-height:0 !important;
     padding:4px 7px !important;

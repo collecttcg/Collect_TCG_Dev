@@ -66,6 +66,27 @@ function overviewRawConditionOverlayHTML(card){
     </button>`;
   }
 
+function overviewCollectibleConditionOverlayHTML(card){
+    if(!card || appContext.normalizeFilterValue(appContext.effectiveFormat(card))!=="collectible") return "";
+
+    const badge=appContext.collectibleTileBadge
+      ? appContext.collectibleTileBadge(card, appContext.rawConditionShortLabel(card.condition))
+      : {primary: appContext.rawConditionShortLabel(card.condition) || "COLLECTIBLE", secondary: appContext.rawConditionShortLabel(card.condition) ? "COLLECTIBLE" : ""};
+    const filterValue=appContext.rawConditionFilterLabel(card.condition) || "Collectible";
+    const status=appContext.normalizeFilterValue(card.availability||"Available");
+    const avoidStatusCorner=status==="sold" || status==="reserved";
+
+    return `<button type="button"
+                    class="overview-grade-overlay condition-filter-btn filter-pill-btn ${avoidStatusCorner?"overview-grade-overlay-right":""} ${appContext.pillFilterState.grade.size && appContext.selectedSetMatches(appContext.pillFilterState.grade,filterValue) ? "pill-selected" : ""}"
+                    data-pill-filter="grade"
+                    data-pill-value="${appContext.escapeHtml(filterValue)}"
+                    title="Filter by ${appContext.escapeHtml(filterValue)}"
+                    aria-label="${appContext.escapeHtml(`Filter by collectible ${filterValue}`)}">
+      <strong>${appContext.escapeHtml(badge.primary)}</strong>
+      ${badge.secondary ? `<small>${appContext.escapeHtml(badge.secondary)}</small>` : ""}
+    </button>`;
+  }
+
 function overviewSealedConditionOverlayHTML(card){
     if(!card || appContext.normalizeFilterValue(appContext.effectiveFormat(card))!=="sealed") return "";
 
@@ -104,7 +125,8 @@ function cardThumbHTML(c, renderIndex=999){
         ${appContext.overviewGradeOverlayHTML(c)}
         ${appContext.overviewRawConditionOverlayHTML(c)}
         ${appContext.overviewSealedConditionOverlayHTML(c)}
-        ${appContext.isNewCard(c) ? `<span class="new-card-badge ${["graded","raw","sealed"].includes(appContext.normalizeFilterValue(appContext.effectiveFormat(c))) ? "new-card-badge-with-grade" : ""}" aria-label="Recently added">NEW</span>` : ""}
+        ${appContext.overviewCollectibleConditionOverlayHTML(c)}
+        ${appContext.isNewCard(c) ? `<span class="new-card-badge ${["graded","raw","sealed","collectible"].includes(appContext.normalizeFilterValue(appContext.effectiveFormat(c))) ? "new-card-badge-with-grade" : ""}" aria-label="Recently added">NEW</span>` : ""}
         ${appContext.statusCornerHTML(c)}
         <span class="image-count-badge"
               data-listing-image-count
@@ -126,7 +148,7 @@ function cardThumbHTML(c, renderIndex=999){
     return `<div class="thumb-placeholder" style="--stripe:${color}">${initial}</div>`;
   }
 
-  Object.assign(appContext,{getImages,statusCornerHTML,overviewGradeOverlayHTML,overviewRawConditionOverlayHTML,overviewSealedConditionOverlayHTML,cardThumbHTML});
+  Object.assign(appContext,{getImages,statusCornerHTML,overviewGradeOverlayHTML,overviewRawConditionOverlayHTML,overviewSealedConditionOverlayHTML,overviewCollectibleConditionOverlayHTML,cardThumbHTML});
 }
 
 /** State and event initialization; called in preserved startup order. */

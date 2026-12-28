@@ -74,7 +74,7 @@ function listingScopeMeta(scope){
     }
     return {
       title:"Collect TCG Inventory",
-      description:"Browse our current trading card inventory.",
+      description:"Browse our current trading card and collectibles inventory.",
       eyebrow:"Collect. Trade. Connect."
     };
   }
@@ -104,13 +104,16 @@ function cardSearchValues(card){
       .filter(g=>g && g.company)
       .map(g=>`${g.company} ${g.grade ?? ""}`.trim());
     const format=appContext.effectiveFormat(card||{});
-    const condition=format==="Raw"
+    const condition=format==="Raw" || format==="Collectible"
       ? (appContext.CONDITION_LABEL?.[card?.condition] || card?.condition || "")
       : (format==="Sealed" ? "Sealed" : "");
+    const collectibleValues=typeof appContext.collectibleSearchValues==="function" && format==="Collectible"
+      ? appContext.collectibleSearchValues(card)
+      : [];
     return [
       card?.name, card?.card_code, card?.year, card?.series, card?.game,
       card?.set, card?.language, card?.language_details, card?.era, card?.availability, format, condition,
-      ...grades
+      ...grades, ...collectibleValues
     ].filter(v=>v!==null && v!==undefined && String(v).trim()!=="");
   }
 
@@ -213,6 +216,7 @@ function selectedSetMatches(set, values){
   }
 
 function effectiveFormat(c){
+    if(appContext.isCollectibleFormat?.(c?.format)) return "Collectible";
     if(c.format) return c.format;
     if(Array.isArray(c.grading) && c.grading.some(g=>g && g.company)) return "Graded";
     if(c.condition === "SEALED") return "Sealed";
@@ -248,6 +252,10 @@ function cardGradeSortScore(card){
       return Number.isFinite(numeric) ? 100+numeric : 100;
     }
     if(appContext.effectiveFormat(card)==="Sealed") return 90;
+    if(appContext.effectiveFormat(card)==="Collectible"){
+      const rawRank={M:80,NM:75,LP:60,MP:45,HP:30,DMG:10,NA:0};
+      return rawRank[String(card.condition||"").toUpperCase()] ?? 20;
+    }
     const rawRank={M:80,NM:75,LP:60,MP:45,HP:30,DMG:10,NA:0};
     return rawRank[String(card.condition||"").toUpperCase()] ?? 0;
   }
@@ -255,7 +263,7 @@ function cardGradeSortScore(card){
 
 function inventoryAutomaticOrderDescriptor(card){
     const format=appContext.effectiveFormat(card);
-    const formatRank={Graded:0,Raw:1,Sealed:2}[format] ?? 3;
+    const formatRank={Graded:0,Raw:1,Sealed:2,Collectible:3}[format] ?? 4;
 
     if(format==="Graded"){
       const graderPriority=["PSA","BGS","CGC"];
@@ -440,7 +448,7 @@ function getFiltered(){
         });
 
         const format = appContext.effectiveFormat(c);
-        const conditionLabel = format === "Raw"
+        const conditionLabel = format === "Raw" || format === "Collectible"
           ? (appContext.CONDITION_LABEL[c.condition] || c.condition || "")
           : (format === "Sealed" ? "Sealed" : "");
 
@@ -450,7 +458,7 @@ function getFiltered(){
           return appContext.normalizeFilterValue(key) === appContext.normalizeFilterValue(gradeF);
         });
 
-        const conditionShort = format === "Raw" ? appContext.rawConditionShortLabel(c.condition) : "";
+        const conditionShort = format === "Raw" || format === "Collectible" ? appContext.rawConditionShortLabel(c.condition) : "";
 
         if(!hasNormalizedGrade &&
            appContext.normalizeFilterValue(conditionLabel) !== appContext.normalizeFilterValue(gradeF) &&
@@ -474,7 +482,7 @@ function getFiltered(){
         );
 
         const format = appContext.effectiveFormat(c);
-        if(format === "Raw"){
+        if(format === "Raw" || format === "Collectible"){
           const rawCondition = appContext.CONDITION_LABEL[c.condition] || c.condition || "";
           const rawConditionShort = appContext.rawConditionShortLabel(c.condition);
           if(rawCondition) cardGrades.add(rawCondition);
@@ -493,6 +501,7 @@ function getFiltered(){
       if(appContext.activeQuickFilter === "graded" && format !== "Graded") return false;
       if(appContext.activeQuickFilter === "raw" && format !== "Raw") return false;
       if(appContext.activeQuickFilter === "sealed" && format !== "Sealed") return false;
+      if(appContext.activeQuickFilter === "collectible" && format !== "Collectible") return false;
       if(appContext.activeQuickFilter === "championship" && !appContext.isChampionshipSeries(c.series)) return false;
       if(appContext.activeQuickFilter === "ebay" && c.on_ebay !== true) return false;
       if(appContext.activeQuickFilter === "new" && !appContext.isNewCard(c)) return false;

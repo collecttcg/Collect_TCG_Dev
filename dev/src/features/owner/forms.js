@@ -186,17 +186,17 @@ function fieldsTemplate(p){
       </div>
       <div class="owner-editor-section-heading"><span>Basic information</span><small>Identity, game, language and collection details</small></div>
       <div class="field">
-        <label for="${p}Name">Card name</label>
+        <label for="${p}Name" id="${p}NameLabel">Card name</label>
         <input type="text" id="${p}Name" required placeholder="e.g. Charizard ex">
       </div>
-      <div class="field">
+      <div class="field" id="${p}ErrorCardField">
         <label class="psa-image-privacy-toggle" for="${p}PreErrataError">
           <input type="checkbox" id="${p}PreErrataError">
           <span><strong>Error card</strong><small>When checked, the saved card title starts with ERROR. Uncheck to remove the prefix.</small></span>
         </label>
       </div>
       <div class="field-row">
-        <div class="field">
+        <div class="field" id="${p}CardCodeField">
           <label for="${p}CardCode">Card code</label>
           <input type="text" id="${p}CardCode" placeholder="e.g. C01, OP01-001, M-001" autocomplete="off">
         </div>
@@ -274,6 +274,7 @@ function fieldsTemplate(p){
             <option value="Raw">Raw Card</option>
             <option value="Graded">Graded / Slab</option>
             <option value="Sealed">Sealed</option>
+            <option value="Collectible">Collectible</option>
           </select>
         </div>
         <div class="field">
@@ -312,8 +313,34 @@ function fieldsTemplate(p){
         <div class="hint">Choose whether the listed price is negotiable or non-negotiable. This is public listing information.</div>
       </div>
 
-      <div class="owner-editor-section-heading"><span>Grading</span><small>Condition and certification details</small></div>
-      <div class="grading-section">
+      <div class="collectible-fields" id="${p}CollectibleFields" hidden>
+        <div class="owner-editor-section-heading"><span>Collectible details</span><small>Subtype, size and custom specs</small></div>
+        <div class="field-row">
+          <div class="field">
+            <label for="${p}CollectibleSubtype">Subtype</label>
+            <select id="${p}CollectibleSubtype">
+              <option value="">Select subtype</option>
+              ${(appContext.COLLECTIBLE_SUBTYPES||["Vending Display Mount","Playmat","Binder","Display Box","Promo","Acrylic Display","Other"]).map(v=>`<option value="${appContext.escapeHtml(v)}">${appContext.escapeHtml(v)}</option>`).join("")}
+            </select>
+          </div>
+          <div class="field" id="${p}CollectibleSubtypeCustomField" hidden>
+            <label for="${p}CollectibleSubtypeCustom">Custom subtype</label>
+            <input type="text" id="${p}CollectibleSubtypeCustom" maxlength="80" placeholder="e.g. Acrylic stand, ticket stub">
+          </div>
+        </div>
+        <div class="field">
+          <label for="${p}CollectibleDimensions">Dimensions / Size <span class="field-optional">(optional)</span></label>
+          <input type="text" id="${p}CollectibleDimensions" maxlength="80" placeholder="e.g. 14.5 × 20.5 cm">
+        </div>
+        <div class="field">
+          <label>Custom specs <span class="field-optional">(optional)</span></label>
+          <div id="${p}CollectibleSpecs"></div>
+          <button type="button" class="btn-ghost" id="${p}AddCollectibleSpec">+ Add spec</button>
+          <div class="hint">Add any future collectible detail as a label and value, such as Material: Paperboard.</div>
+        </div>
+      </div>
+      <div class="owner-editor-section-heading" id="${p}GradingHeading"><span>Grading</span><small>Condition and certification details</small></div>
+      <div class="grading-section" id="${p}GradingSection">
         <div class="grading-head">
           <h3>Grading / Condition</h3>
           <button type="button" class="btn-ghost" id="${p}AddGrade">+ Add grading</button>
@@ -1316,6 +1343,7 @@ function wireGradingControls(p, formState){
 
     format?.addEventListener("change",()=>{
       syncGradedCondition();
+      appContext.syncCollectibleFormUI?.(p, formState);
     });
 
     refresh();
@@ -1756,8 +1784,11 @@ function populateFields(p, card){
     }
     appContext.$(p + "Availability").value = appContext.canonicalAvailability(card ? (card.availability || "Available") : "Available");
     if(appContext.$(p + "SoldDate")) appContext.$(p + "SoldDate").value = card ? appContext.soldDateInputValue(card.sold_at) : "";
-    appContext.$(p + "Format").value = card ? (card.format || (Array.isArray(card.grading) && card.grading.length ? "Graded" : (card.condition === "SEALED" ? "Sealed" : "Raw"))) : "Raw";
+    appContext.$(p + "Format").value = card
+      ? (appContext.isCollectibleCard?.(card) ? "Collectible" : (card.format || (Array.isArray(card.grading) && card.grading.some(g=>g&&g.company) ? "Graded" : (card.condition === "SEALED" ? "Sealed" : "Raw"))))
+      : "Raw";
     appContext.$(p + "Condition").value = card ? card.condition : "NM";
+    appContext.populateCollectibleFields?.(p, card);
     appContext.$(p + "PriceUSD").value = card && card.price_usd != null ? card.price_usd : "";
     appContext.$(p + "PriceMYR").value = card && card.price_myr != null ? card.price_myr : "";
     appContext.$(p + "PriceSGD").value = card && card.price_sgd != null ? card.price_sgd : "";
@@ -1817,6 +1848,9 @@ function collectFields(p, id, formState){
                  !(Array.isArray(formState.grading) && formState.grading.some(g=>g&&String(g.company||"").trim()&&String(g.grade??"").trim()))
         ? "SEALED"
         : appContext.$(p + "Condition").value,
+      collectible: String(appContext.$(p + "Format").value||"")==="Collectible" && appContext.collectFieldsCollectible
+        ? appContext.collectFieldsCollectible(p, formState)
+        : (formState.collectible || null),
       qty: 1,
       price: appContext.$(p + "PriceUSD").value.trim() === "" ? null : Math.max(0, parseFloat(appContext.$(p + "PriceUSD").value)),
       price_usd: appContext.$(p + "PriceUSD").value.trim() === "" ? null : Math.max(0, parseFloat(appContext.$(p + "PriceUSD").value)),
@@ -1830,7 +1864,9 @@ function collectFields(p, id, formState){
       ),
       images: formState.images.slice(),
       image: formState.images[0] || null, // keeps compatibility with older code/data
-      grading: formState.grading.map(g=>({
+      grading: String(appContext.$(p + "Format").value||"")==="Collectible"
+        ? []
+        : formState.grading.filter(g=>g && String(g.company||"").trim()).map(g=>({
         company: g.company,
         grade: g.grade,
         cert: String(g.company||"").toUpperCase()==="PSA"
@@ -1846,7 +1882,121 @@ function collectFields(p, id, formState){
     };
   }
 
-  Object.assign(appContext,{wireGameCombobox,normalizeYearValue,isValidYearValue,normalizePriceNegotiability,priceNegotiabilityFromNotes,stripPriceNegotiabilityMarker,notesWithPriceNegotiability,fieldsTemplate,wireImageControls,gradingRowHTML,wireGradingControls,validMyrFxRates,readCachedMyrFxRates,saveCachedMyrFxRates,fetchCurrentMyrFxRates,fxRateDateLabel,roundConvertedCardPrice,convertedPriceValue,applyMyrConversionToFields,updateFxRateStatus,wireAutoCurrencyConversion,ensureMyrConversionBeforeSave,wireAvailabilityPriceState,invalidFieldLabel,reportFirstInvalidField,wireSoldDateField,wireAutoCapitalization,wirePreErrataError,populateFields,collectFields,splitFacebookListingNote,ownerNotesWithFacebookListing});
+function collectibleSpecRowHTML(p, spec, index){
+    return `<div class="collectible-spec-row field-row" data-collectible-spec-index="${index}">
+      <div class="field">
+        <label>Label</label>
+        <input type="text" class="${p}CollectibleSpecLabel" maxlength="80" value="${appContext.escapeHtml(spec?.label||"")}" placeholder="e.g. Material">
+      </div>
+      <div class="field">
+        <label>Value</label>
+        <input type="text" class="${p}CollectibleSpecValue" maxlength="160" value="${appContext.escapeHtml(spec?.value||"")}" placeholder="e.g. Paperboard">
+      </div>
+      <button type="button" class="btn-ghost collectible-spec-remove" data-remove-collectible-spec="${index}">Remove</button>
+    </div>`;
+  }
+
+function readCollectibleSpecsFromDom(p){
+    const mount=appContext.$(p+"CollectibleSpecs");
+    if(!mount || typeof mount.querySelectorAll!=="function") return [];
+    return Array.from(mount.querySelectorAll(".collectible-spec-row")).map(row=>({
+      label: row.querySelector("."+p+"CollectibleSpecLabel")?.value || "",
+      value: row.querySelector("."+p+"CollectibleSpecValue")?.value || ""
+    }));
+  }
+
+function renderCollectibleSpecs(p, formState){
+    const mount=appContext.$(p+"CollectibleSpecs");
+    if(!mount) return;
+    const specs=Array.isArray(formState.collectible?.specs) ? formState.collectible.specs : [];
+    mount.innerHTML=specs.map((spec,index)=>collectibleSpecRowHTML(p, spec, index)).join("");
+    mount.querySelectorAll("[data-remove-collectible-spec]").forEach(btn=>{
+      btn.addEventListener("click",()=>{
+        const index=Number(btn.dataset.removeCollectibleSpec);
+        formState.collectible=appContext.normalizeCollectibleMeta({
+          ...(formState.collectible||{}),
+          specs: readCollectibleSpecsFromDom(p)
+        });
+        formState.collectible.specs.splice(index,1);
+        renderCollectibleSpecs(p, formState);
+      });
+    });
+  }
+
+function collectFieldsCollectible(p, formState){
+    const subtypeSelect=appContext.$(p+"CollectibleSubtype");
+    const custom=String(appContext.$(p+"CollectibleSubtypeCustom")?.value||"").trim();
+    const selected=String(subtypeSelect?.value||"").trim();
+    const subtype=selected==="Other" || (!selected && custom) ? custom : (custom && selected==="Other" ? custom : selected);
+    return appContext.normalizeCollectibleMeta({
+      subtype: selected==="Other" ? custom : (subtype || custom),
+      dimensions: appContext.$(p+"CollectibleDimensions")?.value || "",
+      specs: readCollectibleSpecsFromDom(p).length ? readCollectibleSpecsFromDom(p) : (formState?.collectible?.specs || [])
+    });
+  }
+
+function populateCollectibleFields(p, card){
+    const meta=appContext.cardCollectibleMeta ? appContext.cardCollectibleMeta(card||{}) : {subtype:"",dimensions:"",specs:[]};
+    const subtypeSelect=appContext.$(p+"CollectibleSubtype");
+    const customField=appContext.$(p+"CollectibleSubtypeCustomField");
+    const customInput=appContext.$(p+"CollectibleSubtypeCustom");
+    const presets=appContext.COLLECTIBLE_SUBTYPES||[];
+    if(subtypeSelect){
+      if(meta.subtype && presets.includes(meta.subtype) && meta.subtype!=="Other"){
+        subtypeSelect.value=meta.subtype;
+        if(customField) customField.hidden=true;
+        if(customInput) customInput.value="";
+      }else if(meta.subtype){
+        subtypeSelect.value="Other";
+        if(customField) customField.hidden=false;
+        if(customInput) customInput.value=meta.subtype;
+      }else{
+        subtypeSelect.value="";
+        if(customField) customField.hidden=true;
+        if(customInput) customInput.value="";
+      }
+    }
+    if(appContext.$(p+"CollectibleDimensions")) appContext.$(p+"CollectibleDimensions").value=meta.dimensions||"";
+  }
+
+function syncCollectibleFormUI(p, formState){
+    const isCollectible=String(appContext.$(p+"Format")?.value||"")==="Collectible";
+    const collectibleFields=appContext.$(p+"CollectibleFields");
+    const gradingSection=appContext.$(p+"GradingSection");
+    const gradingHeading=appContext.$(p+"GradingHeading");
+    const cardCodeField=appContext.$(p+"CardCodeField");
+    const errorCardField=appContext.$(p+"ErrorCardField");
+    const nameLabel=appContext.$(p+"NameLabel");
+    if(collectibleFields) collectibleFields.hidden=!isCollectible;
+    if(gradingSection) gradingSection.hidden=isCollectible;
+    if(gradingHeading) gradingHeading.hidden=isCollectible;
+    if(cardCodeField) cardCodeField.hidden=isCollectible;
+    if(errorCardField) errorCardField.hidden=isCollectible;
+    if(nameLabel) nameLabel.textContent=isCollectible ? "Item name" : "Card name";
+    const nameInput=appContext.$(p+"Name");
+    if(nameInput) nameInput.placeholder=isCollectible ? "e.g. Hyper Battle 3rd Stage Vending Display Mount" : "e.g. Charizard ex";
+    if(isCollectible){
+      formState.collectible=appContext.normalizeCollectibleMeta(formState.collectible||{});
+      renderCollectibleSpecs(p, formState);
+    }
+  }
+
+function wireCollectibleControls(p, formState){
+    formState.collectible=appContext.normalizeCollectibleMeta(formState.collectible||{});
+    const subtypeSelect=appContext.$(p+"CollectibleSubtype");
+    const customField=appContext.$(p+"CollectibleSubtypeCustomField");
+    subtypeSelect?.addEventListener("change",()=>{
+      if(customField) customField.hidden=subtypeSelect.value!=="Other";
+    });
+    appContext.$(p+"AddCollectibleSpec")?.addEventListener("click",()=>{
+      formState.collectible=collectFieldsCollectible(p, formState);
+      formState.collectible.specs.push({label:"",value:""});
+      renderCollectibleSpecs(p, formState);
+    });
+    syncCollectibleFormUI(p, formState);
+  }
+
+  Object.assign(appContext,{wireGameCombobox,normalizeYearValue,isValidYearValue,normalizePriceNegotiability,priceNegotiabilityFromNotes,stripPriceNegotiabilityMarker,notesWithPriceNegotiability,fieldsTemplate,wireImageControls,gradingRowHTML,wireGradingControls,validMyrFxRates,readCachedMyrFxRates,saveCachedMyrFxRates,fetchCurrentMyrFxRates,fxRateDateLabel,roundConvertedCardPrice,convertedPriceValue,applyMyrConversionToFields,updateFxRateStatus,wireAutoCurrencyConversion,ensureMyrConversionBeforeSave,wireAvailabilityPriceState,invalidFieldLabel,reportFirstInvalidField,wireSoldDateField,wireAutoCapitalization,wirePreErrataError,populateFields,collectFields,splitFacebookListingNote,ownerNotesWithFacebookListing,collectibleSpecRowHTML,readCollectibleSpecsFromDom,renderCollectibleSpecs,collectFieldsCollectible,populateCollectibleFields,syncCollectibleFormUI,wireCollectibleControls});
 }
 
 /** State and event initialization; called in preserved startup order. */
