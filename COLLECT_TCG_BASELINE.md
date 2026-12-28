@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `5472fc30f0ff40fba62350a59e20337c13d808da`.
+- Development latest non-baseline commit: `60dbb2a65f74e1aed58ca38aa68787f1df9ece6e`.
 - Production latest non-baseline commit: `2f735dd04cd2d6ec2f34fe2d57d0a34014f11211`.
 - Production rollback ref: `2f735dd04cd2d6ec2f34fe2d57d0a34014f11211`.
 - Latest local release manifest: [`2026-12-27-v03`](release-manifests/2026-12-27-v03.txt) from `f5c95741c510bc7184d6bd789d68d7a4f392126f`.
-- Latest local change: `5472fc30f0ff40fba62350a59e20337c13d808da` · Development 2026-12-27-v03: record package validation.
+- Latest local change: `60dbb2a65f74e1aed58ca38aa68787f1df9ece6e` · Keep Inventory Active filters in document flow above the card grid (#14).
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
