@@ -26,7 +26,8 @@ function renderAddPage(){
       imageVariantKeys: cloneDraft ? Array.from({length:appContext.getImages(cloneDraft).length},()=>appContext.newCardImageVariantKey()) : [],
       imageWatermarkStates: cloneDraft ? Array(appContext.getImages(cloneDraft).length).fill(false) : [],
       watermarkEnabled: false,
-      grading: cloneDraft && Array.isArray(cloneDraft.grading) ? cloneDraft.grading.map(g=>({...g})) : [],
+      grading: cloneDraft && Array.isArray(cloneDraft.grading) ? cloneDraft.grading.filter(g=>g && String(g.company||"").trim()).map(g=>({...g})) : [],
+      collectible: cloneDraft && appContext.cardCollectibleMeta ? appContext.cardCollectibleMeta(cloneDraft) : {subtype:"",dimensions:"",specs:[]},
       processingImages: 0
     };
     appContext.wireGameCombobox("add");
@@ -40,6 +41,7 @@ function renderAddPage(){
     appContext.wireAvailabilityPriceState("add");
     appContext.wireImageControls("add", formState);
     appContext.wireGradingControls("add", formState);
+    appContext.wireCollectibleControls("add", formState);
     appContext.$("addForm").addEventListener("submit", async (e)=>{
       e.preventDefault();
 

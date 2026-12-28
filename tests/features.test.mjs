@@ -761,7 +761,7 @@ test('Development v05 exposes Newly Added beside Trending using the existing sev
   const filtering=fs.readFileSync(new URL('../dev/src/features/inventory/filtering.js',import.meta.url),'utf8');
   assert.match(page,/\["trending","🔥 Trending","Trending"\],\s*\["new","Newly Added","Newly Added"\]/);
   assert.match(page,/new:"Newly Added"/);
-  assert.match(page,/\["all","new","graded","raw","sealed","championship","ebay","vintage","trending"\]\.includes\(value\)/);
+  assert.match(page,/\["all","new","graded","raw","sealed","collectible","championship","ebay","vintage","trending"\]\.includes\(value\)/);
   assert.match(page,/activeQuickFilter=normalizeInventoryQuickFilter\(requestedQuick\)/);
   assert.match(filtering,/function isNewCard\(card, days = 7\)/);
   assert.match(filtering,/activeQuickFilter === "new" && !appContext\.isNewCard\(c\)/);
@@ -990,7 +990,7 @@ test("Development 2026-09-29-v10 Post Generator titles start with the game categ
 
 test("Development 2026-09-30-v03 shows Raw condition in shared card details information grid",()=>{
   const details=readSource("../dev/src/features/cards/details.js");
-  assert.ok(details.includes('appContext.effectiveFormat(card)==="Raw" ? `<div class="detail-item"><div class="detail-label">Condition</div>'));
+  assert.ok(details.includes('appContext.effectiveFormat(card)==="Raw" || appContext.effectiveFormat(card)==="Collectible" ? `<div class="detail-item"><div class="detail-label">Condition</div>'));
   assert.ok(details.includes("appContext.escapeHtml(condition)"));
   assert.equal((details.match(/<div class="detail-label">Condition<\/div>/g)||[]).length,1);
 });
@@ -1175,6 +1175,7 @@ test('Owner pre-errata/error checkbox round-trips through Add/Edit card name wit
   assert.match(forms,/nameInput\.value=storedName/);
   assert.match(forms,/errorToggle\.addEventListener\("change"/);
   assert.match(forms,/wirePreErrataError,populateFields/);
+  assert.match(forms,/wireCollectibleControls/);
   assert.match(readSource("../dev/src/features/owner/add.js"),/else appContext\.wirePreErrataError\("add"\)/);
   assert.match(forms,/PreErrataError"\)\?\.checked/);
   assert.match(registry,/forms\.js\?v=[^\x27]+/);

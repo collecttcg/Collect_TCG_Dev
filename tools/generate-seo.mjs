@@ -61,6 +61,22 @@ function gradeLabel(card){
   return grade?[grade.company,grade.grade].filter(Boolean).join(' '):'';
 }
 
+function collectibleMeta(card){
+  const grading=Array.isArray(card?.grading)?card.grading:[];
+  const entry=grading.find(item=>item&&item.collectible&&typeof item.collectible==='object');
+  const source=entry?.collectible||card?.collectible||{};
+  const specs=Array.isArray(source.specs)?source.specs.filter(spec=>spec&&(spec.label||spec.value)):[];
+  return {
+    subtype:String(source.subtype||'').trim(),
+    dimensions:String(source.dimensions||source.size||'').trim(),
+    specs
+  };
+}
+
+function isCollectibleCard(card){
+  return String(card?.format||'').trim().toLowerCase()==='collectible';
+}
+
 function cardSlug(card){
   const parts=[card?.year,card?.game,card?.series,card?.name,card?.card_code,gradeLabel(card)]
     .map(slugPart).filter(Boolean);
@@ -89,12 +105,14 @@ function availabilitySchema(value){
 }
 
 function descriptionFor(card){
+  const collectible=isCollectibleCard(card)?collectibleMeta(card):null;
   const bits=[
-    card?.year,card?.game,card?.series,card?.name,card?.card_code,
-    gradeLabel(card),card?.language,card?.availability
+    card?.year,card?.game,card?.series,card?.name,isCollectibleCard(card)?'':card?.card_code,
+    collectible?.subtype,gradeLabel(card),card?.language,card?.availability
   ].map(v=>String(v||'').trim()).filter(Boolean);
   const base=bits.join(' · ');
-  return `${base}${base?' — ':''}Collect TCG MY & SG. Browse card details, pricing and availability.`.slice(0,300);
+  const noun=isCollectibleCard(card)?'item':'card';
+  return `${base}${base?' — ':''}Collect TCG MY & SG. Browse ${noun} details, pricing and availability.`.slice(0,300);
 }
 
 function mainImage(card){
@@ -121,8 +139,10 @@ function productJsonLd(card,url){
       card?.year&&{'@type':'PropertyValue',name:'Year',value:String(card.year)},
       card?.series&&{'@type':'PropertyValue',name:'Series',value:String(card.series)},
       card?.language&&{'@type':'PropertyValue',name:'Language',value:String(card.language)},
-      gradeLabel(card)&&{'@type':'PropertyValue',name:'Grade',value:gradeLabel(card)},
-      card?.condition&&{'@type':'PropertyValue',name:'Condition',value:String(card.condition)}
+      !isCollectibleCard(card)&&gradeLabel(card)&&{'@type':'PropertyValue',name:'Grade',value:gradeLabel(card)},
+      card?.condition&&{'@type':'PropertyValue',name:'Condition',value:String(card.condition)},
+      isCollectibleCard(card)&&collectibleMeta(card).subtype&&{'@type':'PropertyValue',name:'Subtype',value:collectibleMeta(card).subtype},
+      isCollectibleCard(card)&&collectibleMeta(card).dimensions&&{'@type':'PropertyValue',name:'Dimensions',value:collectibleMeta(card).dimensions}
     ].filter(Boolean),
     ...(offer&&availability&&String(card?.availability||'').toLowerCase()!=='collection (nfs)'?{
       offers:{
@@ -182,7 +202,8 @@ function replaceSeoMeta(html,block,title){
 function noscriptSnapshot(card,url){
   const image=mainImage(card);
   const price=priceOffer(card);
-  const lines=[card?.year,card?.game,card?.series,card?.card_code,gradeLabel(card),card?.language,card?.availability].filter(Boolean);
+  const collectible=isCollectibleCard(card)?collectibleMeta(card):null;
+  const lines=[card?.year,card?.game,card?.series,isCollectibleCard(card)?'':card?.card_code,collectible?.subtype,collectible?.dimensions,gradeLabel(card),card?.language,card?.availability].filter(Boolean);
   return `<noscript><main style="max-width:760px;margin:40px auto;padding:24px;font-family:Arial,sans-serif"><h1>${escapeHtml(card?.name||'Trading card')}</h1>${image?`<img src="${escapeHtml(image)}" alt="${escapeHtml(card?.name||'Trading card')}" style="max-width:360px;width:100%;height:auto">`:''}<p>${escapeHtml(lines.join(' · '))}</p>${price?`<p>${escapeHtml(price.currency)} ${escapeHtml(price.price)}</p>`:''}<p><a href="${escapeHtml(url)}">Collect TCG MY &amp; SG card listing</a></p></main></noscript>`;
 }
 
@@ -433,6 +454,19 @@ function runSelfTest(){
   };
   const slug=cardSlug(card);
   if(!slug.includes('luffy-and-nami')||!slug.includes('psa-8')) throw new Error('Slug self-test failed');
+  const collectible={
+    id:'collectible-self-test',
+    name:'VENDING DISPLAY MOUNT',
+    year:'1999',
+    game:'One Piece Hyper Battle',
+    series:'3rd Stage',
+    format:'Collectible',
+    condition:'MP',
+    availability:'Available',
+    grading:[{collectible:{subtype:'Vending Display Mount',dimensions:'14.5 × 20.5 cm',specs:[{label:'Material',value:'Paperboard'}]}}]
+  };
+  if(!descriptionFor(collectible).includes('Vending Display Mount')) throw new Error('Collectible SEO description self-test failed');
+  if(cardSlug(collectible).includes('psa')) throw new Error('Collectible SEO slug must ignore grading company fields');
   if(!metadataBlock(card,'https://example.com/card/').title.includes('Hyper Battle')) throw new Error('SEO title must distinguish card series');
   const rendered=renderCardPage(
     '<!doctype html><html><head><title>X</title></head><body><div id="app"></div></body></html>',

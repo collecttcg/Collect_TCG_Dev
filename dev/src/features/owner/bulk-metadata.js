@@ -107,7 +107,7 @@ function bulkMetadataValueOptions(field){
     if(field==="game") return appContext.GAME_CHOICES.slice();
     if(field==="era") return appContext.ERA_OPTIONS.slice();
     if(field==="language") return appContext.LANGUAGE_OPTIONS.slice();
-    if(field==="format") return ["Raw","Graded","Sealed"];
+    if(field==="format") return ["Raw","Graded","Sealed","Collectible"];
     if(field==="condition") return Object.keys(appContext.CONDITION_LABEL);
     if(field==="availability") return ["Available","Reserved","Sold","Collection (NFS)"];
     return [];

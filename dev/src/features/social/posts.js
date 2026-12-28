@@ -1,7 +1,7 @@
 /** 2026-09-29-v10: Post Generator coordinator. */
 import { registerGiveawayPosts } from './posts-giveaway.js?v=2026-12-22-v01';
-import { registerMarketplacePosts } from './posts-marketplace.js?v=2026-12-27-v03';
-import { registerCardListPosts } from './posts-card-list.js?v=2026-12-24-v01';
+import { registerMarketplacePosts } from './posts-marketplace.js?v=2026-12-28-v02';
+import { registerCardListPosts } from './posts-card-list.js?v=2026-12-28-v02';
 import { registerFacebookEbayPosts } from './posts-facebook-ebay.js?v=2026-11-30-v01';
 export function register(appContext){
 function compactGeneratedPostSpacing(value){
@@ -242,6 +242,7 @@ function fbFormatLabel(card){
     const format = appContext.effectiveFormat(card || {});
     if(appContext.normalizeFilterValue(format) === "sealed") return "SEALED";
     if(appContext.normalizeFilterValue(format) === "graded") return "GRADED";
+    if(appContext.normalizeFilterValue(format) === "collectible") return "COLLECTIBLE";
     return appContext.rawConditionPostLabel(card);
   }
 

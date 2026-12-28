@@ -5,6 +5,9 @@ function cardGradeConditionLabel(card){
     const grades=appContext.validGradingEntries(card);
     if(grades.length) return appContext.gradingSummaryLabel(card);
     if(appContext.effectiveFormat(card)==="Sealed") return "Sealed";
+    if(appContext.effectiveFormat(card)==="Collectible"){
+      return appContext.CONDITION_LABEL[card.condition]||card.condition||"Collectible";
+    }
     return appContext.CONDITION_LABEL[card.condition]||card.condition||"—";
   }
 
@@ -1301,7 +1304,7 @@ async function openDetailsModal(card){
     appContext.detailsMount.innerHTML = `
       <div class="detail-header detail-header-mobile">
         <div class="detail-title">
-          <div class="eyebrow">Card details</div>
+          <div class="eyebrow">${appContext.effectiveFormat(card)==="Collectible" ? "Item details" : "Card details"}</div>
           <h2 id="detailsTitle">${appContext.escapeHtml(card.name).toUpperCase()}</h2>
           <div class="detail-meta">${appContext.escapeHtml(card.game || "—")}${card.set ? " · " + appContext.escapeHtml(card.set) : ""}</div>
         </div>
@@ -1365,7 +1368,7 @@ async function openDetailsModal(card){
         <div class="detail-info">
           <div class="detail-header detail-header-desktop">
             <div class="detail-title">
-              <div class="eyebrow">Card details</div>
+              <div class="eyebrow">${appContext.effectiveFormat(card)==="Collectible" ? "Item details" : "Card details"}</div>
               <h2 id="detailsTitleDesktop" class="${String(card.name||"").length>88?"detail-title-extra-long":(String(card.name||"").length>52?"detail-title-long":"")}">${appContext.escapeHtml(card.name)}</h2>
               <div class="detail-meta">${appContext.escapeHtml(card.game || "—")}${card.set ? " · " + appContext.escapeHtml(card.set) : ""}</div>
             </div>
@@ -1465,12 +1468,15 @@ async function openDetailsModal(card){
             </div>
           ` : ""}
 
-          <div class="detail-info-section-title">Card information</div>
+          <div class="detail-info-section-title">${appContext.effectiveFormat(card)==="Collectible" ? "Item information" : "Card information"}</div>
           <div class="detail-grid details-info-grid">
             <div class="detail-item"><div class="detail-label">Format</div><div class="detail-value">${appContext.escapeHtml(appContext.effectiveFormat(card))}</div></div>
-            ${appContext.effectiveFormat(card)==="Raw" ? `<div class="detail-item"><div class="detail-label">Condition</div><div class="detail-value">${appContext.escapeHtml(condition)}</div></div>` : ""}
+            ${appContext.effectiveFormat(card)==="Raw" || appContext.effectiveFormat(card)==="Collectible" ? `<div class="detail-item"><div class="detail-label">Condition</div><div class="detail-value">${appContext.escapeHtml(condition)}</div></div>` : ""}
+            ${appContext.effectiveFormat(card)==="Collectible" && typeof appContext.collectibleDetailRows==="function"
+              ? appContext.collectibleDetailRows(card).map(([label,value])=>`<div class="detail-item"><div class="detail-label">${appContext.escapeHtml(label)}</div><div class="detail-value">${appContext.escapeHtml(value)}</div></div>`).join("")
+              : ""}
             ${isSoldListing && soldDateLabel ? `<div class="detail-item"><div class="detail-label">Sold Date</div><div class="detail-value">${appContext.escapeHtml(soldDateLabel)}</div></div>` : ""}
-            ${card.card_code ? `<div class="detail-item"><div class="detail-label">Card Code</div><div class="detail-value">${appContext.escapeHtml(card.card_code)}</div></div>` : ""}
+            ${card.card_code && appContext.effectiveFormat(card)!=="Collectible" ? `<div class="detail-item"><div class="detail-label">Card Code</div><div class="detail-value">${appContext.escapeHtml(card.card_code)}</div></div>` : ""}
             ${card.year ? `<div class="detail-item"><div class="detail-label">Year</div><div class="detail-value">${appContext.escapeHtml(card.year)}</div></div>` : ""}
             ${card.language ? `<div class="detail-item"><div class="detail-label">Language</div><div class="detail-value">${appContext.escapeHtml(card.language)}</div></div>` : ""}
             ${card.language_details ? `<div class="detail-item"><div class="detail-label">Language details</div><div class="detail-value">${appContext.escapeHtml(card.language_details)}</div></div>` : ""}

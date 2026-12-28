@@ -71,6 +71,7 @@ function fbCardListDateLabel(date = new Date()){
 function cardListFormat(card){
     const format = appContext.normalizeFilterValue(appContext.effectiveFormat(card));
     if(format === "sealed") return "sealed";
+    if(format === "collectible") return "collectible";
     const grades = Array.isArray(card.grading) ? card.grading.filter(g=>g && g.company) : [];
     if(grades.length || format === "graded") return "graded";
     return "raw";

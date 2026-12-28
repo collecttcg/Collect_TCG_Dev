@@ -99,20 +99,24 @@ async function openEditModal(card){
       imageWatermarkModes: mappedVariants.map(v=>v.mode),
       watermarkEnabled:false,
       processingImages: 0,
-      grading: Array.isArray(card.grading) ? card.grading.map(g=>({
+      grading: Array.isArray(card.grading) ? card.grading.filter(g=>g && String(g.company||"").trim()).map(g=>({
         company:g.company || "PSA",
         grade:String(g.grade || "10"),
         cert:g.cert || "",
         pop_count:g.pop_count == null ? null : Number(g.pop_count),
         pop_higher:g.pop_higher == null ? null : Number(g.pop_higher),
         pop_updated_at:g.pop_updated_at || null
-      })) : []
+      })) : [],
+      collectible: appContext.cardCollectibleMeta ? appContext.cardCollectibleMeta(card) : {subtype:"",dimensions:"",specs:[]}
     };
     appContext.wireGameCombobox("edit");
     appContext.wireSoldDateField("edit");
     appContext.wireAvailabilityPriceState("edit");
     appContext.wireImageControls("edit", appContext.editFormState);
     appContext.wireGradingControls("edit", appContext.editFormState);
+    if(typeof appContext.wireCollectibleControls==="function"){
+      appContext.wireCollectibleControls("edit", appContext.editFormState);
+    }
     appContext.overlay.hidden = false;
   }
 

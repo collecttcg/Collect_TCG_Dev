@@ -213,7 +213,12 @@ function ebayListingTitle(card){
     const formattedName = clean(appContext.formatPreErrataErrorName(card.name));
     const errorLabel = /^ERROR(?: |$)/.test(formattedName) ? "ERROR" : "";
     let name = errorLabel ? formattedName.slice(errorLabel.length).trimStart() : formattedName;
-    let code = clean(card.card_code);
+    const isCollectible = appContext.normalizeFilterValue(appContext.effectiveFormat(card)) === "collectible";
+    let code = isCollectible ? "" : clean(card.card_code);
+    const subtype = isCollectible ? clean(appContext.cardCollectibleMeta?.(card)?.subtype) : "";
+    if(isCollectible && subtype && !name.toLowerCase().includes(subtype.toLowerCase())){
+      name = `${name} ${subtype}`.trim();
+    }
     const limit = 80;
     const join = (...parts) => parts.filter(Boolean).join(" ");
     const title = () => join(vintage, game, series, year, errorLabel, name, code);
@@ -264,6 +269,23 @@ function ebayListingTitle(card){
 function ebayItemSpecifics(card){
     if(!card) return "";
     const type=appContext.cardListFormat(card);
+    if(type==="collectible"){
+      const meta=appContext.cardCollectibleMeta ? appContext.cardCollectibleMeta(card) : {subtype:"",dimensions:"",specs:[]};
+      const rows=[
+        ["Game",card.game],
+        ["Item Name",card.name],
+        ["Subtype",meta.subtype],
+        ["Set / Series",card.series],
+        ["Year",card.year],
+        ["Language",card.language],
+        ["Condition",appContext.CONDITION_LABEL?.[card.condition] || card.condition || "Collectible"],
+        ["Dimensions / Size",meta.dimensions]
+      ];
+      (meta.specs||[]).forEach(spec=>{
+        if(spec?.label || spec?.value) rows.push([spec.label || "Spec", spec.value]);
+      });
+      return rows.filter(row=>String(row[1]||"").trim()).map(row=>row[0]+": "+String(row[1]).trim()).join("\n");
+    }
     const rows=[["Game",card.game],["Card Name",card.name],["Card Number",card.card_code],["Set / Series",card.series],["Year",card.year],["Language",card.language],["Condition",type==="graded"?"Graded":type==="sealed"?"Sealed":appContext.rawConditionPostLabel(card)]];
     if(type==="graded") rows.push(["Grade",appContext.gradedPostLabel(card)]);
     return rows.filter(row=>String(row[1]||"").trim()).map(row=>row[0]+": "+String(row[1]).trim()).join("\n");
@@ -276,9 +298,11 @@ function ebayListingDescription(card){
       ? ["The card grade shown is the grade assigned by the stated grading company.","The holder/slab may have minor surface marks, scratches, or other signs of handling that do not affect the card's assigned grade."]
       : type==="sealed"
         ? ["Factory-sealed products may have minor wear, dents, scratches, loose wrapping, or other imperfections to the outer packaging."]
-        : ["Raw card condition is a subjective assessment and does not guarantee any specific grade from PSA, BGS, CGC, or any other grading company."];
+        : type==="collectible"
+          ? ["Collectible condition is based on the photos and the listed condition. Please review the photos carefully for wear, creases, folds, or other signs of handling."]
+          : ["Raw card condition is a subjective assessment and does not guarantee any specific grade from PSA, BGS, CGC, or any other grading company."];
     return appContext.compactGeneratedPostSpacing([
-      String(card.name||"").toUpperCase()+(card.card_code ? " · "+String(card.card_code).toUpperCase() : ""),
+      String(card.name||"").toUpperCase()+(type!=="collectible" && card.card_code ? " · "+String(card.card_code).toUpperCase() : ""),
       "",
       appContext.ebayItemSpecifics(card),
       "",

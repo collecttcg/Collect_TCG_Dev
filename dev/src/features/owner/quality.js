@@ -25,7 +25,7 @@ function getCardDataQualityIssues(card){
       }
     }
 
-    if(!String(card.card_code||"").trim()) add("card-code","Missing card code","metadata");
+    if(format!=="collectible" && !String(card.card_code||"").trim()) add("card-code","Missing card code","metadata");
     if(!String(card.year||"").trim()) add("year","Missing year","metadata");
     if(!String(card.series||"").trim()) add("series","Missing series","metadata");
     if(!String(card.condition||"").trim()) add("condition","Missing condition","metadata");

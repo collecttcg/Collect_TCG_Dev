@@ -14,11 +14,14 @@ function mergeOwnerOnlyCardFields(saved,source){
     if(!saved || !source) return saved;
     saved.cost=source.cost==null ? null : Number(source.cost);
     saved.language_details=String(source.language_details||"").trim();
-    const sourceGrades=Array.isArray(source.grading)?source.grading:[];
-    saved.grading=(Array.isArray(saved.grading)?saved.grading:[]).map((grade,index)=>({
+    const sourceGrades=Array.isArray(source.grading)?source.grading.filter(g=>g && String(g.company||"").trim()):[];
+    saved.grading=(Array.isArray(saved.grading)?saved.grading:[]).filter(g=>g && String(g.company||"").trim()).map((grade,index)=>({
       ...grade,
       cert:sourceGrades[index]?.cert||""
     }));
+    if(source.collectible) saved.collectible=appContext.normalizeCollectibleMeta
+      ? appContext.normalizeCollectibleMeta(source.collectible)
+      : source.collectible;
     return saved;
   }
 
@@ -38,7 +41,9 @@ function dbToCard(row){
       availability: appContext.canonicalAvailability(row.availability || "Available"),
       set: row.set_name || "",
       series: appContext.normalizeStoredLabel(row.series || ""),
-      format: appContext.normalizeStoredLabel(row.format || ""),
+      format: appContext.isCollectibleFormat?.(row.format)
+        ? appContext.COLLECTIBLE_FORMAT
+        : appContext.normalizeStoredLabel(row.format || ""),
       rarity: row.rarity || "Common",
       condition: row.condition || "NM",
       qty: Number(row.quantity || 0),
@@ -60,11 +65,17 @@ function dbToCard(row){
       grading: (() => {
         const publicGrades = Array.isArray(row.grading) ? row.grading : [];
         const privateGrades = Array.isArray(row.grading_private) ? row.grading_private : [];
-        return publicGrades.map((g,i)=>({
+        const grades = appContext.gradeEntriesFromGrading
+          ? appContext.gradeEntriesFromGrading(publicGrades)
+          : publicGrades.filter(g=>g && String(g.company||"").trim());
+        return grades.map((g,i)=>({
           ...g,
           cert: (privateGrades[i] && privateGrades[i].cert) ? privateGrades[i].cert : ""
         }));
       })(),
+      collectible: appContext.collectibleMetaFromGrading
+        ? appContext.collectibleMetaFromGrading(row.grading)
+        : {subtype:"",dimensions:"",specs:[]},
       view_count: Number(row.view_count || 0),
       sold_at: row.sold_at || null,
       sold_order: Number.isFinite(Number(row.sold_order)) && Number(row.sold_order)>0 ? Number(row.sold_order) : null,
@@ -95,7 +106,9 @@ function cardToDb(card){
       availability: appContext.canonicalAvailability(card.availability || "Available"),
       set_name: card.set || "",
       series: appContext.normalizeStoredLabel(card.series || ""),
-      format: appContext.normalizeStoredLabel(card.format || ""),
+      format: appContext.isCollectibleCard?.(card)
+        ? appContext.COLLECTIBLE_FORMAT
+        : appContext.normalizeStoredLabel(card.format || ""),
       rarity: card.rarity || "Common",
       condition: card.condition || "NM",
       quantity: Number(card.qty || 0),
@@ -106,18 +119,25 @@ function cardToDb(card){
       cost: card.cost == null ? null : Number(card.cost),
       notes: card.notes || "",
       images: Array.isArray(card.images) ? card.images : [],
-      grading: Array.isArray(card.grading) ? card.grading.map(g=>({
-        company: g.company || "",
-        grade: g.grade || "",
-        pop_count: g.pop_count == null ? null : Number(g.pop_count),
-        pop_higher: g.pop_higher == null ? null : Number(g.pop_higher),
-        pop_updated_at: g.pop_updated_at || null
-      })) : [],
-      grading_private: Array.isArray(card.grading) ? card.grading.map(g=>({
-        company: g.company || "",
-        grade: g.grade || "",
-        cert: g.cert || ""
-      })) : [],
+      ...(appContext.serializeCollectibleCard
+        ? (()=>{
+            const packed=appContext.serializeCollectibleCard(card);
+            return {grading:packed.grading, grading_private:packed.grading_private};
+          })()
+        : {
+            grading: Array.isArray(card.grading) ? card.grading.filter(g=>g && String(g.company||"").trim()).map(g=>({
+              company: g.company || "",
+              grade: g.grade || "",
+              pop_count: g.pop_count == null ? null : Number(g.pop_count),
+              pop_higher: g.pop_higher == null ? null : Number(g.pop_higher),
+              pop_updated_at: g.pop_updated_at || null
+            })) : [],
+            grading_private: Array.isArray(card.grading) ? card.grading.filter(g=>g && String(g.company||"").trim()).map(g=>({
+              company: g.company || "",
+              grade: g.grade || "",
+              cert: g.cert || ""
+            })) : []
+          }),
       ...(appContext.lifecycleSupported ? {
         lifecycle_status: ["live","draft","archived"].includes(String(card.lifecycle_status||"").toLowerCase())
           ? String(card.lifecycle_status).toLowerCase()
