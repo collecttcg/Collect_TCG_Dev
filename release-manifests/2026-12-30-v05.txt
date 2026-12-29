@@ -1,0 +1,13 @@
+Version: 2026-12-30-v05
+Previous version: 2026-12-30-v04
+Source commit: c237128b0048ea7ddd7a20338dc21a35810421a5
+Purpose: Fix Carousell lot Character, Set, Card Number and MY title outputs so generic lots keep the card count and never start with OF.
+Full ZIP: Collect-TCG-Dev-2026-12-30-v05-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-12-30-v04-to-2026-12-30-v05-patch.zip
+Changed files: Carousell marketplace generator, cache-busting JS/CSS imports, sw.js cache key, generated card page asset refs, release workflow, tests and baseline.
+SQL required: No.
+Validation: npm run validate, Carousell lot field Node tests, full and patch ZIP integrity.
+Validation limitations: Live owner session, native Safari, and Production were not exercised.
+
+8a50dc26659bbd72ab536f323f48a0c381652dc8a6fb3c77c1ff49db22568a0c  release/Collect-TCG-Dev-2026-12-30-v05-full.zip
+2980d2c7bbc81d4e3f4ffe1d67d08b4110c2b03da225c5a9a728875421a27d08  release/Collect-TCG-Dev-2026-12-30-v04-to-2026-12-30-v05-patch.zip
