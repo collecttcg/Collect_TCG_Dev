@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `0132e8ddfc53a00010c2316b25483651131af430`.
+- Development latest non-baseline commit: `643d13668f6ceb670e2f2e9dc93320dde8c0d031`.
 - Production latest non-baseline commit: `bc08f3fbc5fa09a988ed29eb5487c1c6ed9e154a`.
 - Production rollback ref: `3429430169de6bfd8c96e17cd951f7eef7817e88`.
 - Latest local release manifest: [`2026-12-28-v02`](release-manifests/2026-12-28-v02.txt) from `598fbc1943ce76d184d82c7b14ebc6a4fc869bee`.
-- Latest local change: `0132e8ddfc53a00010c2316b25483651131af430` · chore: refresh Development SEO card pages [skip ci].
+- Latest local change: `672cdc9056de04c57d8fc007cbc3e9fe9f653750` · Development 2026-12-30-v01: Carousell title section, remove COD rules.
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
