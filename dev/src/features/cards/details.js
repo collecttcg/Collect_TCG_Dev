@@ -479,9 +479,11 @@ function originalPhotoUrlForDisplayedImage(image, variants){
     return stored?.original_url || displayed;
   }
 
-async function downloadSingleCardImagesZip(card, progressCallback, {includeInventoryQr=true, useOriginalPhotos=false, useLogoOnlyPhotos=false}={}){
+async function downloadSingleCardImagesZip(card, progressCallback, {includeInventoryQr=true, useOriginalPhotos=false, useLogoOnlyPhotos=false, selectDisplayedImages=null}={}){
     if(!card) return {added:0, failed:[]};
-    const displayedImages = appContext.getImages(card);
+    const displayedImages = typeof selectDisplayedImages === "function"
+      ? selectDisplayedImages(card)
+      : appContext.getImages(card);
     if(!displayedImages.length) return {added:0, failed:[]};
 
     // eBay listing downloads render the Collect TCG logo from the stored clean

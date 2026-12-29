@@ -1138,7 +1138,7 @@ test('Development 2026-11-10-v05 offers a desktop-only ZIP of all listing images
   const register=readSource('../dev/src/app/register-features.js');
 
   assert.match(index,/class="details-download-all-desktop" id="detailsDownloadAllBtn" role="menuitem">Download all listing images/);
-  assert.match(details,/async function downloadSingleCardImagesZip\(card, progressCallback, \{includeInventoryQr=true, useOriginalPhotos=false, useLogoOnlyPhotos=false\}=\{\}\)/);
+  assert.match(details,/async function downloadSingleCardImagesZip\(card, progressCallback, \{includeInventoryQr=true, useOriginalPhotos=false, useLogoOnlyPhotos=false, selectDisplayedImages=null\}=\{\}\)/);
   assert.match(details,/const totalItems = images.length \+ \(includeInventoryQr \? 1 : 0\);/);
   assert.match(details,/if\(includeInventoryQr\)\{/);
   assert.match(details,/downloadSingleCardImagesZip\(card,null,\{includeInventoryQr:false\}\)/);
@@ -1389,7 +1389,8 @@ test('eBay listing image ZIP uses logo-only photos from stored originals and omi
     const marketplace=readSource('../dev/src/features/social/posts-marketplace.js');
     const facebookPage=readSource('../dev/src/features/social/posts.js');
     assert.equal((marketplace.match(/downloadEbayListingImagesZip\(/g)||[]).length,3);
-    assert.match(marketplace,/downloadSingleCardImagesZip\(selectedCard,progressCallback\)/);
+    assert.match(marketplace,/selectDisplayedImages:\(\)=>selectedImages\(\)/);
+    assert.match(marketplace,/useLogoOnlyPhotos:true/);
     assert.doesNotMatch(facebookPage,/useOriginalPhotos|useLogoOnlyPhotos/);
     assert.match(facebookPage,/downloadSingleCardImagesZip\(\s*card,/);
     assert.match(facebookPage,/downloadSingleCardImagesZip\(\s*selectedCard,/);

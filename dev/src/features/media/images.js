@@ -605,6 +605,22 @@ const LOGO_ONLY_CORNER_ORDER = Object.freeze(["tr","br","tl","bl"]);
     return text.includes("error-comparison") || text.includes("hyper-battle-pre-errata-error-comparison");
   }
 
+  function isPsaCertScanImageSource(source, card){
+    const graded = Array.isArray(card?.grading) && card.grading.some(row => row && String(row.company || "").trim());
+    const format = String(card?.format || "").trim().toLowerCase();
+    if(!graded && format !== "graded") return false;
+    let text = String(source || "");
+    try{ text = decodeURIComponent(text); }catch{}
+    const lower = text.toLowerCase();
+    if(/(?:^|[\/_.\-\s])(?:psa[-_ ]?)?(?:cert(?:ificate)?|cert[-_ ]?scan|psa[-_ ]?scan)(?:[-_ ]?(?:scan|photo|image))?(?:[\/_.\-\s]|$)/.test(lower)){
+      return true;
+    }
+    const certs = [...(Array.isArray(card?.grading) ? card.grading : []), ...(Array.isArray(card?.grading_private) ? card.grading_private : [])]
+      .map(row => String(row?.cert || "").replace(/\D/g, ""))
+      .filter(cert => cert.length >= 6);
+    return certs.some(cert => lower.includes(cert));
+  }
+
   function shouldSkipLogoOnlyDownload(source, displayed, variant){
     if(isErrorComparisonImageSource(source) || isErrorComparisonImageSource(displayed)) return true;
     if(variant && variant.active_variant === "original") return true;
@@ -1464,7 +1480,7 @@ function setupCardImageRecovery(){
     },true);
   }
 
-  Object.assign(appContext,{isNearWhiteBackgroundPixel,createTransparentWatermarkLogo,loadWatermarkLogo,loadWebsiteWatermarkBanner,drawWebsiteWatermarkCta,websiteWatermarkBounds,logoWatermarkBounds,drawWebsiteWatermark,drawLogoWatermark,drawWatermark,shouldApplySoldDownloadWatermark,drawSoldDownloadWatermark,canvasToBlob,loadImageElementFromSource,renderSoldDownloadBlob,renderCardImage,renderWatermarkedImage,rotateCardImageSource,loadImageFromDataUrl,normalizedImageMime,imageExtensionMatchesMime,verifyImageDecodes,validateOwnerImageFile,resizeImageFile,processCardImageUrl,applyWatermarkToCardImageSource,applyWebsiteWatermarkToCardImageSource,applyLogoWatermarkToCardImageSource,applyWatermarkStyleToCardImageSource,renderLogoOnlyDownloadBlob,watermarkImageUrl,applyPsaPrivacyMaskToCardImageSource,isPendingCardImage,dataUrlToImageBlob,cardStorageExtensionForMime,watermarkRenderStyle,watermarkStyleToSave,watermarkModeForSavedPhoto,watermarkChoiceLabel,normalizeWatermarkMode,uploadPendingCardImage,removeCardStoragePaths,cardStoragePathFromUrl,prepareCardImagesForStorage,cleanupRemovedCardStorageImages,cardImageStorageErrorText,setupCardImageRecovery,planLogoOnlyPlacement,isErrorComparisonImageSource,shouldSkipLogoOnlyDownload,applyAutoLogoOnlyWatermark,logoOnlyAutoBoundsForSource,logoOnlyLogoMetrics});
+  Object.assign(appContext,{isNearWhiteBackgroundPixel,createTransparentWatermarkLogo,loadWatermarkLogo,loadWebsiteWatermarkBanner,drawWebsiteWatermarkCta,websiteWatermarkBounds,logoWatermarkBounds,drawWebsiteWatermark,drawLogoWatermark,drawWatermark,shouldApplySoldDownloadWatermark,drawSoldDownloadWatermark,canvasToBlob,loadImageElementFromSource,renderSoldDownloadBlob,renderCardImage,renderWatermarkedImage,rotateCardImageSource,loadImageFromDataUrl,normalizedImageMime,imageExtensionMatchesMime,verifyImageDecodes,validateOwnerImageFile,resizeImageFile,processCardImageUrl,applyWatermarkToCardImageSource,applyWebsiteWatermarkToCardImageSource,applyLogoWatermarkToCardImageSource,applyWatermarkStyleToCardImageSource,renderLogoOnlyDownloadBlob,watermarkImageUrl,applyPsaPrivacyMaskToCardImageSource,isPendingCardImage,dataUrlToImageBlob,cardStorageExtensionForMime,watermarkRenderStyle,watermarkStyleToSave,watermarkModeForSavedPhoto,watermarkChoiceLabel,normalizeWatermarkMode,uploadPendingCardImage,removeCardStoragePaths,cardStoragePathFromUrl,prepareCardImagesForStorage,cleanupRemovedCardStorageImages,cardImageStorageErrorText,setupCardImageRecovery,planLogoOnlyPlacement,isErrorComparisonImageSource,isPsaCertScanImageSource,shouldSkipLogoOnlyDownload,applyAutoLogoOnlyWatermark,logoOnlyAutoBoundsForSource,logoOnlyLogoMetrics});
 }
 
 /** State and event initialization; called in preserved startup order. */
