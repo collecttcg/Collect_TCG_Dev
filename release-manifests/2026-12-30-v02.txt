@@ -1,0 +1,13 @@
+Version: 2026-12-30-v02
+Previous version: 2026-12-30-v01
+Source commit: 306bbfab86a603095c25336b14502ef1c1da26d7
+Purpose: Change the Carousell listing description from COD to shipping rules, add Character Others, and cap Carousell photo downloads at 10 Logo-only images.
+Full ZIP: Collect-TCG-Dev-2026-12-30-v02-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-12-30-v01-to-2026-12-30-v02-patch.zip
+Changed files: Carousell marketplace generator, shared image ZIP helpers, PSA cert-scan detection, cache-busting JS/CSS imports, sw.js cache key, generated card page asset refs, release workflow, tests and baseline.
+SQL required: No.
+Validation: npm run validate, Carousell shipping-rules and photo-limit Node tests, Chromium Carousell preview checks at 390 and 1280, full and patch ZIP integrity.
+Validation limitations: Live owner session, native Safari, and Production were not exercised.
+
+caff279ba46a573475aaa7751e8b95f0abd5923337a1b0e6b7780cea71816737  release/Collect-TCG-Dev-2026-12-30-v02-full.zip
+2af0e37cf564a42fb9e3983f89c98e0e1edfad5bb626771347d4e8c2b5d78c8c  release/Collect-TCG-Dev-2026-12-30-v01-to-2026-12-30-v02-patch.zip
