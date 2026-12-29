@@ -1,0 +1,13 @@
+Version: 2026-12-30-v01
+Previous version: 2026-12-28-v02
+Source commit: 643d13668f6ceb670e2f2e9dc93320dde8c0d031
+Purpose: Add a Carousell listing title with Copy title, reuse the eBay title builder, and remove COD rules from the Carousell listing description.
+Full ZIP: Collect-TCG-Dev-2026-12-30-v01-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-12-28-v02-to-2026-12-30-v01-patch.zip
+Changed files: Carousell/eBay marketplace generator, post locale strings, cache-busting JS imports, sw.js cache key, generated card page asset refs, release workflow, tests and baseline.
+SQL required: No.
+Validation: npm run validate, Carousell title/COD Node tests, Chromium Carousell preview checks at 390 and 1280, full and patch ZIP integrity.
+Validation limitations: Live owner session, native Safari, and Production were not exercised.
+
+2f49829a155213ab49082b5d3eae409ac25ab228b0a44d98f6c708888e315de5  release/Collect-TCG-Dev-2026-12-30-v01-full.zip
+4111b0f1fb367669d20c2498dcbaed729b8e25af53ca14072d7ffcaf78f86674  release/Collect-TCG-Dev-2026-12-28-v02-to-2026-12-30-v01-patch.zip
