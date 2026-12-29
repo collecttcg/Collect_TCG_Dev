@@ -284,11 +284,14 @@ async function downloadCarousellGiveawayImagesZip(giveaway,progressCallback){
 const CAROUSELL_TITLE_LIMIT = 255;
 const CAROUSELL_CHARACTER_OTHERS_LIMIT = 40;
 const CAROUSELL_PHOTO_LIMIT = 10;
-// Documented Carousell MY attribute limits for later fields; not wired to the preview yet.
+// Carousell attribute limits used by the per-field preview. SG auto-builds the title from these fields.
 const CAROUSELL_SET_OTHERS_LIMIT = 40;
 const CAROUSELL_GAME_OTHERS_LIMIT = 30;
 const CAROUSELL_CARD_NUMBER_LIMIT = 20;
 const CAROUSELL_YEAR_LIMIT = 15;
+const CAROUSELL_RARITY_LIMIT = 30;
+const CAROUSELL_GRADE_OTHERS_LIMIT = 20;
+const CAROUSELL_CERT_NUMBER_LIMIT = 20;
 const CAROUSELL_PHOTO_SELECTION_KEY = "collect_tcg_carousell_photo_selection_v1";
 const CAROUSELL_PHOTO_HASH_DISTANCE = 10;
 
@@ -425,6 +428,27 @@ function carousellGiveawayTitle(giveaway){
     return carousellTitleFromText(giveaway.card_name || giveaway.title || "Giveaway Prize");
   }
 
+function carousellGradeRow(card){
+    return Array.isArray(card?.grading)
+      ? card.grading.find(g => g && String(g.company || "").trim())
+      : null;
+  }
+
+function carousellIsCollectible(card){
+    return appContext.normalizeFilterValue(appContext.effectiveFormat?.(card) || card?.format) === "collectible";
+  }
+
+function carousellIsSlab(card){
+    return Boolean(card) && !carousellIsCollectible(card) && Boolean(carousellGradeRow(card));
+  }
+
+function carousellStripCardNumber(text, cardNumber){
+    const code = latinListingText(cardNumber);
+    if(!code) return latinListingText(text);
+    const escaped = code.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return latinListingText(String(text || "").replace(new RegExp(`\\b${escaped}\\b`, "ig"), " "));
+  }
+
 function carousellCharacterOthers(card){
     if(!card) return "";
     const formattedName = latinListingText(appContext.formatPreErrataErrorName(card.name));
@@ -433,8 +457,9 @@ function carousellCharacterOthers(card){
     const series = latinListingText(card.series);
     const firstStage = /\b1st Stage\b/i.test(`${series} ${formattedName}`) ? "1st Stage" : "";
     name = name.replace(/\b1st Stage\b/ig, " ").replace(/\s+/g, " ").trim();
+    name = carousellStripCardNumber(name, card.card_code);
 
-    const isCollectible = appContext.normalizeFilterValue(appContext.effectiveFormat(card)) === "collectible";
+    const isCollectible = carousellIsCollectible(card);
     if(isCollectible){
       const subtype = latinListingText(appContext.cardCollectibleMeta?.(card)?.subtype);
       if(subtype && !name.toLowerCase().includes(subtype.toLowerCase())){
@@ -451,27 +476,16 @@ function carousellCharacterOthers(card){
     }
 
     const extras = [];
-    if(!isCollectible){
-      const code = latinListingText(card.card_code);
-      if(code && !/^LOT\s*\d+$/i.test(code)) extras.push(code);
-      const gradeRow = Array.isArray(card.grading)
-        ? card.grading.find(g => g && String(g.company || "").trim())
-        : null;
-      if(gradeRow){
-        extras.push(latinListingText(`${String(gradeRow.company || "").trim().toUpperCase()} ${String(gradeRow.grade || "").trim()}`.trim()));
-      }
-    }
-    if(errorLabel) extras.push("ERROR");
-    if(firstStage) extras.push("1st Stage");
     if(lotCount) extras.push(lotCount);
 
-    let result = clipListingText(name, CAROUSELL_CHARACTER_OTHERS_LIMIT);
+    const prefix = [errorLabel, firstStage].filter(Boolean).join(" ");
+    let result = clipListingText([prefix, name].filter(Boolean).join(" "), CAROUSELL_CHARACTER_OTHERS_LIMIT);
     for(const extra of extras){
       if(!extra) continue;
       const next = dedupeListingWords(`${result} ${extra}`.trim());
       if(next.length <= CAROUSELL_CHARACTER_OTHERS_LIMIT) result = next;
     }
-    return clipListingText(result, CAROUSELL_CHARACTER_OTHERS_LIMIT);
+    return clipListingText(carousellStripCardNumber(result, card.card_code), CAROUSELL_CHARACTER_OTHERS_LIMIT);
   }
 
 function carousellGiveawayCharacterOthers(giveaway){
@@ -481,6 +495,141 @@ function carousellGiveawayCharacterOthers(giveaway){
 
 function carousellCharacterOthersFromText(value){
     return clipListingText(value, CAROUSELL_CHARACTER_OTHERS_LIMIT);
+  }
+
+function carousellSetOthers(card){
+    if(!card) return "";
+    const series = latinListingText(card.series);
+    const setName = latinListingText(card.set);
+    const game = latinListingText(card.game);
+    const hyperBattle = /hyper battle/i.test(game);
+    const stageSeries = /^(?:1st|2nd|3rd|4th)\s+Stage$/i.test(series);
+    let value = "";
+    if(hyperBattle && (stageSeries || !series)){
+      value = "Carddass Hyper Battle";
+    }else if(series){
+      value = series;
+    }else if(setName){
+      value = setName;
+    }else if(hyperBattle){
+      value = "Carddass Hyper Battle";
+    }else if(/one piece card game/i.test(game)){
+      value = "One Piece Card Game";
+    }else{
+      value = game;
+    }
+    const setCode = String(card.card_code || "").trim().match(/^([A-Za-z]{1,4}\d{2})-/);
+    if(setCode && value && !new RegExp(`\\b${setCode[1]}\\b`, "i").test(value)){
+      const prefixed = `${setCode[1].toUpperCase()} ${value}`.trim();
+      if(prefixed.length <= CAROUSELL_SET_OTHERS_LIMIT) value = prefixed;
+    }
+    return clipListingText(value, CAROUSELL_SET_OTHERS_LIMIT);
+  }
+
+function carousellSetOthersFromText(value){
+    return clipListingText(value, CAROUSELL_SET_OTHERS_LIMIT);
+  }
+
+function carousellCardNumber(card){
+    if(!card || carousellIsCollectible(card)) return "";
+    const code = latinListingText(card.card_code);
+    if(!code || /^LOT\s*\d+$/i.test(code)) return "";
+    return clipListingText(code, CAROUSELL_CARD_NUMBER_LIMIT);
+  }
+
+function carousellCardNumberFromText(value){
+    return clipListingText(value, CAROUSELL_CARD_NUMBER_LIMIT);
+  }
+
+function carousellRarity(card){
+    if(!card || carousellIsCollectible(card)) return "";
+    return clipListingText(card.rarity, CAROUSELL_RARITY_LIMIT);
+  }
+
+function carousellRarityFromText(value){
+    return clipListingText(value, CAROUSELL_RARITY_LIMIT);
+  }
+
+function carousellYearField(value){
+    const sanitized = String(value ?? "")
+      .replace(/[A-Za-z]/g, "")
+      .replace(/[^\d\s\-–—/.]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    if(sanitized.length <= CAROUSELL_YEAR_LIMIT) return sanitized;
+    const prefix = sanitized.slice(0, CAROUSELL_YEAR_LIMIT).trimEnd();
+    const clipped = /\S/.test(sanitized[CAROUSELL_YEAR_LIMIT] || "") && !sanitized.slice(0, CAROUSELL_YEAR_LIMIT).endsWith(" ")
+      ? prefix.slice(0, Math.max(0, prefix.lastIndexOf(" ")))
+      : prefix;
+    return (clipped || prefix).slice(0, CAROUSELL_YEAR_LIMIT);
+  }
+
+function carousellGradeOthers(card){
+    if(!carousellIsSlab(card)) return "";
+    const gradeRow = carousellGradeRow(card);
+    return clipListingText(`${String(gradeRow.company || "").trim().toUpperCase()} ${String(gradeRow.grade || "").trim()}`.trim(), CAROUSELL_GRADE_OTHERS_LIMIT);
+  }
+
+function carousellGradeOthersFromText(value){
+    return clipListingText(value, CAROUSELL_GRADE_OTHERS_LIMIT);
+  }
+
+function carousellCertNumber(card){
+    if(!carousellIsSlab(card)) return "";
+    const gradeRow = carousellGradeRow(card);
+    const privateRows = Array.isArray(card.grading_private) ? card.grading_private : [];
+    const cert = String(gradeRow?.cert || privateRows.find(row => row && String(row.cert || "").trim())?.cert || "").trim();
+    return clipListingText(cert, CAROUSELL_CERT_NUMBER_LIMIT);
+  }
+
+function carousellCertNumberFromText(value){
+    return clipListingText(value, CAROUSELL_CERT_NUMBER_LIMIT);
+  }
+
+function carousellSgTitlePreview(fields = {}){
+    const parts = [];
+    if(fields.grade) parts.push(fields.grade);
+    if(fields.character) parts.push(fields.character);
+    if(fields.cardNumber) parts.push(fields.cardNumber);
+    if(fields.rarity) parts.push(fields.rarity);
+    if(fields.set) parts.push(fields.set);
+    return parts.join(" · ");
+  }
+
+function carousellListingFields(card){
+    const fields = {
+      title: carousellListingTitle(card),
+      character: carousellCharacterOthers(card),
+      set: carousellSetOthers(card),
+      cardNumber: carousellCardNumber(card),
+      rarity: carousellRarity(card),
+      year: carousellYearField(card?.year),
+      grade: carousellGradeOthers(card),
+      cert: carousellCertNumber(card),
+      slab: carousellIsSlab(card),
+      collectible: carousellIsCollectible(card),
+      giveaway: false
+    };
+    fields.sgTitle = carousellSgTitlePreview(fields);
+    return fields;
+  }
+
+function carousellGiveawayListingFields(giveaway){
+    const fields = {
+      title: carousellGiveawayTitle(giveaway),
+      character: carousellGiveawayCharacterOthers(giveaway),
+      set: "",
+      cardNumber: "",
+      rarity: "",
+      year: "",
+      grade: "",
+      cert: "",
+      slab: false,
+      collectible: false,
+      giveaway: true
+    };
+    fields.sgTitle = carousellSgTitlePreview(fields);
+    return fields;
   }
 
 function carousellFullPostText(title, description){
@@ -934,21 +1083,81 @@ function renderCarousellPostGeneratorPage(){
           </div>
 
           <div class="field">
-            <label for="carousellTitleOutput">Carousell Title <span id="carousellTitleCount" class="carousell-char-count">0 / ${CAROUSELL_TITLE_LIMIT}</span></label>
+            <label for="carousellTitleOutput">Carousell MY title <span id="carousellTitleCount" class="carousell-char-count">0 / ${CAROUSELL_TITLE_LIMIT}</span></label>
             <input id="carousellTitleOutput" type="text" maxlength="${CAROUSELL_TITLE_LIMIT}">
-            <div class="hint">Game · set / series · year · card name · card code · grade. English / Latin letters only. Limit ${CAROUSELL_TITLE_LIMIT}.</div>
+            <div class="hint">Carousell MY Title field. Game · set / series · year · card name · card code · grade. English / Latin letters only. Limit ${CAROUSELL_TITLE_LIMIT}. Carousell SG has no editable title.</div>
           </div>
           <div class="fb-post-copy-actions">
             <button type="button" class="btn-ghost" id="carousellCopyTitleBtn">Copy title</button>
           </div>
 
+          <div class="carousell-sg-preview" id="carousellSgTitlePreviewWrap">
+            <div class="eyebrow">Carousell SG title preview</div>
+            <div id="carousellSgTitlePreview" class="carousell-sg-preview-value">—</div>
+            <div class="hint">SG auto-builds Grade · Character · Card Number · Rarity · Set. Grade is included only for slabs.</div>
+          </div>
+
+          <div class="field" id="carousellGradeOthersField" hidden>
+            <label for="carousellGradeOthersOutput">Grade (Others) <span id="carousellGradeOthersCount" class="carousell-char-count">0 / ${CAROUSELL_GRADE_OTHERS_LIMIT}</span></label>
+            <input id="carousellGradeOthersOutput" type="text" maxlength="${CAROUSELL_GRADE_OTHERS_LIMIT}">
+            <div class="hint">Slabs only. Example: PSA 10. Limit ${CAROUSELL_GRADE_OTHERS_LIMIT}.</div>
+          </div>
+          <div class="fb-post-copy-actions" id="carousellGradeOthersCopyWrap" hidden>
+            <button type="button" class="btn-ghost" id="carousellCopyGradeOthersBtn">Copy</button>
+          </div>
+
           <div class="field">
             <label for="carousellCharacterOthersOutput">Character (Others) <span id="carousellCharacterOthersCount" class="carousell-char-count">0 / ${CAROUSELL_CHARACTER_OTHERS_LIMIT}</span></label>
             <input id="carousellCharacterOthersOutput" type="text" maxlength="${CAROUSELL_CHARACTER_OTHERS_LIMIT}">
-            <div class="hint">Use this when Carousell Character is set to Others. Character names first, then card code, grade, ERROR or 1st Stage when they fit. Limit ${CAROUSELL_CHARACTER_OTHERS_LIMIT}.</div>
+            <div class="hint">Use this when Carousell Character is set to Others. ERROR or 1st Stage first, then the character name and a short descriptor. Card number and grade stay in their own fields. Limit ${CAROUSELL_CHARACTER_OTHERS_LIMIT}.</div>
           </div>
           <div class="fb-post-copy-actions">
             <button type="button" class="btn-ghost" id="carousellCopyCharacterOthersBtn">Copy</button>
+          </div>
+
+          <div class="field" id="carousellCardNumberField">
+            <label for="carousellCardNumberOutput">Card Number <span id="carousellCardNumberCount" class="carousell-char-count">0 / ${CAROUSELL_CARD_NUMBER_LIMIT}</span></label>
+            <input id="carousellCardNumberOutput" type="text" maxlength="${CAROUSELL_CARD_NUMBER_LIMIT}">
+            <div class="hint" id="carousellCardNumberHint">Card code only. Limit ${CAROUSELL_CARD_NUMBER_LIMIT}.</div>
+          </div>
+          <div class="fb-post-copy-actions" id="carousellCardNumberCopyWrap">
+            <button type="button" class="btn-ghost" id="carousellCopyCardNumberBtn">Copy</button>
+          </div>
+
+          <div class="field" id="carousellRarityField">
+            <label for="carousellRarityOutput">Rarity <span id="carousellRarityCount" class="carousell-char-count">0 / ${CAROUSELL_RARITY_LIMIT}</span></label>
+            <input id="carousellRarityOutput" type="text" maxlength="${CAROUSELL_RARITY_LIMIT}">
+            <div class="hint" id="carousellRarityHint">Limit ${CAROUSELL_RARITY_LIMIT}.</div>
+          </div>
+          <div class="fb-post-copy-actions" id="carousellRarityCopyWrap">
+            <button type="button" class="btn-ghost" id="carousellCopyRarityBtn">Copy</button>
+          </div>
+
+          <div class="field" id="carousellSetOthersField">
+            <label for="carousellSetOthersOutput">Set (Others) <span id="carousellSetOthersCount" class="carousell-char-count">0 / ${CAROUSELL_SET_OTHERS_LIMIT}</span></label>
+            <input id="carousellSetOthersOutput" type="text" maxlength="${CAROUSELL_SET_OTHERS_LIMIT}">
+            <div class="hint">Concise set name, for example Carddass Hyper Battle or OP01 Romance Dawn. Limit ${CAROUSELL_SET_OTHERS_LIMIT}.</div>
+          </div>
+          <div class="fb-post-copy-actions" id="carousellSetOthersCopyWrap">
+            <button type="button" class="btn-ghost" id="carousellCopySetOthersBtn">Copy</button>
+          </div>
+
+          <div class="field" id="carousellYearField">
+            <label for="carousellYearOutput">Year <span id="carousellYearCount" class="carousell-char-count">0 / ${CAROUSELL_YEAR_LIMIT}</span></label>
+            <input id="carousellYearOutput" type="text" maxlength="${CAROUSELL_YEAR_LIMIT}">
+            <div class="hint">Digits, symbols and spaces only. Limit ${CAROUSELL_YEAR_LIMIT}.</div>
+          </div>
+          <div class="fb-post-copy-actions" id="carousellYearCopyWrap">
+            <button type="button" class="btn-ghost" id="carousellCopyYearBtn">Copy</button>
+          </div>
+
+          <div class="field" id="carousellCertNumberField" hidden>
+            <label for="carousellCertNumberOutput">Cert Number <span id="carousellCertNumberCount" class="carousell-char-count">0 / ${CAROUSELL_CERT_NUMBER_LIMIT}</span></label>
+            <input id="carousellCertNumberOutput" type="text" maxlength="${CAROUSELL_CERT_NUMBER_LIMIT}">
+            <div class="hint">Slabs only. Owner tool field from the private certificate record. Limit ${CAROUSELL_CERT_NUMBER_LIMIT}.</div>
+          </div>
+          <div class="fb-post-copy-actions" id="carousellCertNumberCopyWrap" hidden>
+            <button type="button" class="btn-ghost" id="carousellCopyCertNumberBtn">Copy</button>
           </div>
 
           <div class="field">
@@ -992,6 +1201,39 @@ function renderCarousellPostGeneratorPage(){
     const characterOthersOutput=appContext.$("carousellCharacterOthersOutput");
     const characterOthersCount=appContext.$("carousellCharacterOthersCount");
     const copyCharacterOthersBtn=appContext.$("carousellCopyCharacterOthersBtn");
+    const sgTitlePreview=appContext.$("carousellSgTitlePreview");
+    const gradeOthersField=appContext.$("carousellGradeOthersField");
+    const gradeOthersCopyWrap=appContext.$("carousellGradeOthersCopyWrap");
+    const gradeOthersOutput=appContext.$("carousellGradeOthersOutput");
+    const gradeOthersCount=appContext.$("carousellGradeOthersCount");
+    const copyGradeOthersBtn=appContext.$("carousellCopyGradeOthersBtn");
+    const cardNumberField=appContext.$("carousellCardNumberField");
+    const cardNumberCopyWrap=appContext.$("carousellCardNumberCopyWrap");
+    const cardNumberOutput=appContext.$("carousellCardNumberOutput");
+    const cardNumberCount=appContext.$("carousellCardNumberCount");
+    const copyCardNumberBtn=appContext.$("carousellCopyCardNumberBtn");
+    const cardNumberHint=appContext.$("carousellCardNumberHint");
+    const rarityField=appContext.$("carousellRarityField");
+    const rarityCopyWrap=appContext.$("carousellRarityCopyWrap");
+    const rarityOutput=appContext.$("carousellRarityOutput");
+    const rarityCount=appContext.$("carousellRarityCount");
+    const copyRarityBtn=appContext.$("carousellCopyRarityBtn");
+    const rarityHint=appContext.$("carousellRarityHint");
+    const setOthersField=appContext.$("carousellSetOthersField");
+    const setOthersCopyWrap=appContext.$("carousellSetOthersCopyWrap");
+    const setOthersOutput=appContext.$("carousellSetOthersOutput");
+    const setOthersCount=appContext.$("carousellSetOthersCount");
+    const copySetOthersBtn=appContext.$("carousellCopySetOthersBtn");
+    const yearField=appContext.$("carousellYearField");
+    const yearCopyWrap=appContext.$("carousellYearCopyWrap");
+    const yearOutput=appContext.$("carousellYearOutput");
+    const yearCount=appContext.$("carousellYearCount");
+    const copyYearBtn=appContext.$("carousellCopyYearBtn");
+    const certNumberField=appContext.$("carousellCertNumberField");
+    const certNumberCopyWrap=appContext.$("carousellCertNumberCopyWrap");
+    const certNumberOutput=appContext.$("carousellCertNumberOutput");
+    const certNumberCount=appContext.$("carousellCertNumberCount");
+    const copyCertNumberBtn=appContext.$("carousellCopyCertNumberBtn");
     const copyBtn=appContext.$("carousellCopyPostBtn");
     const prepareBtn=appContext.$("carousellPreparePostBtn");
     const downloadBtn=appContext.$("carousellDownloadImagesBtn");
@@ -1289,20 +1531,78 @@ function renderCarousellPostGeneratorPage(){
       return appContext.carousellCharacterOthersFromText(String(detailsInput.value||"").split("\n")[0]||"");
     }
 
-    function clampField(input, limit){
+    function generatedListingFields(){
+      if(selectedCard) return appContext.carousellListingFields(selectedCard);
+      if(selectedGiveaway) return appContext.carousellGiveawayListingFields(selectedGiveaway);
+      return {
+        title: generatedTitle(),
+        character: generatedCharacterOthers(),
+        set: "",
+        cardNumber: "",
+        rarity: "",
+        year: "",
+        grade: "",
+        cert: "",
+        slab: false,
+        collectible: false,
+        giveaway: false,
+        sgTitle: appContext.carousellSgTitlePreview({character: generatedCharacterOthers()})
+      };
+    }
+
+    function setFieldVisible(field, copyWrap, visible){
+      if(field) field.hidden = !visible;
+      if(copyWrap) copyWrap.hidden = !visible;
+    }
+
+    function applyFieldVisibility(fields){
+      const giveaway = Boolean(fields.giveaway || selectedGiveaway);
+      const collectible = Boolean(fields.collectible);
+      const slab = Boolean(fields.slab);
+      setFieldVisible(gradeOthersField, gradeOthersCopyWrap, slab);
+      setFieldVisible(certNumberField, certNumberCopyWrap, slab);
+      setFieldVisible(cardNumberField, cardNumberCopyWrap, !giveaway && !collectible);
+      setFieldVisible(rarityField, rarityCopyWrap, !giveaway && !collectible);
+      setFieldVisible(yearField, yearCopyWrap, !giveaway);
+      setFieldVisible(setOthersField, setOthersCopyWrap, !giveaway);
+      if(cardNumberHint) cardNumberHint.textContent = fields.cardNumber ? `Card code only. Limit ${CAROUSELL_CARD_NUMBER_LIMIT}.` : `No card number for this item. Limit ${CAROUSELL_CARD_NUMBER_LIMIT}.`;
+      if(rarityHint) rarityHint.textContent = fields.rarity ? `Limit ${CAROUSELL_RARITY_LIMIT}.` : `No rarity stored for this item. Limit ${CAROUSELL_RARITY_LIMIT}.`;
+    }
+
+    function clampField(input, limit, sanitizer){
+      if(!input) return;
+      if(sanitizer && (input === yearOutput || input.value.length > limit)) input.value = sanitizer(input.value);
       if(input.value.length > limit) input.value = input.value.slice(0, limit);
     }
 
-    function syncCount(input, counter, limit, copyButton){
-      clampField(input, limit);
+    function syncCount(input, counter, limit, copyButton, sanitizer){
+      if(!input || !counter) return;
+      clampField(input, limit, sanitizer);
       counter.textContent=`${input.value.length} / ${limit}`;
       counter.classList.toggle("is-at-limit", input.value.length >= limit);
       if(copyButton) copyButton.disabled=!input.value.trim();
     }
 
+    function currentSgTitle(){
+      return appContext.carousellSgTitlePreview({
+        grade: gradeOthersField?.hidden ? "" : gradeOthersOutput.value,
+        character: characterOthersOutput.value,
+        cardNumber: cardNumberField?.hidden ? "" : cardNumberOutput.value,
+        rarity: rarityField?.hidden ? "" : rarityOutput.value,
+        set: setOthersField?.hidden ? "" : setOthersOutput.value
+      });
+    }
+
     function syncTitleCount(){
-      syncCount(titleOutput, titleCount, CAROUSELL_TITLE_LIMIT, copyTitleBtn);
-      syncCount(characterOthersOutput, characterOthersCount, CAROUSELL_CHARACTER_OTHERS_LIMIT, copyCharacterOthersBtn);
+      syncCount(titleOutput, titleCount, CAROUSELL_TITLE_LIMIT, copyTitleBtn, value=>appContext.carousellTitleFromText(value));
+      syncCount(characterOthersOutput, characterOthersCount, CAROUSELL_CHARACTER_OTHERS_LIMIT, copyCharacterOthersBtn, value=>appContext.carousellCharacterOthersFromText(value));
+      syncCount(setOthersOutput, setOthersCount, CAROUSELL_SET_OTHERS_LIMIT, copySetOthersBtn, value=>appContext.carousellSetOthersFromText(value));
+      syncCount(cardNumberOutput, cardNumberCount, CAROUSELL_CARD_NUMBER_LIMIT, copyCardNumberBtn, value=>appContext.carousellCardNumberFromText(value));
+      syncCount(rarityOutput, rarityCount, CAROUSELL_RARITY_LIMIT, copyRarityBtn, value=>appContext.carousellRarityFromText(value));
+      syncCount(yearOutput, yearCount, CAROUSELL_YEAR_LIMIT, copyYearBtn, value=>appContext.carousellYearField(value));
+      syncCount(gradeOthersOutput, gradeOthersCount, CAROUSELL_GRADE_OTHERS_LIMIT, copyGradeOthersBtn, value=>appContext.carousellGradeOthersFromText(value));
+      syncCount(certNumberOutput, certNumberCount, CAROUSELL_CERT_NUMBER_LIMIT, copyCertNumberBtn, value=>appContext.carousellCertNumberFromText(value));
+      if(sgTitlePreview) sgTitlePreview.textContent = currentSgTitle() || "—";
     }
 
     function fullPostText(){
@@ -1314,8 +1614,16 @@ function renderCarousellPostGeneratorPage(){
       appContext.savePostGeneratorLanguage(languageInput.value);
       output.value=appContext.buildCarousellPostText(detailsInput.value,languageInput.value);
       if(refreshTitle){
-        titleOutput.value=generatedTitle();
-        characterOthersOutput.value=generatedCharacterOthers();
+        const fields=generatedListingFields();
+        titleOutput.value=fields.title;
+        characterOthersOutput.value=fields.character;
+        setOthersOutput.value=fields.set;
+        cardNumberOutput.value=fields.cardNumber;
+        rarityOutput.value=fields.rarity;
+        yearOutput.value=fields.year;
+        gradeOthersOutput.value=fields.grade;
+        certNumberOutput.value=fields.cert;
+        applyFieldVisibility(fields);
       }
       syncTitleCount();
       copyBtn.disabled=!fullPostText().trim();
@@ -1394,15 +1702,33 @@ function renderCarousellPostGeneratorPage(){
       copyBtn.disabled=!fullPostText().trim();
       prepareBtn.disabled=!fullPostText().trim();
     });
-    characterOthersOutput.addEventListener("input",()=>{
-      syncTitleCount();
+    [characterOthersOutput,setOthersOutput,cardNumberOutput,rarityOutput,yearOutput,gradeOthersOutput,certNumberOutput].forEach(input=>{
+      input?.addEventListener("input",()=>syncTitleCount());
     });
 
     copyTitleBtn.addEventListener("click",()=>{
-      appContext.copyPlainText(titleOutput.value,"Carousell title copied");
+      appContext.copyPlainText(titleOutput.value,"Carousell MY title copied");
     });
     copyCharacterOthersBtn.addEventListener("click",()=>{
       appContext.copyPlainText(characterOthersOutput.value,"Carousell character copied");
+    });
+    copySetOthersBtn.addEventListener("click",()=>{
+      appContext.copyPlainText(setOthersOutput.value,"Carousell set copied");
+    });
+    copyCardNumberBtn.addEventListener("click",()=>{
+      appContext.copyPlainText(cardNumberOutput.value,"Carousell card number copied");
+    });
+    copyRarityBtn.addEventListener("click",()=>{
+      appContext.copyPlainText(rarityOutput.value,"Carousell rarity copied");
+    });
+    copyYearBtn.addEventListener("click",()=>{
+      appContext.copyPlainText(yearOutput.value,"Carousell year copied");
+    });
+    copyGradeOthersBtn.addEventListener("click",()=>{
+      appContext.copyPlainText(gradeOthersOutput.value,"Carousell grade copied");
+    });
+    copyCertNumberBtn.addEventListener("click",()=>{
+      appContext.copyPlainText(certNumberOutput.value,"Carousell cert number copied");
     });
 
     savePhotoSelectionBtn?.addEventListener("click",()=>{
@@ -1530,5 +1856,5 @@ function renderCarousellPostGeneratorPage(){
     regenerate({refreshTitle:true});
   }
 
-  Object.assign(appContext,{defaultCarousellProductDetails,carousellGiveawayImages,defaultCarousellGiveawayProductDetails,downloadCarousellGiveawayImagesZip,getCarousellPostPrefs,saveCarousellPostPrefs,buildCarousellPostText,carousellListingTitle,carousellGiveawayTitle,carousellTitleFromText,carousellCharacterOthers,carousellGiveawayCharacterOthers,carousellCharacterOthersFromText,isCarousellLotCard,carousellAutoPickPhotos,carousellListingPhotos,saveCarousellPhotoSelection,clearCarousellPhotoSelection,savedCarousellPhotoSelection,downloadCarousellListingImagesZip,carousellFullPostText,CAROUSELL_TITLE_LIMIT,CAROUSELL_CHARACTER_OTHERS_LIMIT,CAROUSELL_PHOTO_LIMIT,CAROUSELL_SET_OTHERS_LIMIT,CAROUSELL_GAME_OTHERS_LIMIT,CAROUSELL_CARD_NUMBER_LIMIT,CAROUSELL_YEAR_LIMIT,CAROUSELL_PHOTO_SELECTION_KEY,renderCarousellPostGeneratorPage,ebayListingTitle,ebayItemSpecifics,ebayListingDescription,renderEbayListingGeneratorPage});
+  Object.assign(appContext,{defaultCarousellProductDetails,carousellGiveawayImages,defaultCarousellGiveawayProductDetails,downloadCarousellGiveawayImagesZip,getCarousellPostPrefs,saveCarousellPostPrefs,buildCarousellPostText,carousellListingTitle,carousellGiveawayTitle,carousellTitleFromText,carousellCharacterOthers,carousellGiveawayCharacterOthers,carousellCharacterOthersFromText,carousellSetOthers,carousellSetOthersFromText,carousellCardNumber,carousellCardNumberFromText,carousellRarity,carousellRarityFromText,carousellYearField,carousellGradeOthers,carousellGradeOthersFromText,carousellCertNumber,carousellCertNumberFromText,carousellSgTitlePreview,carousellListingFields,carousellGiveawayListingFields,carousellIsSlab,isCarousellLotCard,carousellAutoPickPhotos,carousellListingPhotos,saveCarousellPhotoSelection,clearCarousellPhotoSelection,savedCarousellPhotoSelection,downloadCarousellListingImagesZip,carousellFullPostText,CAROUSELL_TITLE_LIMIT,CAROUSELL_CHARACTER_OTHERS_LIMIT,CAROUSELL_PHOTO_LIMIT,CAROUSELL_SET_OTHERS_LIMIT,CAROUSELL_GAME_OTHERS_LIMIT,CAROUSELL_CARD_NUMBER_LIMIT,CAROUSELL_YEAR_LIMIT,CAROUSELL_RARITY_LIMIT,CAROUSELL_GRADE_OTHERS_LIMIT,CAROUSELL_CERT_NUMBER_LIMIT,CAROUSELL_PHOTO_SELECTION_KEY,renderCarousellPostGeneratorPage,ebayListingTitle,ebayItemSpecifics,ebayListingDescription,renderEbayListingGeneratorPage});
 }

@@ -22,7 +22,8 @@ const graded={
   language:'JP',
   format:'Graded',
   availability:'Available',
-  grading:[{company:'PSA',grade:'10',pop_count:2874}]
+  rarity:'Common',
+  grading:[{company:'PSA',grade:'10',pop_count:2874,cert:'156757773'}]
 };
 
 test('Carousell titles reuse the eBay builder, stay within 255 characters, and include grade',()=>{
@@ -115,7 +116,8 @@ test('Carousell titles keep ERROR, lot names, 1st Stage and skip Collectible car
 test('Carousell Character Others stays within 40 characters and prefers names then key terms',()=>{
   const a=app();
   const gradedOthers=a.carousellCharacterOthers(graded);
-  assert.equal(gradedOthers,'NAMI ST01-007 PSA 10');
+  assert.equal(gradedOthers,'NAMI');
+  assert.doesNotMatch(gradedOthers,/ST01-007|PSA 10/);
   assert.ok(gradedOthers.length<=40, gradedOthers);
   assert.ok(a.carousellListingTitle(graded).length<=255);
 
@@ -126,6 +128,7 @@ test('Carousell Character Others stays within 40 characters and prefers names th
     grading:[{company:'PSA',grade:'10'}]
   });
   assert.match(longOthers,/^MONKEY/);
+  assert.doesNotMatch(longOthers,/OP05-119/);
   assert.ok(longOthers.length<=40, longOthers);
   assert.doesNotMatch(longOthers,/\s$/);
   assert.match(longOthers,/^[A-Za-z0-9 +\-./]+$/);
@@ -141,10 +144,10 @@ test('Carousell Character Others stays within 40 characters and prefers names th
     format:'Raw',
     grading:[]
   });
-  assert.match(errorOthers,/^ZORO/);
-  assert.match(errorOthers,/C01/);
-  assert.match(errorOthers,/ERROR/);
+  assert.match(errorOthers,/^ERROR/);
+  assert.match(errorOthers,/ZORO/);
   assert.match(errorOthers,/1st Stage/);
+  assert.doesNotMatch(errorOthers,/\bC01\b/);
   assert.ok(errorOthers.length<=40, errorOthers);
 
   const lotOthers=a.carousellCharacterOthers({
@@ -279,8 +282,17 @@ test('Carousell listing descriptions use shipping rules and keep Product Details
 
   const source=fs.readFileSync(new URL('../dev/src/features/social/posts-marketplace.js',import.meta.url),'utf8');
   assert.match(source,/id="carousellTitleOutput"/);
+  assert.match(source,/Carousell MY title/);
   assert.match(source,/id="carousellCopyTitleBtn">Copy title</);
   assert.match(source,/id="carousellCharacterOthersOutput"/);
+  assert.match(source,/id="carousellSetOthersOutput"/);
+  assert.match(source,/id="carousellCardNumberOutput"/);
+  assert.match(source,/id="carousellRarityOutput"/);
+  assert.match(source,/id="carousellYearOutput"/);
+  assert.match(source,/id="carousellGradeOthersOutput"/);
+  assert.match(source,/id="carousellCertNumberOutput"/);
+  assert.match(source,/id="carousellSgTitlePreview"/);
+  assert.match(source,/Carousell SG title preview/);
   assert.match(source,/id="carousellCopyCharacterOthersBtn">Copy</);
   assert.match(source,/id="carousellTitleCount"/);
   assert.match(source,/id="carousellCharacterOthersCount"/);
@@ -290,6 +302,9 @@ test('Carousell listing descriptions use shipping rules and keep Product Details
   assert.match(source,/CAROUSELL_GAME_OTHERS_LIMIT = 30/);
   assert.match(source,/CAROUSELL_CARD_NUMBER_LIMIT = 20/);
   assert.match(source,/CAROUSELL_YEAR_LIMIT = 15/);
+  assert.match(source,/CAROUSELL_RARITY_LIMIT = 30/);
+  assert.match(source,/CAROUSELL_GRADE_OTHERS_LIMIT = 20/);
+  assert.match(source,/CAROUSELL_CERT_NUMBER_LIMIT = 20/);
   assert.match(source,/CAROUSELL_PHOTO_LIMIT = 10/);
   assert.doesNotMatch(source,/Provisional limit/);
   assert.doesNotMatch(source,/provisional/i);
@@ -430,4 +445,102 @@ test('Carousell photo selection persists locally without changing grading_privat
   assert.doesNotMatch(catalogue,/carousellPhotoSelection|collect_tcg_carousell_photo_selection/);
   assert.doesNotMatch(seo,/carousellPhotoSelection|collect_tcg_carousell_photo_selection|grading_private/);
   assert.match(catalogue,/Array.isArray\(row.grading_private\)/);
+});
+
+test('Carousell SG per-field outputs stay within limits and compose the SG title',()=>{
+  const a=app();
+  assert.equal(a.CAROUSELL_SET_OTHERS_LIMIT,40);
+  assert.equal(a.CAROUSELL_CARD_NUMBER_LIMIT,20);
+  assert.equal(a.CAROUSELL_RARITY_LIMIT,30);
+  assert.equal(a.CAROUSELL_YEAR_LIMIT,15);
+  assert.equal(a.CAROUSELL_GRADE_OTHERS_LIMIT,20);
+  assert.equal(a.CAROUSELL_CERT_NUMBER_LIMIT,20);
+
+  const fields=a.carousellListingFields(graded);
+  assert.equal(fields.character,'NAMI');
+  assert.equal(fields.cardNumber,'ST01-007');
+  assert.equal(fields.rarity,'Common');
+  assert.equal(fields.set,'ST01 PB Storage Box');
+  assert.equal(fields.year,'2024');
+  assert.equal(fields.grade,'PSA 10');
+  assert.equal(fields.cert,'156757773');
+  assert.equal(fields.slab,true);
+  assert.equal(fields.sgTitle,'PSA 10 · NAMI · ST01-007 · Common · ST01 PB Storage Box');
+  assert.ok(fields.character.length<=40);
+  assert.ok(fields.set.length<=40);
+  assert.ok(fields.cardNumber.length<=20);
+  assert.ok(fields.rarity.length<=30);
+  assert.ok(fields.year.length<=15);
+  assert.ok(fields.grade.length<=20);
+  assert.ok(fields.cert.length<=20);
+  assert.doesNotMatch(fields.character, new RegExp(`\\b${fields.cardNumber}\\b`));
+
+  const rawError={
+    id:'raw-error-luffy',
+    game:'One Piece Carddass Hyper Battle',
+    year:'1999',
+    series:'1st Stage',
+    name:'ERROR LUFFY PISTOL',
+    card_code:'C02',
+    rarity:'Common',
+    era:'Vintage',
+    format:'Raw',
+    grading:[]
+  };
+  const rawFields=a.carousellListingFields(rawError);
+  assert.equal(rawFields.character,'ERROR 1st Stage LUFFY PISTOL');
+  assert.equal(rawFields.cardNumber,'C02');
+  assert.equal(rawFields.set,'Carddass Hyper Battle');
+  assert.equal(rawFields.year,'1999');
+  assert.equal(rawFields.grade,'');
+  assert.equal(rawFields.cert,'');
+  assert.equal(rawFields.slab,false);
+  assert.equal(rawFields.sgTitle,'ERROR 1st Stage LUFFY PISTOL · C02 · Common · Carddass Hyper Battle');
+  assert.doesNotMatch(rawFields.character,/\bC02\b/);
+
+  const longSet=a.carousellSetOthers({
+    ...graded,
+    series:'A very long set name that should clip at a word boundary for Carousell Others'
+  });
+  assert.ok(longSet.length<=40, longSet);
+  assert.doesNotMatch(longSet,/\s$/);
+
+  const longNumber=a.carousellCardNumber({...graded, card_code:'OP01-ABCDEFGHIJKLMNOPQRST'});
+  assert.ok(longNumber.length<=20, longNumber);
+
+  const longRarity=a.carousellRarity({...graded, rarity:'Super Ultra Rare Alternate Art Parallel'});
+  assert.ok(longRarity.length<=30, longRarity);
+  assert.doesNotMatch(longRarity,/\s$/);
+
+  assert.equal(a.carousellYearField('Year 1999 JP'),'1999');
+  assert.equal(a.carousellYearField('2024'),'2024');
+  assert.equal(a.carousellYearField('1999-2000'),'1999-2000');
+  assert.equal(a.carousellYearField('circa 1999'),'1999');
+  assert.ok(a.carousellYearField('1999-2000-2001-2002').length<=15);
+
+  const privateCertCard={
+    ...graded,
+    grading:[{company:'PSA',grade:'10',pop_count:2874}],
+    grading_private:[{company:'PSA',grade:'10',cert:'156757773'}]
+  };
+  assert.equal(a.carousellCertNumber(privateCertCard),'156757773');
+  const description=a.buildCarousellPostText(a.defaultCarousellProductDetails(privateCertCard),'en');
+  assert.doesNotMatch(description,/156757773/);
+  assert.doesNotMatch(a.carousellListingTitle(privateCertCard),/156757773/);
+  assert.doesNotMatch(a.carousellSgTitlePreview(a.carousellListingFields(privateCertCard)),/156757773/);
+
+  const giveawayFields=a.carousellGiveawayListingFields({card_name:'PSA 10 NAMI PRIZE',title:'Giveaway #12'});
+  assert.match(giveawayFields.character,/NAMI/);
+  assert.equal(giveawayFields.cardNumber,'');
+  assert.equal(giveawayFields.rarity,'');
+  assert.equal(giveawayFields.grade,'');
+  assert.equal(giveawayFields.cert,'');
+  assert.equal(giveawayFields.giveaway,true);
+
+  const details=fs.readFileSync(new URL('../dev/src/features/cards/details.js',import.meta.url),'utf8');
+  const pricing=fs.readFileSync(new URL('../dev/src/features/cards/pricing.js',import.meta.url),'utf8');
+  const seo=fs.readFileSync(new URL('../tools/generate-seo.mjs',import.meta.url),'utf8');
+  assert.match(details,/appContext\.isOwnerMode\(\) && cert/);
+  assert.doesNotMatch(pricing,/grading_private/);
+  assert.doesNotMatch(seo,/grading_private/);
 });
