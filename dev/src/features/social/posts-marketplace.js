@@ -66,15 +66,14 @@ function buildCarousellPostText(productDetails,language="en"){
 
     if(selectedLanguage!=="en"){
       const local={
-        ms:["Mungkin terdapat calar awal atau kecacatan pembuatan.","Sila semak gambar dengan teliti sebelum membeli.","Untuk perlindungan pembeli dan penjual, urusan COD sahaja.","Harga boleh berubah mengikut pasaran.","Tiada trade. Item ini untuk jualan sahaja.","COD hanya di tempat awam di Kuala Lumpur dan Singapura, pada hujung minggu.","Harga akhir mesti dipersetujui sebelum pertemuan. Tiada perubahan semasa urusan.","Item hanya akan ditempah selepas pengesahan pembeli.","Pembeli boleh memeriksa item semasa pertemuan sebelum membuat bayaran.","Bayaran perlu dibuat melalui pindahan bank segera semasa pertemuan.","Sila buat tawaran untuk pertimbangan kami."],
-        zh:["可能存在初始刮痕或生产瑕疵。","购买前请仔细查看照片。","为保障买卖双方，仅接受 COD。","价格可能随市场变化。","不接受交换，仅出售。","COD 仅限吉隆坡和新加坡的公共场所，周末进行。","见面前必须确认最终价格，交易时不接受更改。","仅在买方确认后保留商品。","买方可在付款前于见面时检查商品。","见面时须通过即时银行转账付款。","欢迎报价，我们会考虑。"],
-        ja:["初期傷や製造上の不具合がある場合があります。","購入前に写真をよくご確認ください。","購入者・販売者双方の保護のため、CODのみです。","価格は市場に合わせて変更される場合があります。","トレード不可、販売のみです。","CODは週末にクアラルンプールおよびシンガポールの公共の場所でのみ可能です。","最終価格は対面前に合意してください。取引中の変更はできません。","商品は購入者の確認後にのみ取り置きします。","購入者は支払い前に対面で商品を確認できます。","支払いは対面時に即時銀行振込でお願いします。","ご検討のため、オファーをお送りください。"],
-        ko:["초기 스크래치나 제조상 하자가 있을 수 있습니다.","구매 전 사진을 꼼꼼히 확인해 주세요.","구매자와 판매자 보호를 위해 COD만 가능합니다.","가격은 시장 상황에 따라 변경될 수 있습니다.","교환 불가, 판매만 가능합니다.","COD는 주말에 쿠알라룸푸르와 싱가포르의 공공장소에서만 가능합니다.","최종 가격은 만남 전에 합의해야 하며 거래 중 변경은 불가합니다.","구매자 확인 후에만 상품을 예약합니다.","구매자는 결제 전에 만남에서 상품을 확인할 수 있습니다.","결제는 만남 중 즉시 은행이체로 진행합니다.","검토를 위해 제안 가격을 보내 주세요."]
+        ms:["Mungkin terdapat calar awal atau kecacatan pembuatan.","Sila semak gambar dengan teliti sebelum membeli.","Untuk perlindungan pembeli dan penjual, urusan COD sahaja.","Harga boleh berubah mengikut pasaran.","Tiada trade. Item ini untuk jualan sahaja.","Sila buat tawaran untuk pertimbangan kami."],
+        zh:["可能存在初始刮痕或生产瑕疵。","购买前请仔细查看照片。","为保障买卖双方，仅接受 COD。","价格可能随市场变化。","不接受交换，仅出售。","欢迎报价，我们会考虑。"],
+        ja:["初期傷や製造上の不具合がある場合があります。","購入前に写真をよくご確認ください。","購入者・販売者双方の保護のため、CODのみです。","価格は市場に合わせて変更される場合があります。","トレード不可、販売のみです。","ご検討のため、オファーをお送りください。"],
+        ko:["초기 스크래치나 제조상 하자가 있을 수 있습니다.","구매 전 사진을 꼼꼼히 확인해 주세요.","구매자와 판매자 보호를 위해 COD만 가능합니다.","가격은 시장 상황에 따라 변경될 수 있습니다.","교환 불가, 판매만 가능합니다.","검토를 위해 제안 가격을 보내 주세요."]
       }[selectedLanguage];
       return appContext.compactGeneratedPostSpacing([
         text.carousellNoTrade,"",text.productDetails,details,"",text.caution,local[0],local[1],"",text.importantNotes,
-        `- ${local[2]}`,`- ${local[3]}`,`- ${local[4]}`,`- ${local[1]}`,"",text.codRules,
-        `1. ${local[5]}`,`2. ${local[6]}`,`3. ${local[7]}`,`4. ${local[8]}`,`5. ${local[9]}` ,"",local[10]
+        `- ${local[2]}`,`- ${local[3]}`,`- ${local[4]}`,`- ${local[1]}`,"",local[5]
       ].join("\n"));
     }
 
@@ -99,16 +98,6 @@ function buildCarousellPostText(productDetails,language="en"){
       "- Feel free to ask if you would like additional photos.",
       "- Even PSA 10 cards may contain scratches, dents, holo chipping, whitening, print lines, etc.",
       "- The case itself may have scratches, dirt, embedded dust, or other damage. If you are concerned about such issues, please refrain from purchasing.",
-      "",
-      "[COD Rules]",
-      "1. COD only in public places within Kuala Lumpur & Singapore. Weekends only.",
-      "2. Final price must be agreed upon before the meetup. No changes will be accepted during the transaction.",
-      "3. If a buyer fails to show up after confirming the deal, future transactions with that party will not be accepted.",
-      "4. Please be punctual. A grace period of up to 15 minutes will be given; after that, the meetup may be cancelled.",
-      "5. Items will only be reserved upon confirmation from the buyer.",
-      "6. Buyer is allowed to inspect the item during the meetup before making payment.",
-      "7. Payment must be made during the meetup via instant bank transfer.",
-      "8. For both buyer and seller protection, a photo of the item together with the bank transfer receipt/payment proof will be taken upon completion of the transaction to avoid future disputes.",
       "",
       "Thank you for your interest.",
       "Please make an offer so that we may consider it.",
@@ -203,9 +192,35 @@ async function downloadCarousellGiveawayImagesZip(giveaway,progressCallback){
     return {added,failed};
   }
 
-function ebayListingTitle(card){
+const CAROUSELL_TITLE_LIMIT = 80;
+
+function latinListingText(value){
+    return String(value ?? "")
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^A-Za-z0-9+\-./ ]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+function dedupeListingWords(value){
+    const seen = new Set();
+    return String(value || "").split(/\s+/).filter(word => {
+      if(!word) return false;
+      const key = word.toLowerCase();
+      if(seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }).join(" ");
+  }
+
+function marketplaceListingTitle(card, options = {}){
     if(!card) return "";
-    const clean = value => String(value ?? "").trim().replace(/\s+/g, " ");
+    const latinOnly = Boolean(options.latinOnly);
+    const clean = value => {
+      const text = String(value ?? "").trim().replace(/\s+/g, " ");
+      return latinOnly ? latinListingText(text) : text;
+    };
     const vintage = appContext.normalizeFilterValue(card.era) === "vintage" ? "Vintage" : "";
     let game = clean(appContext.fbGameLabel(card));
     let series = clean(card.series);
@@ -219,9 +234,21 @@ function ebayListingTitle(card){
     if(isCollectible && subtype && !name.toLowerCase().includes(subtype.toLowerCase())){
       name = `${name} ${subtype}`.trim();
     }
-    const limit = 80;
+    let grade = "";
+    if(options.includeGrade && !isCollectible){
+      const gradeRow = Array.isArray(card.grading)
+        ? card.grading.find(g => g && String(g.company || "").trim())
+        : null;
+      if(gradeRow){
+        grade = clean(`${String(gradeRow.company || "").trim().toUpperCase()} ${String(gradeRow.grade || "").trim()}`.trim());
+      }
+    }
+    const limit = Number(options.limit) > 0 ? Number(options.limit) : 80;
     const join = (...parts) => parts.filter(Boolean).join(" ");
-    const title = () => join(vintage, game, series, year, errorLabel, name, code);
+    const title = () => {
+      const raw = join(vintage, game, series, year, errorLabel, name, code, grade);
+      return options.dedupeWords ? dedupeListingWords(raw) : raw;
+    };
     const available = (...parts) => limit - join(...parts).length - Number(parts.some(Boolean));
     const clip = (value, budget) => value.slice(0, Math.max(0, budget)).replace(/[\uD800-\uDBFF]$/, "").trimEnd();
     const wholeWords = (value, budget) => {
@@ -240,30 +267,67 @@ function ebayListingTitle(card){
 
     const shortSeries = series.replace(/\bCompilation\b/gi, "Comp.")
       .replace(/\bAnniversary\b/gi, "Anniv.");
-    const seriesBudget = available(vintage, game, year, errorLabel, name, code);
+    const seriesBudget = available(vintage, game, year, errorLabel, name, code, grade);
     if(seriesBudget >= 0){
       series = wholeWords(shortSeries, seriesBudget);
       return title();
     }
     series = "";
 
-    const gameBudget = available(vintage, year, errorLabel, name, code);
+    const gameBudget = available(vintage, year, errorLabel, name, code, grade);
     const shortGame = wholeWords(game, gameBudget);
     if(shortGame){
       game = shortGame;
       return title();
     }
 
-    const nameBudget = available(vintage, game, year, errorLabel, code);
+    const nameBudget = available(vintage, game, year, errorLabel, code, grade);
     if(nameBudget > 0){
       name = wholeWords(name, nameBudget) || clip(name, nameBudget);
       return title();
     }
 
     // Malformed or unusually long metadata can exhaust even the reserved space.
-    code = clip(code, available(vintage, errorLabel));
-    name = wholeWords(name, available(vintage, errorLabel, code));
-    return join(vintage, errorLabel, name, code);
+    code = clip(code, available(vintage, errorLabel, grade));
+    name = wholeWords(name, available(vintage, errorLabel, code, grade));
+    const fallback = join(vintage, errorLabel, name, code, grade);
+    return options.dedupeWords ? dedupeListingWords(fallback) : fallback;
+  }
+
+function ebayListingTitle(card){
+    return marketplaceListingTitle(card);
+  }
+
+function carousellListingTitle(card){
+    return marketplaceListingTitle(card, {
+      limit: CAROUSELL_TITLE_LIMIT,
+      includeGrade: true,
+      latinOnly: true,
+      dedupeWords: true
+    });
+  }
+
+function carousellTitleFromText(value){
+    const text = latinListingText(value);
+    if(!text) return "";
+    if(text.length <= CAROUSELL_TITLE_LIMIT) return dedupeListingWords(text);
+    const prefix = text.slice(0, CAROUSELL_TITLE_LIMIT).replace(/[\uD800-\uDBFF]$/, "").trimEnd();
+    const clipped = /\S/.test(text[CAROUSELL_TITLE_LIMIT] || "") && !text.slice(0, CAROUSELL_TITLE_LIMIT).endsWith(" ")
+      ? prefix.slice(0, Math.max(0, prefix.lastIndexOf(" ")))
+      : prefix;
+    return dedupeListingWords(clipped);
+  }
+
+function carousellGiveawayTitle(giveaway){
+    if(!giveaway) return "";
+    return carousellTitleFromText(giveaway.card_name || giveaway.title || "Giveaway Prize");
+  }
+
+function carousellFullPostText(title, description){
+    const heading = String(title || "").trim();
+    const body = String(description || "").trim();
+    if(heading && body) return `TITLE\n${heading}\n\n${body}`;
+    return body || heading;
   }
 
 function ebayItemSpecifics(card){
@@ -494,7 +558,7 @@ function renderCarousellPostGeneratorPage(){
           <div class="field">
             <label for="carousellProductDetails">Product Details / card explanation</label>
             <textarea id="carousellProductDetails" rows="12" maxlength="5000" placeholder="Explain the card/product here…">${appContext.escapeHtml(prefs.productDetails)}</textarea>
-            <div class="hint">You can edit the generated details before copying. The caution, COD and negotiation rules remain fixed in the template.</div>
+            <div class="hint">You can edit the generated details before copying. The caution and negotiation rules remain fixed in the template.</div>
           </div>
 
           ${appContext.postLanguageSelectHTML("carousellPostLanguage",appContext.getPostGeneratorLanguage())}
@@ -504,7 +568,7 @@ function renderCarousellPostGeneratorPage(){
           <div class="fb-post-section-title">
             <div>
               <div class="eyebrow">2 · Preview & Copy</div>
-              <h3>Carousell Listing Description</h3>
+              <h3>Carousell Listing</h3>
             </div>
             <div class="fb-post-copy-actions">
               <button type="button" class="btn-ghost" id="carousellCopyPostBtn">Copy Full Post</button>
@@ -512,7 +576,19 @@ function renderCarousellPostGeneratorPage(){
             </div>
           </div>
 
-          <textarea id="carousellPostOutput" class="fb-post-output carousell-post-output" readonly></textarea>
+          <div class="field">
+            <label for="carousellTitleOutput">Carousell Title <span id="carousellTitleCount">0 / ${CAROUSELL_TITLE_LIMIT}</span></label>
+            <input id="carousellTitleOutput" type="text" maxlength="${CAROUSELL_TITLE_LIMIT}">
+            <div class="hint">Game · set / series · year · card name · card code · grade. English / Latin letters only.</div>
+          </div>
+          <div class="fb-post-copy-actions">
+            <button type="button" class="btn-ghost" id="carousellCopyTitleBtn">Copy title</button>
+          </div>
+
+          <div class="field">
+            <label for="carousellPostOutput">Carousell Listing Description</label>
+            <textarea id="carousellPostOutput" class="fb-post-output carousell-post-output" readonly></textarea>
+          </div>
 
           <div class="fb-post-bottom-actions">
             <button type="button" class="btn-ghost" id="carousellDownloadImagesBtn" disabled>Download Images (.ZIP)</button>
@@ -533,6 +609,9 @@ function renderCarousellPostGeneratorPage(){
     const languageInput=appContext.$("carousellPostLanguage");
     const selectedMount=appContext.$("carousellPostSelectedCard");
     const output=appContext.$("carousellPostOutput");
+    const titleOutput=appContext.$("carousellTitleOutput");
+    const titleCount=appContext.$("carousellTitleCount");
+    const copyTitleBtn=appContext.$("carousellCopyTitleBtn");
     const copyBtn=appContext.$("carousellCopyPostBtn");
     const prepareBtn=appContext.$("carousellPreparePostBtn");
     const downloadBtn=appContext.$("carousellDownloadImagesBtn");
@@ -674,12 +753,29 @@ function renderCarousellPostGeneratorPage(){
       openCardBtn.textContent=isGiveaway ? "Open Giveaway" : "Open Card";
     }
 
-    function regenerate(){
+    function generatedTitle(){
+      if(selectedCard) return appContext.carousellListingTitle(selectedCard);
+      if(selectedGiveaway) return appContext.carousellGiveawayTitle(selectedGiveaway);
+      return appContext.carousellTitleFromText(String(detailsInput.value||"").split("\n")[0]||"");
+    }
+
+    function syncTitleCount(){
+      titleCount.textContent=`${titleOutput.value.length} / ${CAROUSELL_TITLE_LIMIT}`;
+      copyTitleBtn.disabled=!titleOutput.value.trim();
+    }
+
+    function fullPostText(){
+      return appContext.carousellFullPostText(titleOutput.value, output.value);
+    }
+
+    function regenerate({refreshTitle=false}={}){
       appContext.saveCarousellPostPrefs({productDetails:detailsInput.value});
       appContext.savePostGeneratorLanguage(languageInput.value);
       output.value=appContext.buildCarousellPostText(detailsInput.value,languageInput.value);
-      copyBtn.disabled=!output.value.trim();
-      prepareBtn.disabled=!output.value.trim();
+      if(refreshTitle) titleOutput.value=generatedTitle();
+      syncTitleCount();
+      copyBtn.disabled=!fullPostText().trim();
+      prepareBtn.disabled=!fullPostText().trim();
     }
 
     function setSelection(value){
@@ -698,7 +794,7 @@ function renderCarousellPostGeneratorPage(){
       }
 
       renderSelected();
-      regenerate();
+      regenerate({refreshTitle:true});
     }
 
     select.addEventListener("change",()=>setSelection(select.value));
@@ -738,17 +834,26 @@ function renderCarousellPostGeneratorPage(){
       if(selectedCard) appContext.openDetailsModal(selectedCard);
     });
 
-    detailsInput.addEventListener("input",regenerate);
-    detailsInput.addEventListener("change",regenerate);
+    detailsInput.addEventListener("input",()=>regenerate({refreshTitle:!selectedCard && !selectedGiveaway}));
+    detailsInput.addEventListener("change",()=>regenerate({refreshTitle:!selectedCard && !selectedGiveaway}));
     languageInput.addEventListener("change",()=>{
       // Regenerate only the automatically supplied details; never overwrite a
       // seller's manual description just because they change template language.
       if(selectedCard) detailsInput.value=appContext.defaultCarousellProductDetails(selectedCard,languageInput.value);
       regenerate();
     });
+    titleOutput.addEventListener("input",()=>{
+      syncTitleCount();
+      copyBtn.disabled=!fullPostText().trim();
+      prepareBtn.disabled=!fullPostText().trim();
+    });
+
+    copyTitleBtn.addEventListener("click",()=>{
+      appContext.copyPlainText(titleOutput.value,"Carousell title copied");
+    });
 
     copyBtn.addEventListener("click",()=>{
-      appContext.copyPlainText(output.value,"Carousell post copied");
+      appContext.copyPlainText(fullPostText(),"Carousell post copied");
     });
 
     async function downloadSelectedImages(progressCallback){
@@ -792,7 +897,7 @@ function renderCarousellPostGeneratorPage(){
 
     prepareBtn.addEventListener("click",async()=>{
       if(!appContext.requireOwner("prepare Carousell post")) return;
-      if(!output.value.trim()){
+      if(!fullPostText().trim()){
         appContext.showToast("No Carousell post to prepare");
         return;
       }
@@ -800,10 +905,11 @@ function renderCarousellPostGeneratorPage(){
       const old=prepareBtn.textContent;
       prepareBtn.disabled=true;
       copyBtn.disabled=true;
+      copyTitleBtn.disabled=true;
       prepareBtn.textContent="Preparing…";
 
       try{
-        const copied=await appContext.copyPlainText(output.value,"Carousell post copied");
+        const copied=await appContext.copyPlainText(fullPostText(),"Carousell post copied");
         if(!copied) throw new Error("Could not copy Carousell post");
 
         if((selectedCard||selectedGiveaway) && selectedImages().length){
@@ -844,8 +950,8 @@ function renderCarousellPostGeneratorPage(){
       }
     }
 
-    regenerate();
+    regenerate({refreshTitle:true});
   }
 
-  Object.assign(appContext,{defaultCarousellProductDetails,carousellGiveawayImages,defaultCarousellGiveawayProductDetails,downloadCarousellGiveawayImagesZip,getCarousellPostPrefs,saveCarousellPostPrefs,buildCarousellPostText,renderCarousellPostGeneratorPage,ebayListingTitle,ebayItemSpecifics,ebayListingDescription,renderEbayListingGeneratorPage});
+  Object.assign(appContext,{defaultCarousellProductDetails,carousellGiveawayImages,defaultCarousellGiveawayProductDetails,downloadCarousellGiveawayImagesZip,getCarousellPostPrefs,saveCarousellPostPrefs,buildCarousellPostText,carousellListingTitle,carousellGiveawayTitle,carousellTitleFromText,carousellFullPostText,CAROUSELL_TITLE_LIMIT,renderCarousellPostGeneratorPage,ebayListingTitle,ebayItemSpecifics,ebayListingDescription,renderEbayListingGeneratorPage});
 }

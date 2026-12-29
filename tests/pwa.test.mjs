@@ -67,8 +67,8 @@ test('dev/index.html exposes the required PWA meta tags and icon links',()=>{
 test('service worker registers under the Dev scope and never caches live listing or API data',()=>{
   const sw=read('dev/sw.js');
   const startup=read('dev/src/app/startup.js');
-  assert.match(sw,/collect-tcg-dev-pwa-2026-12-28-v02/);
-  assert.doesNotMatch(sw,/collect-tcg-dev-pwa-2026-12-27-v03/);
+  assert.match(sw,/collect-tcg-dev-pwa-2026-12-30-v01/);
+  assert.doesNotMatch(sw,/collect-tcg-dev-pwa-2026-12-28-v02/);
   assert.match(sw,/request\.method!=="GET"/);
   assert.match(sw,/url\.origin!==self\.location\.origin/);
   assert.match(sw,/supabase/);
@@ -254,7 +254,7 @@ test('safe-area CSS variables keep standalone PWA chrome clear of iOS insets',()
   assert.match(components,/var\(--safe-bottom\)/);
 });
 
-test('Development shell cache-busts CSS and JS at 2026-12-28-v02',()=>{
+test('Development shell cache-busts CSS and JS at 2026-12-30-v01',()=>{
   const html=read('dev/index.html');
   const reviews=read('dev/reviews/index.html');
   const main=read('dev/src/main.js');
@@ -263,18 +263,18 @@ test('Development shell cache-busts CSS and JS at 2026-12-28-v02',()=>{
   assert.match(html,/01-foundation\.css\?[^"]*pwa=2026-12-26-v02/);
   assert.match(html,/02-components\.css\?[^"]*safe-area=2026-12-26-v02/);
   assert.match(html,/02-components\.css\?[^"]*filters=2026-12-28-v02/);
-  assert.match(html,/src\/main\.js\?v=2026-12-28-v02/);
+  assert.match(html,/src\/main\.js\?v=2026-12-30-v01/);
   assert.match(reviews,/pwa=2026-12-26-v02/);
   assert.match(reviews,/safe-area=2026-12-26-v02/);
   assert.match(reviews,/filters=2026-12-28-v02/);
-  assert.match(reviews,/main\.js\?v=2026-12-28-v02/);
-  assert.match(main,/register-features\.js\?v=2026-12-28-v02/);
-  assert.match(main,/initialize\.js\?v=2026-12-28-v02/);
-  assert.match(startup,/collect-tcg-dev-pwa-2026-12-28-v02/);
+  assert.match(reviews,/main\.js\?v=2026-12-30-v01/);
+  assert.match(main,/register-features\.js\?v=2026-12-30-v01/);
+  assert.match(main,/initialize\.js\?v=2026-12-30-v01/);
+  assert.match(startup,/collect-tcg-dev-pwa-2026-12-30-v01/);
   assert.match(components,/top:auto !important/);
   assert.doesNotMatch(components,/pill-filter-summary:not\(\[hidden\]\)\{\s*top:calc\(var\(--mobile-header-h\)/);
-  assert.doesNotMatch(html,/main\.js\?v=2026-12-28-v01/);
-  assert.doesNotMatch(startup,/collect-tcg-dev-pwa-2026-12-28-v01/);
+  assert.doesNotMatch(html,/main\.js\?v=2026-12-28-v02/);
+  assert.doesNotMatch(startup,/collect-tcg-dev-pwa-2026-12-28-v02/);
 });
 
 test('static manifest start_url stays clean for non-excluded installs',()=>{
