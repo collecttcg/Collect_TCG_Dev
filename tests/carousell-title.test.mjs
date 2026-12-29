@@ -25,25 +25,32 @@ const graded={
   grading:[{company:'PSA',grade:'10',pop_count:2874}]
 };
 
-test('Carousell titles reuse the eBay builder, stay within 80 characters, and include grade',()=>{
+test('Carousell titles reuse the eBay builder, stay within 255 characters, and include grade',()=>{
   const a=app();
-  assert.equal(a.CAROUSELL_TITLE_LIMIT,80);
+  assert.equal(a.CAROUSELL_TITLE_LIMIT,255);
   assert.equal(a.CAROUSELL_CHARACTER_OTHERS_LIMIT,40);
+  assert.equal(a.CAROUSELL_SET_OTHERS_LIMIT,40);
+  assert.equal(a.CAROUSELL_GAME_OTHERS_LIMIT,30);
+  assert.equal(a.CAROUSELL_CARD_NUMBER_LIMIT,20);
+  assert.equal(a.CAROUSELL_YEAR_LIMIT,15);
   const title=a.carousellListingTitle(graded);
   assert.equal(a.ebayListingTitle(graded),'ONE PIECE PB Storage Box 2024 NAMI ST01-007');
+  assert.equal(title,'ONE PIECE PB Storage Box 2024 NAMI ST01-007 PSA 10');
   assert.match(title,/ONE PIECE/);
   assert.match(title,/2024/);
   assert.match(title,/NAMI/);
   assert.match(title,/ST01-007/);
   assert.match(title,/PSA 10/);
-  assert.ok(title.length<=80,title);
+  assert.ok(title.length<=255,title);
+  assert.ok(title.length<80,title);
   assert.match(title,/^[A-Za-z0-9 +\-./]+$/);
   const long=a.carousellListingTitle({
     ...graded,
-    series:'A very long series name that should truncate at a word boundary '.repeat(3),
+    series:'A very long series name that should truncate at a word boundary '.repeat(20),
     name:'CS 23 WINNER COMPLETE LAW KID HAWKINS KILLER DRAKE CAPONE'
   });
-  assert.ok(long.length<=80,long);
+  assert.ok(long.length<=255,long);
+  assert.ok(long.length>80,long);
   assert.doesNotMatch(long,/\s$/);
 });
 
@@ -81,7 +88,7 @@ test('Carousell titles keep ERROR, lot names, 1st Stage and skip Collectible car
   assert.match(lotTitle,/NAMI/);
   assert.match(lotTitle,/70/);
   assert.match(lotTitle,/LOT/);
-  assert.ok(lotTitle.length<=80,lotTitle);
+  assert.ok(lotTitle.length<=255,lotTitle);
 
   const collectibleTitle=a.carousellListingTitle({
     id:'collectible-1',
@@ -98,11 +105,11 @@ test('Carousell titles keep ERROR, lot names, 1st Stage and skip Collectible car
   assert.match(collectibleTitle,/VENDING DISPLAY/);
   assert.doesNotMatch(collectibleTitle,/SHOULD-NOT-APPEAR/);
   assert.doesNotMatch(collectibleTitle,/PSA|Card Number/i);
-  assert.ok(collectibleTitle.length<=80,collectibleTitle);
+  assert.ok(collectibleTitle.length<=255,collectibleTitle);
 
   const giveawayTitle=a.carousellGiveawayTitle({card_name:'PSA 10 NAMI PRIZE',title:'Giveaway #12'});
   assert.match(giveawayTitle,/NAMI/);
-  assert.ok(giveawayTitle.length<=80);
+  assert.ok(giveawayTitle.length<=255);
 });
 
 test('Carousell Character Others stays within 40 characters and prefers names then key terms',()=>{
@@ -110,7 +117,7 @@ test('Carousell Character Others stays within 40 characters and prefers names th
   const gradedOthers=a.carousellCharacterOthers(graded);
   assert.equal(gradedOthers,'NAMI ST01-007 PSA 10');
   assert.ok(gradedOthers.length<=40, gradedOthers);
-  assert.ok(a.carousellListingTitle(graded).length<=80);
+  assert.ok(a.carousellListingTitle(graded).length<=255);
 
   const longOthers=a.carousellCharacterOthers({
     ...graded,
@@ -277,9 +284,15 @@ test('Carousell listing descriptions use shipping rules and keep Product Details
   assert.match(source,/id="carousellCopyCharacterOthersBtn">Copy</);
   assert.match(source,/id="carousellTitleCount"/);
   assert.match(source,/id="carousellCharacterOthersCount"/);
-  assert.match(source,/CAROUSELL_TITLE_LIMIT = 80/);
+  assert.match(source,/CAROUSELL_TITLE_LIMIT = 255/);
   assert.match(source,/CAROUSELL_CHARACTER_OTHERS_LIMIT = 40/);
+  assert.match(source,/CAROUSELL_SET_OTHERS_LIMIT = 40/);
+  assert.match(source,/CAROUSELL_GAME_OTHERS_LIMIT = 30/);
+  assert.match(source,/CAROUSELL_CARD_NUMBER_LIMIT = 20/);
+  assert.match(source,/CAROUSELL_YEAR_LIMIT = 15/);
   assert.match(source,/CAROUSELL_PHOTO_LIMIT = 10/);
+  assert.doesNotMatch(source,/Provisional limit/);
+  assert.doesNotMatch(source,/provisional/i);
   assert.match(source,/Download Carousell photos \(ZIP\)/);
   assert.match(source,/id="carousellPhotoCountNote"/);
   assert.match(source,/id="carousellPhotoGrid"/);

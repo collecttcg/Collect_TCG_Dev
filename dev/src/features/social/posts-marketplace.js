@@ -280,10 +280,15 @@ async function downloadCarousellGiveawayImagesZip(giveaway,progressCallback){
     return {added,failed};
   }
 
-// Provisional Carousell field limits until the live listing form confirms the official caps.
-const CAROUSELL_TITLE_LIMIT = 80;
+// Carousell MY field limits confirmed on the live sell form.
+const CAROUSELL_TITLE_LIMIT = 255;
 const CAROUSELL_CHARACTER_OTHERS_LIMIT = 40;
 const CAROUSELL_PHOTO_LIMIT = 10;
+// Documented Carousell MY attribute limits for later fields; not wired to the preview yet.
+const CAROUSELL_SET_OTHERS_LIMIT = 40;
+const CAROUSELL_GAME_OTHERS_LIMIT = 30;
+const CAROUSELL_CARD_NUMBER_LIMIT = 20;
+const CAROUSELL_YEAR_LIMIT = 15;
 const CAROUSELL_PHOTO_SELECTION_KEY = "collect_tcg_carousell_photo_selection_v1";
 const CAROUSELL_PHOTO_HASH_DISTANCE = 10;
 
@@ -931,7 +936,7 @@ function renderCarousellPostGeneratorPage(){
           <div class="field">
             <label for="carousellTitleOutput">Carousell Title <span id="carousellTitleCount" class="carousell-char-count">0 / ${CAROUSELL_TITLE_LIMIT}</span></label>
             <input id="carousellTitleOutput" type="text" maxlength="${CAROUSELL_TITLE_LIMIT}">
-            <div class="hint">Game · set / series · year · card name · card code · grade. English / Latin letters only. Provisional limit ${CAROUSELL_TITLE_LIMIT}.</div>
+            <div class="hint">Game · set / series · year · card name · card code · grade. English / Latin letters only. Limit ${CAROUSELL_TITLE_LIMIT}.</div>
           </div>
           <div class="fb-post-copy-actions">
             <button type="button" class="btn-ghost" id="carousellCopyTitleBtn">Copy title</button>
@@ -940,7 +945,7 @@ function renderCarousellPostGeneratorPage(){
           <div class="field">
             <label for="carousellCharacterOthersOutput">Character (Others) <span id="carousellCharacterOthersCount" class="carousell-char-count">0 / ${CAROUSELL_CHARACTER_OTHERS_LIMIT}</span></label>
             <input id="carousellCharacterOthersOutput" type="text" maxlength="${CAROUSELL_CHARACTER_OTHERS_LIMIT}">
-            <div class="hint">Use this when Carousell Character is set to Others. Character names first, then card code, grade, ERROR or 1st Stage when they fit. Provisional limit ${CAROUSELL_CHARACTER_OTHERS_LIMIT}.</div>
+            <div class="hint">Use this when Carousell Character is set to Others. Character names first, then card code, grade, ERROR or 1st Stage when they fit. Limit ${CAROUSELL_CHARACTER_OTHERS_LIMIT}.</div>
           </div>
           <div class="fb-post-copy-actions">
             <button type="button" class="btn-ghost" id="carousellCopyCharacterOthersBtn">Copy</button>
@@ -1525,5 +1530,5 @@ function renderCarousellPostGeneratorPage(){
     regenerate({refreshTitle:true});
   }
 
-  Object.assign(appContext,{defaultCarousellProductDetails,carousellGiveawayImages,defaultCarousellGiveawayProductDetails,downloadCarousellGiveawayImagesZip,getCarousellPostPrefs,saveCarousellPostPrefs,buildCarousellPostText,carousellListingTitle,carousellGiveawayTitle,carousellTitleFromText,carousellCharacterOthers,carousellGiveawayCharacterOthers,carousellCharacterOthersFromText,isCarousellLotCard,carousellAutoPickPhotos,carousellListingPhotos,saveCarousellPhotoSelection,clearCarousellPhotoSelection,savedCarousellPhotoSelection,downloadCarousellListingImagesZip,carousellFullPostText,CAROUSELL_TITLE_LIMIT,CAROUSELL_CHARACTER_OTHERS_LIMIT,CAROUSELL_PHOTO_LIMIT,CAROUSELL_PHOTO_SELECTION_KEY,renderCarousellPostGeneratorPage,ebayListingTitle,ebayItemSpecifics,ebayListingDescription,renderEbayListingGeneratorPage});
+  Object.assign(appContext,{defaultCarousellProductDetails,carousellGiveawayImages,defaultCarousellGiveawayProductDetails,downloadCarousellGiveawayImagesZip,getCarousellPostPrefs,saveCarousellPostPrefs,buildCarousellPostText,carousellListingTitle,carousellGiveawayTitle,carousellTitleFromText,carousellCharacterOthers,carousellGiveawayCharacterOthers,carousellCharacterOthersFromText,isCarousellLotCard,carousellAutoPickPhotos,carousellListingPhotos,saveCarousellPhotoSelection,clearCarousellPhotoSelection,savedCarousellPhotoSelection,downloadCarousellListingImagesZip,carousellFullPostText,CAROUSELL_TITLE_LIMIT,CAROUSELL_CHARACTER_OTHERS_LIMIT,CAROUSELL_PHOTO_LIMIT,CAROUSELL_SET_OTHERS_LIMIT,CAROUSELL_GAME_OTHERS_LIMIT,CAROUSELL_CARD_NUMBER_LIMIT,CAROUSELL_YEAR_LIMIT,CAROUSELL_PHOTO_SELECTION_KEY,renderCarousellPostGeneratorPage,ebayListingTitle,ebayItemSpecifics,ebayListingDescription,renderEbayListingGeneratorPage});
 }
