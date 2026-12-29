@@ -1,0 +1,13 @@
+Version: 2026-12-30-v04
+Previous version: 2026-12-30-v03
+Source commit: 682171f35c3e3a4de0fffbf4b695b90f3fabbf5b
+Purpose: Fill Carousell auto-pick to 10 photos and wait for a settled photo selection before ZIP download.
+Full ZIP: Collect-TCG-Dev-2026-12-30-v04-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-12-30-v03-to-2026-12-30-v04-patch.zip
+Changed files: Carousell marketplace generator, cache-busting JS/CSS imports, sw.js cache key, generated card page asset refs, release workflow, tests and baseline.
+SQL required: No.
+Validation: npm run validate, Carousell auto-pick and ZIP Node tests, Chromium Carousell photo-grid checks at 390 and 1280, full and patch ZIP integrity.
+Validation limitations: Live owner session, native Safari, and Production were not exercised.
+
+00a749142a69b7852d0332c699a633e42d22ee4cd6c1cf1009733ba67e93ef6f  release/Collect-TCG-Dev-2026-12-30-v04-full.zip
+331e2a8a01372baf847fb23f7af60cb375157339026cedfde19104656a0a2b37  release/Collect-TCG-Dev-2026-12-30-v03-to-2026-12-30-v04-patch.zip
