@@ -294,6 +294,7 @@ const CAROUSELL_GRADE_OTHERS_LIMIT = 20;
 const CAROUSELL_CERT_NUMBER_LIMIT = 20;
 const CAROUSELL_PHOTO_SELECTION_KEY = "collect_tcg_carousell_photo_selection_v1";
 const CAROUSELL_PHOTO_HASH_DISTANCE = 10;
+const CAROUSELL_PHOTO_HASH_TIMEOUT_MS = 8000;
 
 function latinListingText(value){
     return String(value ?? "")
@@ -801,10 +802,13 @@ function carousellAutoPickPhotos(card, options = {}){
     if(comparisonPhoto) selected.push(comparisonPhoto);
 
     const droppable = () => selected.filter(image => !reserved.has(image));
+    const droppedDuplicates = [];
     if(selected.length > limit){
       selected = selected.filter((image, index) => {
         if(reserved.has(image) || !hashes[image]) return true;
-        return !selected.slice(0, index).some(earlier => hashes[earlier] && carousellHammingDistance(hashes[image], hashes[earlier]) <= CAROUSELL_PHOTO_HASH_DISTANCE);
+        const duplicate = selected.slice(0, index).some(earlier => hashes[earlier] && carousellHammingDistance(hashes[image], hashes[earlier]) <= CAROUSELL_PHOTO_HASH_DISTANCE);
+        if(duplicate) droppedDuplicates.push(image);
+        return !duplicate;
       });
     }
     while(selected.length > limit){
@@ -818,6 +822,21 @@ function carousellAutoPickPhotos(card, options = {}){
       if(comparisonPhoto && !selected.includes(comparisonPhoto)){
         selected[selected.length - 1] = comparisonPhoto;
       }
+    }
+    // Dedupe can leave fewer than 10 even when more eligible photos remain.
+    // Top up in website order, then restore dropped near-duplicates only as a last resort.
+    if(selected.length < limit){
+      const selectedSet = new Set(selected);
+      const topUp = image => {
+        if(!image || selectedSet.has(image) || selected.length >= limit) return;
+        selected.push(image);
+        selectedSet.add(image);
+      };
+      eligible.forEach(image => {
+        if(!droppedDuplicates.includes(image)) topUp(image);
+      });
+      droppedDuplicates.forEach(topUp);
+      if(comparisonPhoto) topUp(comparisonPhoto);
     }
 
     const photos = carousellOrderSelectedPhotos(card, selected, comparisonPhoto);
@@ -1244,6 +1263,10 @@ function renderCarousellPostGeneratorPage(){
     let selectedGiveaway=null;
     let manualPhotoUrls=null;
     let photoHashes={};
+    let photoSelectionSettled=true;
+    let zipDownloadInProgress=false;
+    const downloadReadyLabel="Download Carousell photos (ZIP)";
+    const downloadPreparingLabel="Preparing photo selection…";
     const photoPickerField=appContext.$("carousellPhotoPickerField");
     const photoGrid=appContext.$("carousellPhotoGrid");
     const photoSelectCount=appContext.$("carousellPhotoSelectCount");
@@ -1381,6 +1404,13 @@ function renderCarousellPostGeneratorPage(){
       return selectedPhotoPlan().photos;
     }
 
+    function syncDownloadButton(){
+      if(!downloadBtn || zipDownloadInProgress) return;
+      const waiting=Boolean(selectedCard) && !photoSelectionSettled;
+      downloadBtn.disabled=waiting || selectedImages().length===0;
+      downloadBtn.textContent=waiting ? downloadPreparingLabel : downloadReadyLabel;
+    }
+
     function syncPhotoCountNote(){
       const plan=selectedPhotoPlan();
       if(photoCountNote) photoCountNote.textContent=plan.note;
@@ -1435,20 +1465,35 @@ function renderCarousellPostGeneratorPage(){
           if(comparison && !next.includes(comparison) && next.length<CAROUSELL_PHOTO_LIMIT) next.push(comparison);
           manualPhotoUrls=next;
           renderPhotoPicker();
-          downloadBtn.disabled=selectedImages().length===0;
+          syncDownloadButton();
         });
       });
       syncPhotoCountNote();
+      syncDownloadButton();
     }
 
     async function refreshPhotoHashes(card){
       photoHashes={};
-      if(!card || typeof document==="undefined") return;
+      photoSelectionSettled=false;
+      syncDownloadButton();
+      if(!card || typeof document==="undefined"){
+        photoSelectionSettled=true;
+        syncDownloadButton();
+        return;
+      }
       const images=appContext.getImages(card);
-      await Promise.all(images.map(image=>new Promise(resolve=>{
+      const hashImage=image=>new Promise(resolve=>{
+        let finished=false;
+        const finish=()=>{
+          if(finished) return;
+          finished=true;
+          resolve();
+        };
+        const timer=setTimeout(finish, CAROUSELL_PHOTO_HASH_TIMEOUT_MS);
         const img=new Image();
         img.crossOrigin="anonymous";
         img.onload=()=>{
+          clearTimeout(timer);
           try{
             const canvas=document.createElement("canvas");
             canvas.width=9; canvas.height=8;
@@ -1469,17 +1514,28 @@ function renderCarousellPostGeneratorPage(){
             for(let i=0;i<bits.length;i+=4) hex+=parseInt(bits.slice(i,i+4),2).toString(16);
             photoHashes[image]=hex;
           }catch{}
-          resolve();
+          finish();
         };
-        img.onerror=()=>resolve();
+        img.onerror=()=>{
+          clearTimeout(timer);
+          finish();
+        };
         img.src=image;
-      })));
-      if(selectedCard===card && !appContext.savedCarousellPhotoSelection(card) && !manualPhotoUrls){
+      });
+      await Promise.race([
+        Promise.all(images.map(hashImage)),
+        new Promise(resolve=>setTimeout(resolve, CAROUSELL_PHOTO_HASH_TIMEOUT_MS))
+      ]);
+      if(selectedCard!==card) return;
+      const saved=appContext.savedCarousellPhotoSelection(card);
+      if(saved){
+        manualPhotoUrls=saved.urls.slice();
+      }else if(!manualPhotoUrls){
         manualPhotoUrls=null;
-        renderPhotoPicker();
-      }else if(selectedCard===card && !appContext.savedCarousellPhotoSelection(card)){
-        // Keep an in-progress manual swap; hashes only refine the next auto-pick.
       }
+      photoSelectionSettled=true;
+      renderPhotoPicker();
+      syncDownloadButton();
     }
 
     function renderSelected(){
@@ -1487,7 +1543,8 @@ function renderCarousellPostGeneratorPage(){
       if(!selected){
         selectedMount.hidden=true;
         selectedMount.innerHTML="";
-        downloadBtn.disabled=true;
+        photoSelectionSettled=true;
+        syncDownloadButton();
         renderPhotoPicker();
         openCardBtn.disabled=true;
         openCardBtn.textContent="Open Card";
@@ -1513,7 +1570,7 @@ function renderCarousellPostGeneratorPage(){
           ${isGiveaway ? "" : `<small class="fb-post-card-price">Price · ${appContext.escapeHtml(appContext.postGeneratorCardPricePreview(selected))}</small>`}
         </div>
       `;
-      downloadBtn.disabled=images.length===0;
+      syncDownloadButton();
       renderPhotoPicker();
       openCardBtn.disabled=false;
       openCardBtn.textContent=isGiveaway ? "Open Giveaway" : "Open Card";
@@ -1647,9 +1704,11 @@ function renderCarousellPostGeneratorPage(){
 
       manualPhotoUrls=null;
       photoHashes={};
+      photoSelectionSettled=!selectedCard;
       renderSelected();
       regenerate({refreshTitle:true});
       if(selectedCard) refreshPhotoHashes(selectedCard);
+      else syncDownloadButton();
     }
 
     select.addEventListener("change",()=>setSelection(select.value));
@@ -1745,7 +1804,7 @@ function renderCarousellPostGeneratorPage(){
       manualPhotoUrls=null;
       appContext.showToast("Carousell photo selection reset to auto-pick");
       renderPhotoPicker();
-      downloadBtn.disabled=selectedImages().length===0;
+      syncDownloadButton();
     });
 
     copyBtn.addEventListener("click",()=>{
@@ -1768,13 +1827,17 @@ function renderCarousellPostGeneratorPage(){
 
     downloadBtn.addEventListener("click",async()=>{
       if((!selectedCard && !selectedGiveaway) || !appContext.requireOwner("download Carousell listing images")) return;
+      if(selectedCard && !photoSelectionSettled){
+        appContext.showToast("Preparing photo selection…");
+        return;
+      }
       const images=selectedImages();
       if(!images.length){
         appContext.showToast("No images available");
         return;
       }
 
-      const old=downloadBtn.textContent;
+      zipDownloadInProgress=true;
       downloadBtn.disabled=true;
       downloadBtn.textContent="Preparing ZIP…";
       try{
@@ -1790,8 +1853,8 @@ function renderCarousellPostGeneratorPage(){
         console.error("Carousell image ZIP error:",error);
         appContext.showToast("Could not create image ZIP");
       }finally{
-        downloadBtn.textContent=old;
-        downloadBtn.disabled=selectedImages().length===0;
+        zipDownloadInProgress=false;
+        syncDownloadButton();
         syncPhotoCountNote();
       }
     });
@@ -1827,7 +1890,7 @@ function renderCarousellPostGeneratorPage(){
       }finally{
         prepareBtn.textContent=old;
         regenerate();
-        downloadBtn.disabled=selectedImages().length===0;
+        syncDownloadButton();
         syncPhotoCountNote();
       }
     });
@@ -1856,5 +1919,5 @@ function renderCarousellPostGeneratorPage(){
     regenerate({refreshTitle:true});
   }
 
-  Object.assign(appContext,{defaultCarousellProductDetails,carousellGiveawayImages,defaultCarousellGiveawayProductDetails,downloadCarousellGiveawayImagesZip,getCarousellPostPrefs,saveCarousellPostPrefs,buildCarousellPostText,carousellListingTitle,carousellGiveawayTitle,carousellTitleFromText,carousellCharacterOthers,carousellGiveawayCharacterOthers,carousellCharacterOthersFromText,carousellSetOthers,carousellSetOthersFromText,carousellCardNumber,carousellCardNumberFromText,carousellRarity,carousellRarityFromText,carousellYearField,carousellGradeOthers,carousellGradeOthersFromText,carousellCertNumber,carousellCertNumberFromText,carousellSgTitlePreview,carousellListingFields,carousellGiveawayListingFields,carousellIsSlab,isCarousellLotCard,carousellAutoPickPhotos,carousellListingPhotos,saveCarousellPhotoSelection,clearCarousellPhotoSelection,savedCarousellPhotoSelection,downloadCarousellListingImagesZip,carousellFullPostText,CAROUSELL_TITLE_LIMIT,CAROUSELL_CHARACTER_OTHERS_LIMIT,CAROUSELL_PHOTO_LIMIT,CAROUSELL_SET_OTHERS_LIMIT,CAROUSELL_GAME_OTHERS_LIMIT,CAROUSELL_CARD_NUMBER_LIMIT,CAROUSELL_YEAR_LIMIT,CAROUSELL_RARITY_LIMIT,CAROUSELL_GRADE_OTHERS_LIMIT,CAROUSELL_CERT_NUMBER_LIMIT,CAROUSELL_PHOTO_SELECTION_KEY,renderCarousellPostGeneratorPage,ebayListingTitle,ebayItemSpecifics,ebayListingDescription,renderEbayListingGeneratorPage});
+  Object.assign(appContext,{defaultCarousellProductDetails,carousellGiveawayImages,defaultCarousellGiveawayProductDetails,downloadCarousellGiveawayImagesZip,getCarousellPostPrefs,saveCarousellPostPrefs,buildCarousellPostText,carousellListingTitle,carousellGiveawayTitle,carousellTitleFromText,carousellCharacterOthers,carousellGiveawayCharacterOthers,carousellCharacterOthersFromText,carousellSetOthers,carousellSetOthersFromText,carousellCardNumber,carousellCardNumberFromText,carousellRarity,carousellRarityFromText,carousellYearField,carousellGradeOthers,carousellGradeOthersFromText,carousellCertNumber,carousellCertNumberFromText,carousellSgTitlePreview,carousellListingFields,carousellGiveawayListingFields,carousellIsSlab,isCarousellLotCard,carousellAutoPickPhotos,carousellListingPhotos,saveCarousellPhotoSelection,clearCarousellPhotoSelection,savedCarousellPhotoSelection,downloadCarousellListingImagesZip,carousellFullPostText,CAROUSELL_TITLE_LIMIT,CAROUSELL_CHARACTER_OTHERS_LIMIT,CAROUSELL_PHOTO_LIMIT,CAROUSELL_SET_OTHERS_LIMIT,CAROUSELL_GAME_OTHERS_LIMIT,CAROUSELL_CARD_NUMBER_LIMIT,CAROUSELL_YEAR_LIMIT,CAROUSELL_RARITY_LIMIT,CAROUSELL_GRADE_OTHERS_LIMIT,CAROUSELL_CERT_NUMBER_LIMIT,CAROUSELL_PHOTO_SELECTION_KEY,CAROUSELL_PHOTO_HASH_TIMEOUT_MS,renderCarousellPostGeneratorPage,ebayListingTitle,ebayItemSpecifics,ebayListingDescription,renderEbayListingGeneratorPage});
 }
