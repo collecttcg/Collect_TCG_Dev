@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `306bbfab86a603095c25336b14502ef1c1da26d7`.
+- Development latest non-baseline commit: `bb8b53ed20da1babaa9da526ac32fd71ef080f36`.
 - Production latest non-baseline commit: `bc08f3fbc5fa09a988ed29eb5487c1c6ed9e154a`.
 - Production rollback ref: `3429430169de6bfd8c96e17cd951f7eef7817e88`.
-- Latest local release manifest: [`2026-12-30-v01`](release-manifests/2026-12-30-v01.txt) from `643d13668f6ceb670e2f2e9dc93320dde8c0d031`.
-- Latest local change: `ab2be0605353ef14aec60067527e3f5e2de33449` · Development 2026-12-30-v02: confirm Carousell title 255 and Character Others 40.
+- Latest local release manifest: [`2026-12-30-v02`](release-manifests/2026-12-30-v02.txt) from `306bbfab86a603095c25336b14502ef1c1da26d7`.
+- Latest local change: `3a73284b63723f1255e3c6d43ad156eefaebec34` · Development 2026-12-30-v03: Carousell per-field outputs for the SG sell form.
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
