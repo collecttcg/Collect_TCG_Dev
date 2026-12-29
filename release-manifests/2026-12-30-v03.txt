@@ -1,0 +1,13 @@
+Version: 2026-12-30-v03
+Previous version: 2026-12-30-v02
+Source commit: bb8b53ed20da1babaa9da526ac32fd71ef080f36
+Purpose: Add Carousell per-field outputs for the SG sell form, keep the MY title, and preview the SG auto-built title.
+Full ZIP: Collect-TCG-Dev-2026-12-30-v03-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-12-30-v02-to-2026-12-30-v03-patch.zip
+Changed files: Carousell marketplace generator, foundation CSS, cache-busting JS/CSS imports, sw.js cache key, generated card page asset refs, release workflow, tests and baseline.
+SQL required: No.
+Validation: npm run validate, Carousell per-field Node tests, Chromium Carousell preview checks at 390 and 1280, full and patch ZIP integrity.
+Validation limitations: Live owner session, native Safari, and Production were not exercised.
+
+e5d7927cbb6e0b20714c1139eafd154ab9833c204578e2052bef9bc3a43bf4cc  release/Collect-TCG-Dev-2026-12-30-v03-full.zip
+9cb71a5b0c9870a335848cced49c28aad1121efbdae50172b482c05b0917ed6a  release/Collect-TCG-Dev-2026-12-30-v02-to-2026-12-30-v03-patch.zip
