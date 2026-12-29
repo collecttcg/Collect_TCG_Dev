@@ -511,6 +511,66 @@ test('Carousell photo selection persists locally without changing grading_privat
   assert.match(catalogue,/Array.isArray\(row.grading_private\)/);
 });
 
+const LIVE_LOT_BASE={
+  game:'One Piece Hyper Battle',
+  format:'Raw',
+  condition:'HP',
+  rarity:'Common',
+  set:'',
+  era:'Vintage',
+  grading:[]
+};
+
+const LIVE_LOTS=[
+  {name:'LOT OF 36', series:'Grand Line Compilation 1', card_code:'C399 S96', year:'2001', count:'36', set:'Grand Line Compilation 1', cardNumber:'C399 S96'},
+  {name:'LOT 8', series:'2nd Stage', card_code:'C44, S09, ETC', year:'2000', count:'8', set:'2nd Stage', cardNumber:'C44 S09 ETC'},
+  {name:'LOT 16', series:'Grand Box', card_code:'C76 C81 ETC', year:'2000', count:'16', set:'Grand Box', cardNumber:'C76 C81 ETC'},
+  {name:'LOT 20', series:'3rd Stage', card_code:'C115 C117 ETC', year:'2000', count:'20', set:'3rd Stage', cardNumber:'C115 C117 ETC'},
+  {name:'LOT OF 28', series:'Grand Box 5', card_code:'', year:'2001', count:'28', set:'Grand Box 5', cardNumber:''},
+  {name:'LOT OF 9', series:'5th Stage', card_code:'S53, ETC', year:'2000', count:'9', set:'5th Stage', cardNumber:'S53 ETC'},
+  {name:'LOT OF 34', series:'6th Stage', card_code:'S57, S59', year:'2000', count:'34', set:'6th Stage', cardNumber:'S57 S59'},
+  {name:'ERROR LOT OF 23 CARDS LUFFY ZORO', series:'1st Stage', card_code:'C03 C04 C06', year:'1999', count:'23', set:'1st Stage', cardNumber:'C03 C04 C06', named:['LUFFY','ZORO']},
+  {name:'1ST STAGE ERROR LUFFY NAMI ZORO 281 LOT', series:'1st Stage', card_code:'', year:'1999', count:'281', set:'1st Stage', cardNumber:'', named:['LUFFY','NAMI','ZORO']},
+  {name:'LUFFY ZORO CHOPPER 82 CARD LOT', series:'1st Stage', card_code:'', year:'1999', count:'82', set:'1st Stage', cardNumber:'', named:['LUFFY','ZORO','CHOPPER']},
+  {name:'IC LOT (64 CARDS)', game:'One Piece OnePy Berry Match', series:'', card_code:'', year:'2011-2012', count:'64', set:'One Piece OnePy Berry Match', cardNumber:''}
+];
+
+test('Carousell lot Character, Set, Card Number and MY title keep the count and drop OF filler',()=>{
+  const a=app();
+  for(const fixture of LIVE_LOTS){
+    const card={...LIVE_LOT_BASE, ...fixture};
+    const fields=a.carousellListingFields(card);
+    assert.doesNotMatch(fields.character, /^(?:OF|THE|AND|&|-|\()/i, fixture.name);
+    assert.doesNotMatch(fields.character, /\bOF\b/, fixture.name);
+    assert.match(fields.character, new RegExp(`\\b${fixture.count}\\b`), fixture.name);
+    assert.ok(fields.character.length<=40, `${fixture.name}: ${fields.character}`);
+    assert.equal(fields.set, fixture.set, fixture.name);
+    assert.ok(fields.set.length<=40, fields.set);
+    assert.equal(fields.cardNumber, fixture.cardNumber, fixture.name);
+    assert.ok(fields.cardNumber.length<=20, fields.cardNumber);
+    assert.doesNotMatch(fields.title, /\bOF\s+\d+\b/, fields.title);
+    assert.match(fields.title, new RegExp(`\\b${fixture.count} CARD LOT\\b`), fields.title);
+    assert.ok(fields.title.length<=255, fields.title);
+    assert.doesNotMatch(fields.sgTitle, /(?:^| · )OF\b/, fields.sgTitle);
+    if(fixture.named){
+      for(const name of fixture.named) assert.match(fields.character, new RegExp(name), fixture.name);
+    }else{
+      assert.match(fields.character, /\bLot\b/);
+      assert.match(fields.character, /\bCards\b/);
+    }
+  }
+
+  const lot36=a.carousellListingFields({...LIVE_LOT_BASE, name:'LOT OF 36', series:'Grand Line Compilation 1', card_code:'C399 S96', year:'2001'});
+  assert.equal(lot36.character,'Hyper Battle Lot 36 Cards');
+  assert.equal(lot36.title,'ONE PIECE CARDDASS HYPER BATTLE Grand Line Compilation 1 2001 36 CARD LOT C399 S96');
+  assert.equal(lot36.sgTitle,'Hyper Battle Lot 36 Cards · C399 S96 · Common · Grand Line Compilation 1');
+
+  const lot8=a.carousellListingFields({...LIVE_LOT_BASE, name:'LOT 8', series:'2nd Stage', card_code:'C44, S09, ETC', year:'2000'});
+  assert.equal(lot8.character,'Hyper Battle Lot 8 Cards');
+  assert.equal(lot8.set,'2nd Stage');
+  assert.equal(lot8.cardNumber,'C44 S09 ETC');
+});
+
 test('Carousell SG per-field outputs stay within limits and compose the SG title',()=>{
   const a=app();
   assert.equal(a.CAROUSELL_SET_OTHERS_LIMIT,40);
