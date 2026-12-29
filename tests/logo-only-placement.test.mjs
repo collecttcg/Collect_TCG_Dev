@@ -213,6 +213,11 @@ test("error comparison filenames and Original-marked photos skip Logo-only downl
   assert.equal(ctx.shouldSkipLogoOnlyDownload("https://cdn.example/original.jpg", "https://cdn.example/original.jpg", {active_variant:"original"}), true);
   assert.equal(ctx.shouldSkipLogoOnlyDownload("https://cdn.example/Hyper-Battle-Pre-Errata-Error-Comparison.png", "https://cdn.example/display.jpg", {active_variant:"watermarked"}), true);
   assert.equal(ctx.shouldSkipLogoOnlyDownload("https://cdn.example/original.jpg", "https://cdn.example/logo.jpg", {active_variant:"watermarked"}), false);
+  const slab={format:"Graded", grading:[{company:"PSA", grade:"10", cert:"156757773"}]};
+  assert.equal(ctx.isPsaCertScanImageSource("https://cdn.example/psa-cert-scan.jpg", slab), true);
+  assert.equal(ctx.isPsaCertScanImageSource("https://cdn.example/156757773-cert.jpg", slab), true);
+  assert.equal(ctx.isPsaCertScanImageSource("https://cdn.example/nami-front.jpg", slab), false);
+  assert.equal(ctx.isPsaCertScanImageSource("https://cdn.example/psa-cert-scan.jpg", {format:"Raw", grading:[]}), false);
 });
 
 test("photo editor, bulk tools and eBay downloads keep Logo-only auto-placement wiring", ()=>{

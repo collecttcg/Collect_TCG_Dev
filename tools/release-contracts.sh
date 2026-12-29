@@ -134,7 +134,9 @@ require_absent 'class="details-desktop-contact-socials"' dev/src/features/cards/
 grep -q 'class="detail-buy-cta"' dev/src/features/cards/details.js
 grep -q 'detailsContactSocialLinksHtml("details-buy-social-links")' dev/src/features/cards/details.js
 grep -q 'id="ebayDownloadImages"' dev/src/features/social/posts*.js
-grep -q 'downloadSingleCardImagesZip(selected' dev/src/features/social/posts*.js
+grep -q 'downloadEbayListingImagesZip(selected' dev/src/features/social/posts*.js
+grep -q 'function downloadCarousellListingImagesZip' dev/src/features/social/posts*.js
+grep -q 'selectDisplayedImages:()=>selectedImages()' dev/src/features/social/posts*.js
 grep -q 'download eBay listing images' dev/src/features/social/posts*.js
 
 echo "== Validate Facebook group-friendly post generator =="
