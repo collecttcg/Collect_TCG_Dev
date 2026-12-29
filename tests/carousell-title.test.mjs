@@ -309,6 +309,10 @@ test('Carousell listing descriptions use shipping rules and keep Product Details
   assert.doesNotMatch(source,/Provisional limit/);
   assert.doesNotMatch(source,/provisional/i);
   assert.match(source,/Download Carousell photos \(ZIP\)/);
+  assert.match(source,/Preparing photo selection/);
+  assert.match(source,/photoSelectionSettled/);
+  assert.match(source,/CAROUSELL_PHOTO_HASH_TIMEOUT_MS/);
+  assert.match(source,/selectDisplayedImages:\(\)=>selectedImages\(\)/);
   assert.match(source,/id="carousellPhotoCountNote"/);
   assert.match(source,/id="carousellPhotoGrid"/);
   assert.match(source,/id="carousellPhotoSelectCount"/);
@@ -371,6 +375,33 @@ test('Carousell photo ZIP caps at 10, skips PSA cert scans, and keeps the error 
   assert.equal(forced.note,'10 of 13 photos');
   assert.equal(a.isErrorComparisonImageSource(comparison), true);
   assert.equal(a.shouldSkipLogoOnlyDownload(comparison, comparison, {active_variant:'watermarked'}), true);
+
+  const twelve=[
+    ...Array.from({length:11},(_,i)=>`https://cdn.example/error-luffy-${String(i+1).padStart(2,'0')}.jpg`),
+    comparison
+  ];
+  const twelvePick=a.carousellListingPhotos({
+    id:'c50d02b7-error-luffy',
+    name:'ERROR LUFFY PISTOL',
+    card_code:'C02',
+    format:'Raw',
+    grading:[],
+    images:twelve
+  });
+  assert.equal(twelvePick.photos.length,10);
+  assert.equal(twelvePick.photos[0], twelve[0]);
+  assert.equal(twelvePick.photos[1], twelve[1]);
+  assert.equal(twelvePick.photos.at(-1), comparison);
+  assert.equal(twelvePick.note,'10 of 12 photos');
+
+  const few=a.carousellListingPhotos({
+    ...graded,
+    format:'Raw',
+    grading:[],
+    images:[...twelve.slice(0,6), comparison]
+  });
+  assert.equal(few.photos.length,7);
+  assert.equal(few.photos.at(-1), comparison);
 });
 
 test('Carousell smart auto-pick keeps lead photos, drops duplicates, and orders lots',()=>{
@@ -414,6 +445,39 @@ test('Carousell smart auto-pick keeps lead photos, drops duplicates, and orders 
   assert.equal(lot.photos.at(-2), 'https://cdn.example/lot-standalone-final.jpg');
   assert.equal(lot.photos.at(-1), comparison);
   assert.equal(lot.photos.length,10);
+
+  const errorComparison='https://cdn.example/Hyper-Battle-Pre-Errata-Error-Comparison.png';
+  const errorPhotos=[
+    ...Array.from({length:11},(_,i)=>`https://cdn.example/error-luffy-${String(i+1).padStart(2,'0')}.jpg`),
+    errorComparison
+  ];
+  const underfillHashes={
+    [errorPhotos[0]]:'aaaaaaaaaaaaaaaa',
+    [errorPhotos[1]]:'bbbbbbbbbbbbbbbb',
+    [errorPhotos[2]]:'aaaaaaaaaaaaaaaa',
+    [errorPhotos[3]]:'aaaaaaaaaaaaaaaa',
+    [errorPhotos[4]]:'aaaaaaaaaaaaaaaa',
+    [errorPhotos[5]]:'cccccccccccccccc',
+    [errorPhotos[6]]:'dddddddddddddddd',
+    [errorPhotos[7]]:'eeeeeeeeeeeeeeee',
+    [errorPhotos[8]]:'ffffffffffffffff',
+    [errorPhotos[9]]:'0123456789abcdef',
+    [errorPhotos[10]]:'fedcba9876543210',
+    [errorComparison]:'13579bdf02468ace'
+  };
+  const topped=a.carousellAutoPickPhotos({
+    id:'c50d02b7-error-luffy',
+    name:'ERROR LUFFY PISTOL',
+    card_code:'C02',
+    format:'Raw',
+    grading:[],
+    images:errorPhotos
+  },{hashes:underfillHashes});
+  assert.equal(topped.photos.length,10);
+  assert.equal(topped.photos[0], errorPhotos[0]);
+  assert.equal(topped.photos[1], errorPhotos[1]);
+  assert.equal(topped.photos.at(-1), errorComparison);
+  assert.equal(topped.photos.includes(errorPhotos[2]), true);
 });
 
 test('Carousell photo selection persists locally without changing grading_private or public columns',()=>{
