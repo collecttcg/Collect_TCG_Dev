@@ -12,6 +12,14 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
+## Development 2026-12-30-v03 · Carousell per-field outputs (SG form)
+
+Replaces 2026-12-30-v02 for this Development change. Owner FB tools Carousell Post (`#/fb-tools?mode=carousell`) now shows per-field copy boxes for the live Carousell SG sell form, which has no editable title and auto-builds `[Grade ·] Character · Card Number · Rarity · Set`. Carousell MY still has an editable Title, so the existing 255-character title box stays and is labelled `Carousell MY title`. Each field has a Copy button, a live `n / max` counter, `maxlength`, and word-boundary clipping: Character (Others) 40, Set (Others) 40, Card Number 20, Rarity 30, Year 15, and for slabs only Grade (Others) 20 and Cert Number 20. Year keeps digits, symbols and spaces only. Character prefers `ERROR` / `1st Stage` then the character name and a short descriptor, and it does not repeat the card number or grade. Set is a concise name such as `Carddass Hyper Battle` or `ST01 PB Storage Box`. A read-only `Carousell SG title preview` composes the SG title from the current field values. Grade and Cert hide for raw cards. Card-only fields hide for giveaways and Collectibles. Cert numbers remain in owner-only `public.cards.grading_private`; they are shown in this owner tool and on card details only in owner mode, and they are not in `CARD_PUBLIC_COLUMNS_BASE`, SEO output, the MY title, the listing description, or the SG preview. Cache-busting uses `2026-12-30-v03` for the marketplace import chain, HTML entry, foundation CSS and generated card asset references, and the service worker cache is `collect-tcg-dev-pwa-2026-12-30-v03`.
+
+SQL: Not required. Production is unchanged.
+
+This note is the engineering record for the open review PR. Release packaging and Pages deployment wait for merge. Local `npm run validate` passed 145 Node tests, CSS checks and release contracts. `node --check` passed for the changed JS files. Headless Chromium rendered a synthetic PSA 10 NAMI fixture with SG preview `PSA 10 · NAMI · ST01-007 · Common · ST01 PB Storage Box`, Grade `PSA 10`, Cert `156757773`, and a raw Error fixture with SG preview `ERROR 1st Stage LUFFY PISTOL · C02 · Common · Carddass Hyper Battle` and hidden Grade/Cert, at 1280×800 and 390×844. Native Safari and a live owner session were not tested. SQL: Not required.
+
 ## Development 2026-12-30-v02 · Carousell shipping rules and Character Others
 
 Replaces 2026-12-30-v01 for this Development change. Owner FB tools Carousell Post (`#/fb-tools?mode=carousell`) now generates a shipping listing description. `[Important Notes]` no longer includes `- For both buyer and seller protection, COD only.`; the remaining Important Notes bullets are unchanged. After `[Important Notes]` and before `Thank you for your interest.`, the description includes:
