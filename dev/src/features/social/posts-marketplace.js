@@ -411,7 +411,24 @@ function clipListingText(value, limit){
     return clipped || prefix;
   }
 
+function carousellLotListingTitle(card){
+    const game = latinListingText(card.game);
+    const gameLabel = /hyper battle/i.test(game)
+      ? "ONE PIECE CARDDASS HYPER BATTLE"
+      : latinListingText(appContext.fbGameLabel?.(card) || game).toUpperCase();
+    const series = latinListingText(card.series);
+    const year = carousellYearField(card.year);
+    const count = carousellLotCount(card);
+    const formattedName = latinListingText(appContext.formatPreErrataErrorName?.(card.name) || card.name);
+    const errorLabel = /\bERROR\b/i.test(formattedName) ? "ERROR" : "";
+    const names = carousellLotCharacterNames(card).filter(word => !/^ERROR$/i.test(word)).join(" ");
+    const lotLabel = count ? `${count} CARD LOT` : "CARD LOT";
+    const codes = carousellCardNumber(card);
+    return clipListingText(dedupeListingWords([gameLabel, series, year, errorLabel, names, lotLabel, codes].filter(Boolean).join(" ")), CAROUSELL_TITLE_LIMIT);
+  }
+
 function carousellListingTitle(card){
+    if(isCarousellLotCard(card)) return carousellLotListingTitle(card);
     return clipListingText(marketplaceListingTitle(card, {
       limit: CAROUSELL_TITLE_LIMIT,
       includeGrade: true,
@@ -450,8 +467,88 @@ function carousellStripCardNumber(text, cardNumber){
     return latinListingText(String(text || "").replace(new RegExp(`\\b${escaped}\\b`, "ig"), " "));
   }
 
+const CAROUSELL_LOT_FILLER = /^(?:OF|THE|AND|LOT|CARD|CARDS|ETC|&|-|\(|\))$/i;
+
+function carousellLotCount(card){
+    const name = String(card?.name || "");
+    const code = String(card?.card_code || "");
+    const patterns = [
+      /\bLOT\s+OF\s+(\d+)\b/i,
+      /\bLOT\s*\(\s*(\d+)\s*CARDS?\s*\)/i,
+      /\b(\d+)\s*CARDS?\s*LOT\b/i,
+      /\b(\d+)\s*LOT\b/i,
+      /\bLOT\s+(\d+)\b/i,
+      /^LOT\s*(\d+)$/i
+    ];
+    for(const pattern of patterns){
+      const match = name.match(pattern) || code.match(pattern);
+      if(match) return match[1];
+    }
+    return "";
+  }
+
+function carousellLotShortProduct(card){
+    const game = latinListingText(card?.game);
+    if(/hyper battle/i.test(game)) return "Hyper Battle";
+    if(/berry match/i.test(game)) return "OnePy Berry Match";
+    if(/one piece card game/i.test(game)) return "One Piece";
+    return game.replace(/^ONE PIECE\s+/i, "").trim() || "Card";
+  }
+
+function carousellLotCharacterNames(card){
+    const formattedName = latinListingText(appContext.formatPreErrataErrorName?.(card?.name) || card?.name);
+    let name = formattedName
+      .replace(/\bLOT\s+OF\s+\d+\b/ig, " ")
+      .replace(/\bLOT\s*\(\s*\d+\s*CARDS?\s*\)/ig, " ")
+      .replace(/\b\d+\s*CARDS?\s*LOT\b/ig, " ")
+      .replace(/\b\d+\s*LOT\b/ig, " ")
+      .replace(/\bLOT\s+\d+\b/ig, " ")
+      .replace(/\b(?:LOT|CARDS?|OF|THE|AND|IC)\b/ig, " ")
+      .replace(/\b(?:1st|2nd|3rd|4th|5th|6th|7th)\s+Stage\b/ig, " ")
+      .replace(/[&()\-]/g, " ");
+    name = carousellStripCardNumber(name, card?.card_code);
+    String(card?.card_code || "").split(/[^A-Za-z0-9]+/).filter(Boolean).forEach(token => {
+      name = name.replace(new RegExp(`\\b${token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "ig"), " ");
+    });
+    return name.split(/\s+/).filter(word => word && !CAROUSELL_LOT_FILLER.test(word) && !/^\d+$/.test(word));
+  }
+
+function carousellCharacterLeadOk(value){
+    return !/^(?:OF|THE|AND|&|-|\()/i.test(String(value || "").trim());
+  }
+
+function carousellFitLotCharacter(parts, count, suffix){
+    const tail = [count, suffix].filter(Boolean).join(" ");
+    let names = parts.filter(Boolean);
+    let result = dedupeListingWords([...names, tail].filter(Boolean).join(" "));
+    while(result.length > CAROUSELL_CHARACTER_OTHERS_LIMIT && names.length){
+      names = names.slice(0, -1);
+      result = dedupeListingWords([...names, tail].filter(Boolean).join(" "));
+    }
+    if(result.length > CAROUSELL_CHARACTER_OTHERS_LIMIT){
+      result = clipListingText(tail || result, CAROUSELL_CHARACTER_OTHERS_LIMIT);
+    }
+    return result;
+  }
+
 function carousellCharacterOthers(card){
     if(!card) return "";
+    if(isCarousellLotCard(card)){
+      const count = carousellLotCount(card);
+      const formattedName = latinListingText(appContext.formatPreErrataErrorName?.(card.name) || card.name);
+      const errorLabel = /\bERROR\b/i.test(formattedName) ? "Error" : "";
+      const names = carousellLotCharacterNames(card).filter(word => !/^ERROR$/i.test(word));
+      let result = "";
+      if(names.length){
+        const suffix = /\bCARDS?\s*LOT\b/i.test(card.name) || /\bLOT\s+OF\s+\d+\s+CARDS?\b/i.test(card.name) ? "Card Lot" : "Lot";
+        result = carousellFitLotCharacter([errorLabel, ...names], count, count ? suffix : "");
+      }else{
+        result = carousellFitLotCharacter([carousellLotShortProduct(card), "Lot"], count, count ? "Cards" : "");
+      }
+      if(!carousellCharacterLeadOk(result)) result = carousellFitLotCharacter([carousellLotShortProduct(card), "Lot"], count, count ? "Cards" : "");
+      return clipListingText(result, CAROUSELL_CHARACTER_OTHERS_LIMIT);
+    }
+
     const formattedName = latinListingText(appContext.formatPreErrataErrorName(card.name));
     const errorLabel = /^ERROR(?: |$)/.test(formattedName) ? "ERROR" : "";
     let name = errorLabel ? formattedName.slice(errorLabel.length).trimStart() : formattedName;
@@ -468,25 +565,8 @@ function carousellCharacterOthers(card){
       }
     }
 
-    let lotCount = "";
-    const lotFromName = name.match(/\b(\d+)\s*(?:CARDS?)?\s*LOT\b/i);
-    const lotFromCode = String(card.card_code || "").match(/^LOT\s*(\d+)$/i);
-    if(lotFromName || lotFromCode || /\bLOT\b/i.test(name)){
-      lotCount = (lotFromName && lotFromName[1]) || (lotFromCode && lotFromCode[1]) || "";
-      name = name.replace(/\b\d+\s*(?:CARDS?)?\s*LOT\b/ig, " ").replace(/\bLOT\b/ig, " ").replace(/\s+/g, " ").trim();
-    }
-
-    const extras = [];
-    if(lotCount) extras.push(lotCount);
-
     const prefix = [errorLabel, firstStage].filter(Boolean).join(" ");
-    let result = clipListingText([prefix, name].filter(Boolean).join(" "), CAROUSELL_CHARACTER_OTHERS_LIMIT);
-    for(const extra of extras){
-      if(!extra) continue;
-      const next = dedupeListingWords(`${result} ${extra}`.trim());
-      if(next.length <= CAROUSELL_CHARACTER_OTHERS_LIMIT) result = next;
-    }
-    return clipListingText(carousellStripCardNumber(result, card.card_code), CAROUSELL_CHARACTER_OTHERS_LIMIT);
+    return clipListingText(carousellStripCardNumber([prefix, name].filter(Boolean).join(" "), card.card_code), CAROUSELL_CHARACTER_OTHERS_LIMIT);
   }
 
 function carousellGiveawayCharacterOthers(giveaway){
@@ -504,9 +584,11 @@ function carousellSetOthers(card){
     const setName = latinListingText(card.set);
     const game = latinListingText(card.game);
     const hyperBattle = /hyper battle/i.test(game);
-    const stageSeries = /^(?:1st|2nd|3rd|4th)\s+Stage$/i.test(series);
+    const stageSeries = /^(?:1st|2nd|3rd|4th|5th|6th|7th)\s+Stage$/i.test(series);
     let value = "";
-    if(hyperBattle && (stageSeries || !series)){
+    if(isCarousellLotCard(card) && series){
+      value = series;
+    }else if(hyperBattle && (stageSeries || !series)){
       value = "Carddass Hyper Battle";
     }else if(series){
       value = series;
@@ -533,9 +615,17 @@ function carousellSetOthersFromText(value){
 
 function carousellCardNumber(card){
     if(!card || carousellIsCollectible(card)) return "";
-    const code = latinListingText(card.card_code);
+    const code = latinListingText(String(card.card_code || "").replace(/,/g, " "));
     if(!code || /^LOT\s*\d+$/i.test(code)) return "";
-    return clipListingText(code, CAROUSELL_CARD_NUMBER_LIMIT);
+    if(code.length <= CAROUSELL_CARD_NUMBER_LIMIT) return code;
+    const tokens = code.split(/\s+/);
+    let fitted = "";
+    for(const token of tokens){
+      const next = `${fitted} ${token}`.trim();
+      if(next.length > CAROUSELL_CARD_NUMBER_LIMIT) break;
+      fitted = next;
+    }
+    return fitted || clipListingText(code, CAROUSELL_CARD_NUMBER_LIMIT);
   }
 
 function carousellCardNumberFromText(value){
@@ -714,7 +804,7 @@ function isCarousellLotCard(card){
     if(!card) return false;
     const name = String(card.name || "");
     const code = String(card.card_code || "");
-    return /\bLOT\b/i.test(name) || /\b\d+\s*(?:CARDS?)?\s*LOT\b/i.test(name) || /^LOT\s*\d+$/i.test(code);
+    return /\bLOT\b/i.test(name) || /\b\d+\s*(?:CARDS?)?\s*LOT\b/i.test(name) || /^LOT\s*(?:OF\s*)?\d+$/i.test(code);
   }
 
 function isCarousellCollagePhoto(url){
