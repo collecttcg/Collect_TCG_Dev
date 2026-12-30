@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `7196bb844cbc7c0b389642e6ad2254800d2bb5d2`.
-- Production latest non-baseline commit: `3494474dac24ec7ec84f71ace90a17df4b1f3fc6`.
-- Production rollback ref: `3494474dac24ec7ec84f71ace90a17df4b1f3fc6`.
-- Latest local release manifest: [`2026-12-30-v06`](release-manifests/2026-12-30-v06.txt) from `fd20a9e20cc8f1041b869c5cd159aaf57f3a216e`.
-- Latest local change: `bc94af89711a781464243c4a32f287b1ad209fcf` · Development 2026-12-30-v07: Rarity field + Carousell rarity detection.
+- Development latest non-baseline commit: `ab2d182bf88dc4997940921b947b32897cf8d076`.
+- Production latest non-baseline commit: `ac7e162fe564ca368698d6d7daf35ca0e5958d08`.
+- Production rollback ref: `ac7e162fe564ca368698d6d7daf35ca0e5958d08`.
+- Latest local release manifest: [`2026-12-30-v07`](release-manifests/2026-12-30-v07.txt) from `7196bb844cbc7c0b389642e6ad2254800d2bb5d2`.
+- Latest local change: `ab2d182bf88dc4997940921b947b32897cf8d076` · Development 2026-12-30-v07: record package validation.
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
