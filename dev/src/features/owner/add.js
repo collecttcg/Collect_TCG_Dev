@@ -169,7 +169,7 @@ function renderAddPage(){
         appContext.showToast(
           /card-images|card image upload|processed image|permission denied/i.test(message)
             ? appContext.cardImageStorageErrorText(error)
-            : (message==="Card name and game are required."
+            : (message==="Card name and game are required." || /listing URL/i.test(message)
                 ? message
                 : appContext.cardWriteErrorText(error,"create"))
         );

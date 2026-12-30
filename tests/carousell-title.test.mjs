@@ -480,6 +480,66 @@ test('Carousell smart auto-pick keeps lead photos, drops duplicates, and orders 
   assert.equal(topped.photos.includes(errorPhotos[2]), true);
 });
 
+test('1st Stage Error auto-pick keeps a generic-filename comparison photo last',()=>{
+  const a=app();
+  const images=[
+    'https://cbzytysxtdcqxuckspye.supabase.co/storage/v1/object/public/card-images/a9e0a551-f503-4feb-8af1-2296215462f5/1795007153394-1-2be4a655-476b-4fac-bc72-f177f4a0e8df.jpg',
+    'https://cbzytysxtdcqxuckspye.supabase.co/storage/v1/object/public/card-images/a9e0a551-f503-4feb-8af1-2296215462f5/1795007156410-2-8eccc012-2a87-4ec8-82ea-bc96b639a14c.jpg',
+    'https://cbzytysxtdcqxuckspye.supabase.co/storage/v1/object/public/card-images/a9e0a551-f503-4feb-8af1-2296215462f5/1795007158593-3-8b8c9862-57ee-4ac6-bd3c-98b9814574ed.jpg',
+    'https://cbzytysxtdcqxuckspye.supabase.co/storage/v1/object/public/card-images/a9e0a551-f503-4feb-8af1-2296215462f5/1795007159822-4-d091ae6a-b75c-4226-a467-4d58402d130b.jpg',
+    'https://cbzytysxtdcqxuckspye.supabase.co/storage/v1/object/public/card-images/a9e0a551-f503-4feb-8af1-2296215462f5/1795007161950-5-8d17ed93-e500-4231-8fe4-c075315dbc49.jpg',
+    'https://cbzytysxtdcqxuckspye.supabase.co/storage/v1/object/public/card-images/a9e0a551-f503-4feb-8af1-2296215462f5/1795007163510-6-51b1935e-6475-47c2-b6b1-2b2aaf91cdc8.jpg',
+    'https://cbzytysxtdcqxuckspye.supabase.co/storage/v1/object/public/card-images/a9e0a551-f503-4feb-8af1-2296215462f5/1795007165983-7-451e3d8a-c2c1-4a49-b13c-ddc925e49b71.jpg',
+    'https://cbzytysxtdcqxuckspye.supabase.co/storage/v1/object/public/card-images/a9e0a551-f503-4feb-8af1-2296215462f5/1795007167196-8-e2b0e1df-7832-4322-b817-b0eb8c155ad8.jpg',
+    'https://cbzytysxtdcqxuckspye.supabase.co/storage/v1/object/public/card-images/a9e0a551-f503-4feb-8af1-2296215462f5/1795007168423-9-e2a387f0-a45f-43c4-be3d-fa888b5da72f.jpg',
+    'https://cbzytysxtdcqxuckspye.supabase.co/storage/v1/object/public/card-images/a9e0a551-f503-4feb-8af1-2296215462f5/1795007169826-10-32430007-a17f-4f05-a4a8-489d54d30c0e.jpg',
+    'https://cbzytysxtdcqxuckspye.supabase.co/storage/v1/object/public/card-images/a9e0a551-f503-4feb-8af1-2296215462f5/1795007170886-11-4b20e88a-5332-4f75-a7ac-310c32df4e57.jpg',
+    'https://cbzytysxtdcqxuckspye.supabase.co/storage/v1/object/public/card-images/a9e0a551-f503-4feb-8af1-2296215462f5/1795007171802-12-f297d3ed-f278-45c6-ab2a-72e9e83e18a4.jpg',
+    'https://cbzytysxtdcqxuckspye.supabase.co/storage/v1/object/public/card-images/a9e0a551-f503-4feb-8af1-2296215462f5/1795007172843-13-743eab6c-bf12-4255-aeea-9d57274ef5c9.jpg',
+    'https://cbzytysxtdcqxuckspye.supabase.co/storage/v1/object/public/card-images/a9e0a551-f503-4feb-8af1-2296215462f5/1795007174260-14-d4c1b42f-fc9f-4cfb-b4a4-5e0d7cfbd366.jpg',
+    'https://cbzytysxtdcqxuckspye.supabase.co/storage/v1/object/public/card-images/a9e0a551-f503-4feb-8af1-2296215462f5/1795007175181-15-8b74eb26-7f23-4a56-a5e9-3b5b41aa9489.jpg'
+  ];
+  const errorCard={
+    id:'59c00215-b381-4e9f-aeec-97f704ab731b',
+    name:'ERROR STRAW HAT CREW',
+    series:'1st Stage',
+    card_code:'S01',
+    format:'Raw',
+    grading:[],
+    images
+  };
+  assert.equal(a.isErrorComparisonImageSource(images[14]), false);
+  assert.equal(a.isErrorComparisonImageSource(images[14], errorCard), true);
+  assert.equal(a.isFirstStageErrorCard(errorCard), true);
+  const picked=a.carousellAutoPickPhotos(errorCard);
+  assert.equal(picked.photos.length,10);
+  assert.equal(picked.photos[0], images[0]);
+  assert.equal(picked.photos[1], images[1]);
+  assert.equal(picked.photos[9], images[14]);
+  assert.equal(picked.photos.filter(url=>url===images[14]).length,1);
+  assert.equal(picked.photos.includes(images[14]), true);
+  assert.equal(picked.photos.slice(0,9).includes(images[14]), false);
+
+  const short=a.carousellAutoPickPhotos({...errorCard, images:images.slice(0,8)});
+  assert.equal(short.photos.length,8);
+  assert.equal(short.photos.at(-1), images[7]);
+  assert.equal(short.photos.filter(url=>url===images[7]).length,1);
+
+  const nonError=a.carousellAutoPickPhotos({
+    id:'plain-nami',
+    name:'NAMI',
+    series:'1st Stage',
+    card_code:'S01',
+    format:'Raw',
+    grading:[],
+    images
+  });
+  assert.equal(a.isErrorComparisonImageSource(images[14], {name:'NAMI', series:'1st Stage', images}), false);
+  assert.equal(nonError.photos.length,10);
+  assert.equal(nonError.photos.includes(images[14]), false);
+  assert.equal(nonError.photos.at(-1), images[9]);
+});
+
 test('Carousell photo selection persists locally without changing grading_private or public columns',()=>{
   const a=app();
   const store={};

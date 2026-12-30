@@ -598,11 +598,35 @@ const LOGO_ONLY_CORNER_ORDER = Object.freeze(["tr","br","tl","bl"]);
     return {...empty, corners: chosenCorners};
   }
 
-  function isErrorComparisonImageSource(source){
+  function isFirstStageErrorCard(card){
+    if(!card) return false;
+    const name = String(card.name || "");
+    const series = String(card.series || "");
+    if(!/ERROR/i.test(name)) return false;
+    return /\b1st\s*Stage\b/i.test(`${series} ${name}`) || /\bFirst\s*Stage\b/i.test(`${series} ${name}`);
+  }
+
+  function cardImageList(card){
+    if(typeof appContext.getImages === "function") return appContext.getImages(card) || [];
+    if(Array.isArray(card?.images) && card.images.length) return card.images.filter(Boolean);
+    if(card?.image) return [card.image];
+    return [];
+  }
+
+  function isNamedErrorComparisonImageSource(source){
     let text = String(source || "");
     try{ text = decodeURIComponent(text); }catch{}
     text = text.toLowerCase();
     return text.includes("error-comparison") || text.includes("hyper-battle-pre-errata-error-comparison");
+  }
+
+  function isErrorComparisonImageSource(source, card){
+    if(isNamedErrorComparisonImageSource(source)) return true;
+    if(!card || !isFirstStageErrorCard(card)) return false;
+    const images = cardImageList(card);
+    if(!images.length) return false;
+    if(images.some(image => isNamedErrorComparisonImageSource(image))) return false;
+    return String(images[images.length - 1]) === String(source || "");
   }
 
   function isPsaCertScanImageSource(source, card){
@@ -621,8 +645,8 @@ const LOGO_ONLY_CORNER_ORDER = Object.freeze(["tr","br","tl","bl"]);
     return certs.some(cert => lower.includes(cert));
   }
 
-  function shouldSkipLogoOnlyDownload(source, displayed, variant){
-    if(isErrorComparisonImageSource(source) || isErrorComparisonImageSource(displayed)) return true;
+  function shouldSkipLogoOnlyDownload(source, displayed, variant, card){
+    if(isErrorComparisonImageSource(source, card) || isErrorComparisonImageSource(displayed, card)) return true;
     if(variant && variant.active_variant === "original") return true;
     return false;
   }
@@ -1079,9 +1103,9 @@ async function applyLogoWatermarkToCardImageSource(source, maxDim = 1800, qualit
     return appContext.processCardImageUrl(source,maxDim,quality,"logo",position);
   }
 
-async function renderLogoOnlyDownloadBlob(source, position, maxDim = 1800, quality = 0.94){
+async function renderLogoOnlyDownloadBlob(source, position, maxDim = 1800, quality = 0.94, card = null){
     if(!appContext.requireOwner("download logo-only listing photos")) throw new Error("Owner login required");
-    if(appContext.isErrorComparisonImageSource(source)){
+    if(appContext.isErrorComparisonImageSource(source, card)){
       return appContext.imageSourceToBlob(source);
     }
     const dataUrl=await appContext.applyLogoWatermarkToCardImageSource(source,maxDim,quality,position);
@@ -1480,7 +1504,7 @@ function setupCardImageRecovery(){
     },true);
   }
 
-  Object.assign(appContext,{isNearWhiteBackgroundPixel,createTransparentWatermarkLogo,loadWatermarkLogo,loadWebsiteWatermarkBanner,drawWebsiteWatermarkCta,websiteWatermarkBounds,logoWatermarkBounds,drawWebsiteWatermark,drawLogoWatermark,drawWatermark,shouldApplySoldDownloadWatermark,drawSoldDownloadWatermark,canvasToBlob,loadImageElementFromSource,renderSoldDownloadBlob,renderCardImage,renderWatermarkedImage,rotateCardImageSource,loadImageFromDataUrl,normalizedImageMime,imageExtensionMatchesMime,verifyImageDecodes,validateOwnerImageFile,resizeImageFile,processCardImageUrl,applyWatermarkToCardImageSource,applyWebsiteWatermarkToCardImageSource,applyLogoWatermarkToCardImageSource,applyWatermarkStyleToCardImageSource,renderLogoOnlyDownloadBlob,watermarkImageUrl,applyPsaPrivacyMaskToCardImageSource,isPendingCardImage,dataUrlToImageBlob,cardStorageExtensionForMime,watermarkRenderStyle,watermarkStyleToSave,watermarkModeForSavedPhoto,watermarkChoiceLabel,normalizeWatermarkMode,uploadPendingCardImage,removeCardStoragePaths,cardStoragePathFromUrl,prepareCardImagesForStorage,cleanupRemovedCardStorageImages,cardImageStorageErrorText,setupCardImageRecovery,planLogoOnlyPlacement,isErrorComparisonImageSource,isPsaCertScanImageSource,shouldSkipLogoOnlyDownload,applyAutoLogoOnlyWatermark,logoOnlyAutoBoundsForSource,logoOnlyLogoMetrics});
+  Object.assign(appContext,{isNearWhiteBackgroundPixel,createTransparentWatermarkLogo,loadWatermarkLogo,loadWebsiteWatermarkBanner,drawWebsiteWatermarkCta,websiteWatermarkBounds,logoWatermarkBounds,drawWebsiteWatermark,drawLogoWatermark,drawWatermark,shouldApplySoldDownloadWatermark,drawSoldDownloadWatermark,canvasToBlob,loadImageElementFromSource,renderSoldDownloadBlob,renderCardImage,renderWatermarkedImage,rotateCardImageSource,loadImageFromDataUrl,normalizedImageMime,imageExtensionMatchesMime,verifyImageDecodes,validateOwnerImageFile,resizeImageFile,processCardImageUrl,applyWatermarkToCardImageSource,applyWebsiteWatermarkToCardImageSource,applyLogoWatermarkToCardImageSource,applyWatermarkStyleToCardImageSource,renderLogoOnlyDownloadBlob,watermarkImageUrl,applyPsaPrivacyMaskToCardImageSource,isPendingCardImage,dataUrlToImageBlob,cardStorageExtensionForMime,watermarkRenderStyle,watermarkStyleToSave,watermarkModeForSavedPhoto,watermarkChoiceLabel,normalizeWatermarkMode,uploadPendingCardImage,removeCardStoragePaths,cardStoragePathFromUrl,prepareCardImagesForStorage,cleanupRemovedCardStorageImages,cardImageStorageErrorText,setupCardImageRecovery,planLogoOnlyPlacement,isErrorComparisonImageSource,isFirstStageErrorCard,isPsaCertScanImageSource,shouldSkipLogoOnlyDownload,applyAutoLogoOnlyWatermark,logoOnlyAutoBoundsForSource,logoOnlyLogoMetrics});
 }
 
 /** State and event initialization; called in preserved startup order. */

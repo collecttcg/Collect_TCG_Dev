@@ -1,5 +1,5 @@
 name: Development Release
-# 2026-12-30-v05 — Carousell lot Character, Set and title outputs.
+# 2026-12-30-v06 — private Carousell links and Error comparison auto-pick.
 on:
   workflow_dispatch:
   push:
@@ -61,9 +61,9 @@ jobs:
           grep -q '/dev/collections/one-piece-carddass-hyper-battle/' dev/sitemap.xml
       - name: Create and verify packages
         env:
-          RELEASE_VERSION: 2026-12-30-v05
-          PREVIOUS_VERSION: 2026-12-30-v04
-          PREVIOUS_COMMIT: f1ddd3e72270bd8f69d05b87631b6f0a0ab9952a
+          RELEASE_VERSION: 2026-12-30-v06
+          PREVIOUS_VERSION: 2026-12-30-v05
+          PREVIOUS_COMMIT: d9c4d932cd027d7c9de837b8c5bdb9371a728a72
         run: |
           set -euo pipefail
           rm -rf .release-patch release
@@ -80,28 +80,28 @@ jobs:
       - name: Upload packages
         uses: actions/upload-artifact@v4
         with:
-          name: Collect-TCG-Dev-2026-12-30-v05-packages
+          name: Collect-TCG-Dev-2026-12-30-v06-packages
           path: |
-            release/Collect-TCG-Dev-2026-12-30-v05-full.zip
-            release/Collect-TCG-Dev-2026-12-30-v04-to-2026-12-30-v05-patch.zip
+            release/Collect-TCG-Dev-2026-12-30-v06-full.zip
+            release/Collect-TCG-Dev-2026-12-30-v05-to-2026-12-30-v06-patch.zip
             release/checksums.txt
           if-no-files-found: error
           retention-days: 30
       - name: Record immutable release manifest
         run: |
           set -euo pipefail
-          MANIFEST='release-manifests/2026-12-30-v05.txt'
+          MANIFEST='release-manifests/2026-12-30-v06.txt'
           test ! -e "$MANIFEST"
           {
-            echo 'Version: 2026-12-30-v05'
-            echo 'Previous version: 2026-12-30-v04'
+            echo 'Version: 2026-12-30-v06'
+            echo 'Previous version: 2026-12-30-v05'
             echo "Source commit: $(git rev-parse HEAD)"
-            echo 'Purpose: Fix Carousell lot Character, Set, Card Number and MY title outputs so generic lots keep the card count and never start with OF.'
-            echo 'Full ZIP: Collect-TCG-Dev-2026-12-30-v05-full.zip'
-            echo 'Patch ZIP: Collect-TCG-Dev-2026-12-30-v04-to-2026-12-30-v05-patch.zip'
-            echo 'Changed files: Carousell marketplace generator, cache-busting JS/CSS imports, sw.js cache key, generated card page asset refs, release workflow, tests and baseline.'
+            echo 'Purpose: Add owner-only Carousell MY and SG listing URL fields and keep the 1st Stage Error comparison photo in Carousell auto-pick.'
+            echo 'Full ZIP: Collect-TCG-Dev-2026-12-30-v06-full.zip'
+            echo 'Patch ZIP: Collect-TCG-Dev-2026-12-30-v05-to-2026-12-30-v06-patch.zip'
+            echo 'Changed files: Owner private listing URL fields and inventory filters, Carousell comparison-photo detection, cache-busting JS/CSS imports, sw.js cache key, generated card page asset refs, release workflow, tests and baseline.'
             echo 'SQL required: No.'
-            echo 'Validation: npm run validate, Carousell lot field Node tests, full and patch ZIP integrity.'
+            echo 'Validation: npm run validate, private listing URL Node tests, Carousell Error comparison auto-pick tests, full and patch ZIP integrity.'
             echo 'Validation limitations: Live owner session, native Safari, and Production were not exercised.'
             echo
             cat release/checksums.txt
@@ -109,6 +109,6 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add "$MANIFEST"
-          git commit -m 'Development 2026-12-30-v05: record package validation'
+          git commit -m 'Development 2026-12-30-v06: record package validation'
           git pull --rebase origin main
           git push

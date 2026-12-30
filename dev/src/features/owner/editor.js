@@ -54,14 +54,26 @@ async function openEditModal(card){
       strategyField.value=privateMeta.holding_strategy ?? "";
       strategyField.disabled=Boolean(privateMeta.failed);
     }
-    const facebook=appContext.splitFacebookListingNote(privateMeta.notes);
+    const listingNotes=appContext.splitOwnerPrivateListingNotes
+      ? appContext.splitOwnerPrivateListingNotes(privateMeta.notes)
+      : {notes:appContext.splitFacebookListingNote(privateMeta.notes).notes,facebookListingUrl:appContext.splitFacebookListingNote(privateMeta.notes).url,carousellMyListingUrl:"",carousellSgListingUrl:""};
     const facebookField=appContext.$("editFacebookListingUrl");
     if(facebookField){
-      facebookField.value=facebook.url;
+      facebookField.value=listingNotes.facebookListingUrl;
       facebookField.disabled=Boolean(privateMeta.failed);
     }
+    const carousellMyField=appContext.$("editCarousellMyListingUrl");
+    if(carousellMyField){
+      carousellMyField.value=listingNotes.carousellMyListingUrl;
+      carousellMyField.disabled=Boolean(privateMeta.failed);
+    }
+    const carousellSgField=appContext.$("editCarousellSgListingUrl");
+    if(carousellSgField){
+      carousellSgField.value=listingNotes.carousellSgListingUrl;
+      carousellSgField.disabled=Boolean(privateMeta.failed);
+    }
     appContext.editFormState.privateMetaReadFailed=Boolean(privateMeta.failed);
-    if(appContext.$("editOwnerNotes")) appContext.$("editOwnerNotes").value=facebook.notes;
+    if(appContext.$("editOwnerNotes")) appContext.$("editOwnerNotes").value=listingNotes.notes;
     const currentImages=appContext.getImages(card).slice();
     const mappedVariants=currentImages.map(image=>{
       const stored=storedImageVariants.find(v=>
@@ -313,7 +325,7 @@ appContext.editForm.addEventListener("submit", async (e)=>{
       appContext.showToast(
         /card-images|card image upload|processed image|permission denied/i.test(message)
           ? appContext.cardImageStorageErrorText(error)
-          : (message==="Card name and game are required."
+          : (message==="Card name and game are required." || /listing URL/i.test(message)
               ? message
               : "Card was not fully saved. Please try again.")
       );

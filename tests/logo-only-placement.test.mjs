@@ -210,6 +210,10 @@ test("error comparison filenames and Original-marked photos skip Logo-only downl
   assert.equal(ctx.isErrorComparisonImageSource("Hyper-Battle-Pre-Errata-Error-Comparison.png"), true);
   assert.equal(ctx.isErrorComparisonImageSource("https://cdn.example/error-comparison/photo.jpg"), true);
   assert.equal(ctx.isErrorComparisonImageSource("https://cdn.example/card.jpg"), false);
+  const errorCard={name:"ERROR STRAW HAT CREW",series:"1st Stage",images:["https://cdn.example/front.jpg","https://cdn.example/generic-last.jpg"]};
+  assert.equal(ctx.isErrorComparisonImageSource("https://cdn.example/generic-last.jpg", errorCard), true);
+  assert.equal(ctx.isErrorComparisonImageSource("https://cdn.example/front.jpg", errorCard), false);
+  assert.equal(ctx.isErrorComparisonImageSource("https://cdn.example/generic-last.jpg", {name:"NAMI",series:"1st Stage",images:errorCard.images}), false);
   assert.equal(ctx.shouldSkipLogoOnlyDownload("https://cdn.example/original.jpg", "https://cdn.example/original.jpg", {active_variant:"original"}), true);
   assert.equal(ctx.shouldSkipLogoOnlyDownload("https://cdn.example/Hyper-Battle-Pre-Errata-Error-Comparison.png", "https://cdn.example/display.jpg", {active_variant:"watermarked"}), true);
   assert.equal(ctx.shouldSkipLogoOnlyDownload("https://cdn.example/original.jpg", "https://cdn.example/logo.jpg", {active_variant:"watermarked"}), false);

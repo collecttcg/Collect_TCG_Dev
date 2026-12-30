@@ -333,6 +333,22 @@ function inventoryPageHTML(scopeMeta,scope){
               <input type="checkbox" id="filterFacebookLinkWithout" value="without">
               <span>Without Facebook link</span>
             </label>
+            <label class="ebay-only-filter owner-only">
+              <input type="checkbox" id="filterCarousellMyLinkWith" value="with">
+              <span>With Carousell MY link</span>
+            </label>
+            <label class="ebay-only-filter owner-only">
+              <input type="checkbox" id="filterCarousellMyLinkWithout" value="without">
+              <span>Without Carousell MY link</span>
+            </label>
+            <label class="ebay-only-filter owner-only">
+              <input type="checkbox" id="filterCarousellSgLinkWith" value="with">
+              <span>With Carousell SG link</span>
+            </label>
+            <label class="ebay-only-filter owner-only">
+              <input type="checkbox" id="filterCarousellSgLinkWithout" value="without">
+              <span>Without Carousell SG link</span>
+            </label>
           ` : ""}
         </div>
 

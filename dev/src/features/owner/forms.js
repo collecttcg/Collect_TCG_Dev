@@ -372,6 +372,16 @@ function fieldsTemplate(p){
           <div class="hint">Visible only to owners editing this listing.</div>` : ""}
         </div>
         <div class="field">
+          ${appContext.ownerPrivateSupported ? `<label for="${p}CarousellMyListingUrl">Carousell MY listing URL</label>
+          <input type="url" id="${p}CarousellMyListingUrl" maxlength="2000" placeholder="https://www.carousell.com.my/…">
+          <div class="hint">Visible only to owners editing this listing.</div>` : ""}
+        </div>
+        <div class="field">
+          ${appContext.ownerPrivateSupported ? `<label for="${p}CarousellSgListingUrl">Carousell SG listing URL</label>
+          <input type="url" id="${p}CarousellSgListingUrl" maxlength="2000" placeholder="https://www.carousell.sg/…">
+          <div class="hint">Visible only to owners editing this listing.</div>` : ""}
+        </div>
+        <div class="field">
           <label for="${p}OwnerNotes">Private owner notes</label>
           <textarea id="${p}OwnerNotes" maxlength="2000" placeholder="Internal notes only"></textarea>
         </div>
@@ -1798,29 +1808,93 @@ function populateFields(p, card){
     appContext.$(p + "Notes").value = card ? appContext.stripPriceNegotiabilityMarker(card.notes || "") : "";
   }
 
-const facebookListingNote=/^Facebook listing URL: (https:\/\/[^\s]+)$/m;
+const ownerPrivateListingMarkers=[
+    {key:"facebookListingUrl",label:"Facebook listing URL"},
+    {key:"carousellMyListingUrl",label:"Carousell MY listing URL"},
+    {key:"carousellSgListingUrl",label:"Carousell SG listing URL"}
+  ];
+
+function ownerPrivateListingMarkerPattern(label){
+    return new RegExp(`(?:^|\\n)${label.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}:\\s*(https:\\/\\/[^\\s]+)`,"i");
+  }
+
+function stripOwnerPrivateListingMarker(notes,label){
+    return String(notes||"").replace(new RegExp(`(?:^|\\n)${label.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}:\\s*https?:\\/\\/[^\\s]+`,"ig"),"").replace(/\n{3,}/g,"\n\n").trim();
+  }
+
+function splitOwnerPrivateListingNotes(value){
+    let notes=String(value||"");
+    const urls={facebookListingUrl:"",carousellMyListingUrl:"",carousellSgListingUrl:""};
+    ownerPrivateListingMarkers.forEach(marker=>{
+      const match=notes.match(ownerPrivateListingMarkerPattern(marker.label));
+      if(match) urls[marker.key]=match[1].trim();
+      notes=stripOwnerPrivateListingMarker(notes,marker.label);
+    });
+    return {notes,...urls};
+  }
 
 function splitFacebookListingNote(value){
-    const notes=String(value||"");
-    const match=notes.match(facebookListingNote);
-    return match ? {url:match[1],notes:notes.replace(/\n?Facebook listing URL: https:\/\/[^\s]+$/m,"").trim()}
-      : {url:"",notes};
+    const split=splitOwnerPrivateListingNotes(value);
+    return {url:split.facebookListingUrl,notes:split.notes};
+  }
+
+function parseHttpsListingUrl(value,invalidMessage){
+    const url=String(value||"").trim();
+    if(!url) return null;
+    let parsed;
+    try{ parsed=new URL(url); }catch{ throw new Error(invalidMessage); }
+    if(parsed.protocol!=="https:" || parsed.username || parsed.password) throw new Error(invalidMessage);
+    return parsed;
+  }
+
+function validateFacebookListingUrl(value){
+    const parsed=parseHttpsListingUrl(value,"Enter a Facebook listing URL that starts with https://.");
+    if(!parsed) return "";
+    const host=parsed.hostname;
+    if(!(host==="facebook.com" || host.endsWith(".facebook.com") || host==="fb.com" || host==="fb.me" || host==="fb.watch")){
+      throw new Error("Enter a Facebook listing URL that starts with https://.");
+    }
+    return parsed.href;
+  }
+
+function validateCarousellMyListingUrl(value){
+    const parsed=parseHttpsListingUrl(value,"Enter a Carousell MY listing URL that starts with https:// and uses carousell.com.my.");
+    if(!parsed) return "";
+    const host=parsed.hostname;
+    if(!(host==="carousell.com.my" || host==="www.carousell.com.my")){
+      throw new Error("Enter a Carousell MY listing URL that starts with https:// and uses carousell.com.my.");
+    }
+    return parsed.href;
+  }
+
+function validateCarousellSgListingUrl(value){
+    const parsed=parseHttpsListingUrl(value,"Enter a Carousell SG listing URL that starts with https:// and uses carousell.sg.");
+    if(!parsed) return "";
+    const host=parsed.hostname;
+    if(!(host==="carousell.sg" || host==="www.carousell.sg")){
+      throw new Error("Enter a Carousell SG listing URL that starts with https:// and uses carousell.sg.");
+    }
+    return parsed.href;
+  }
+
+function ownerNotesWithListingUrls(notes,urls={}){
+    const split=splitOwnerPrivateListingNotes(notes);
+    const facebook=validateFacebookListingUrl(urls.facebookListingUrl!==undefined ? urls.facebookListingUrl : split.facebookListingUrl);
+    const carousellMy=validateCarousellMyListingUrl(urls.carousellMyListingUrl!==undefined ? urls.carousellMyListingUrl : split.carousellMyListingUrl);
+    const carousellSg=validateCarousellSgListingUrl(urls.carousellSgListingUrl!==undefined ? urls.carousellSgListingUrl : split.carousellSgListingUrl);
+    const combined=[
+      String(split.notes||"").trim(),
+      facebook ? `Facebook listing URL: ${facebook}` : "",
+      carousellMy ? `Carousell MY listing URL: ${carousellMy}` : "",
+      carousellSg ? `Carousell SG listing URL: ${carousellSg}` : ""
+    ].filter(Boolean).join("\n");
+    const sanitized=appContext.sanitizeOwnerPrivateNotes(combined);
+    if(sanitized!==combined) throw new Error("Shorten the listing URLs or private notes to fit the 2,000-character limit.");
+    return sanitized;
   }
 
 function ownerNotesWithFacebookListing(notes,value){
-    const url=String(value||"").trim();
-    if(!url) return appContext.sanitizeOwnerPrivateNotes(notes);
-    let parsed;
-    try{ parsed=new URL(url); }catch{ throw new Error("Enter a valid Facebook listing URL."); }
-    const host=parsed.hostname;
-    if(parsed.protocol!=="https:" || parsed.username || parsed.password ||
-      !(host==="facebook.com" || host.endsWith(".facebook.com") || host==="fb.com" || host==="fb.me" || host==="fb.watch")){
-      throw new Error("Enter a Facebook listing URL that starts with https://.");
-    }
-    const combined=[String(notes||"").trim(),`Facebook listing URL: ${parsed.href}`].filter(Boolean).join("\n");
-    const sanitized=appContext.sanitizeOwnerPrivateNotes(combined);
-    if(sanitized!==combined) throw new Error("Shorten the Facebook URL or private notes to fit the 2,000-character limit.");
-    return sanitized;
+    return ownerNotesWithListingUrls(notes,{facebookListingUrl:value});
   }
 
 function collectFields(p, id, formState){
@@ -1878,7 +1952,11 @@ function collectFields(p, id, formState){
       })),
       _holding_strategy: holdingStrategyField ? holdingStrategyField.value || null : undefined,
       _owner_tags: appContext.sanitizeOwnerTags(appContext.$(p + "OwnerTags")?.value || ""),
-      _owner_notes: ownerNotesWithFacebookListing(appContext.$(p + "OwnerNotes")?.value, appContext.$(p + "FacebookListingUrl")?.value)
+      _owner_notes: ownerNotesWithListingUrls(appContext.$(p + "OwnerNotes")?.value, {
+        facebookListingUrl: appContext.$(p + "FacebookListingUrl")?.value,
+        carousellMyListingUrl: appContext.$(p + "CarousellMyListingUrl")?.value,
+        carousellSgListingUrl: appContext.$(p + "CarousellSgListingUrl")?.value
+      })
     };
   }
 
@@ -1996,7 +2074,7 @@ function wireCollectibleControls(p, formState){
     syncCollectibleFormUI(p, formState);
   }
 
-  Object.assign(appContext,{wireGameCombobox,normalizeYearValue,isValidYearValue,normalizePriceNegotiability,priceNegotiabilityFromNotes,stripPriceNegotiabilityMarker,notesWithPriceNegotiability,fieldsTemplate,wireImageControls,gradingRowHTML,wireGradingControls,validMyrFxRates,readCachedMyrFxRates,saveCachedMyrFxRates,fetchCurrentMyrFxRates,fxRateDateLabel,roundConvertedCardPrice,convertedPriceValue,applyMyrConversionToFields,updateFxRateStatus,wireAutoCurrencyConversion,ensureMyrConversionBeforeSave,wireAvailabilityPriceState,invalidFieldLabel,reportFirstInvalidField,wireSoldDateField,wireAutoCapitalization,wirePreErrataError,populateFields,collectFields,splitFacebookListingNote,ownerNotesWithFacebookListing,collectibleSpecRowHTML,readCollectibleSpecsFromDom,renderCollectibleSpecs,collectFieldsCollectible,populateCollectibleFields,syncCollectibleFormUI,wireCollectibleControls});
+  Object.assign(appContext,{wireGameCombobox,normalizeYearValue,isValidYearValue,normalizePriceNegotiability,priceNegotiabilityFromNotes,stripPriceNegotiabilityMarker,notesWithPriceNegotiability,fieldsTemplate,wireImageControls,gradingRowHTML,wireGradingControls,validMyrFxRates,readCachedMyrFxRates,saveCachedMyrFxRates,fetchCurrentMyrFxRates,fxRateDateLabel,roundConvertedCardPrice,convertedPriceValue,applyMyrConversionToFields,updateFxRateStatus,wireAutoCurrencyConversion,ensureMyrConversionBeforeSave,wireAvailabilityPriceState,invalidFieldLabel,reportFirstInvalidField,wireSoldDateField,wireAutoCapitalization,wirePreErrataError,populateFields,collectFields,splitFacebookListingNote,splitOwnerPrivateListingNotes,ownerNotesWithFacebookListing,ownerNotesWithListingUrls,validateCarousellMyListingUrl,validateCarousellSgListingUrl,collectibleSpecRowHTML,readCollectibleSpecsFromDom,renderCollectibleSpecs,collectFieldsCollectible,populateCollectibleFields,syncCollectibleFormUI,wireCollectibleControls});
 }
 
 /** State and event initialization; called in preserved startup order. */
