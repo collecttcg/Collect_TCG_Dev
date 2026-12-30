@@ -120,6 +120,10 @@ test('catalogue dbToCard and cardToDb persist Collectible format and public grad
     id:'raw-1',name:'LUFFY',format:'Raw',condition:'NM',grading:[],grading_private:[],availability:'Available'
   });
   assert.equal(raw.format,'Raw');
+  assert.equal(raw.rarity,'');
+  assert.equal(a.cardToDb(raw).rarity,null);
+  assert.equal(a.dbToCard({id:'common-1',name:'LUFFY',rarity:'Common',format:'Raw',grading:[],availability:'Available'}).rarity,'Common');
+  assert.equal(a.cardToDb({name:'LUFFY',rarity:' SR ',format:'Raw',grading:[]}).rarity,'SR');
   assert.deepEqual(a.cardToDb(raw).grading,[]);
   const slab=a.dbToCard({
     id:'slab-1',name:'LUFFY',format:'Graded',grading:[{company:'PSA',grade:'10'}],

@@ -235,6 +235,25 @@ function fieldsTemplate(p){
           <input type="text" id="${p}Series" placeholder="e.g. Hyper Battle, Visual Adventure, Championship">
         </div>
         <div class="field">
+          <label for="${p}Rarity">Rarity <span class="field-optional">(optional)</span></label>
+          <input type="text" id="${p}Rarity" maxlength="40" list="${p}RaritySuggestions" placeholder="e.g. SR, SP, Promo" autocomplete="off">
+          <datalist id="${p}RaritySuggestions">
+            <option value="L"></option>
+            <option value="SEC"></option>
+            <option value="SR"></option>
+            <option value="R"></option>
+            <option value="UC"></option>
+            <option value="C"></option>
+            <option value="SP"></option>
+            <option value="P"></option>
+            <option value="TR"></option>
+            <option value="Promo"></option>
+          </datalist>
+          <div class="hint">Leave blank if unknown. Existing cards stored as Common keep that value until you change it.</div>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
           <label for="${p}Era">Era</label>
           <select id="${p}Era" required>
             <option value="">Select era</option>
@@ -1788,6 +1807,7 @@ function populateFields(p, card){
     appContext.$(p + "Language").value = card ? (card.language || "") : "";
     appContext.$(p + "LanguageDetails").value = card ? (card.language_details || "") : "";
     appContext.$(p + "Series").value = card ? (card.series || "") : "";
+    if(appContext.$(p + "Rarity")) appContext.$(p + "Rarity").value = card ? String(card.rarity || "").trim() : "";
     appContext.$(p + "Era").value = card ? (card.era || "") : "";
     if(appContext.$(p + "LifecycleStatus")){
       appContext.$(p + "LifecycleStatus").value = card ? appContext.cardLifecycle(card) : "live";
@@ -1917,7 +1937,7 @@ function collectFields(p, id, formState){
         ? appContext.soldDateToIso(appContext.$(p + "SoldDate")?.value)
         : null,
       format: appContext.$(p + "Format").value,
-      rarity: "Common",
+      rarity: String(appContext.$(p + "Rarity")?.value || "").trim(),
       condition: String(appContext.$(p + "Format").value||"").toLowerCase()==="sealed" &&
                  !(Array.isArray(formState.grading) && formState.grading.some(g=>g&&String(g.company||"").trim()&&String(g.grade??"").trim()))
         ? "SEALED"

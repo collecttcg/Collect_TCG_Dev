@@ -44,7 +44,7 @@ function dbToCard(row){
       format: appContext.isCollectibleFormat?.(row.format)
         ? appContext.COLLECTIBLE_FORMAT
         : appContext.normalizeStoredLabel(row.format || ""),
-      rarity: row.rarity || "Common",
+      rarity: String(row.rarity || "").trim(),
       condition: row.condition || "NM",
       qty: Number(row.quantity || 0),
       price: row.price_usd != null ? Number(row.price_usd) : (row.price != null ? Number(row.price) : null),
@@ -109,7 +109,7 @@ function cardToDb(card){
       format: appContext.isCollectibleCard?.(card)
         ? appContext.COLLECTIBLE_FORMAT
         : appContext.normalizeStoredLabel(card.format || ""),
-      rarity: card.rarity || "Common",
+      rarity: String(card.rarity || "").trim() || null,
       condition: card.condition || "NM",
       quantity: Number(card.qty || 0),
       price: card.price_usd == null ? null : Number(card.price_usd), // legacy compatibility
