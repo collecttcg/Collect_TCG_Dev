@@ -840,7 +840,7 @@ function carousellClassifyPhotos(card){
     const eligible = [];
     const certScans = [];
     websiteImages.forEach(image => {
-      if(appContext.isErrorComparisonImageSource?.(image)){
+      if(appContext.isErrorComparisonImageSource?.(image, card)){
         comparison.push(image);
         return;
       }
@@ -929,7 +929,11 @@ function carousellAutoPickPhotos(card, options = {}){
       if(comparisonPhoto) topUp(comparisonPhoto);
     }
 
-    const photos = carousellOrderSelectedPhotos(card, selected, comparisonPhoto);
+    let photos = carousellOrderSelectedPhotos(card, selected, comparisonPhoto);
+    if(comparisonPhoto){
+      photos = photos.filter(url => url !== comparisonPhoto).slice(0, Math.max(0, limit - 1));
+      photos.push(comparisonPhoto);
+    }
     return {
       photos,
       available: eligible.length + (comparisonPhoto ? 1 : 0),
@@ -1472,8 +1476,8 @@ function renderCarousellPostGeneratorPage(){
           const photos=appContext.carousellListingPhotos(selectedCard,{ignoreSaved:true}).photos;
           const allowed=new Set(appContext.getImages(selectedCard));
           const chosen=manualPhotoUrls.filter(url=>allowed.has(url)).slice(0, CAROUSELL_PHOTO_LIMIT);
-          const comparison=chosen.find(url=>appContext.isErrorComparisonImageSource?.(url))
-            || appContext.getImages(selectedCard).find(url=>appContext.isErrorComparisonImageSource?.(url) && chosen.includes(url));
+          const comparison=chosen.find(url=>appContext.isErrorComparisonImageSource?.(url, selectedCard))
+            || appContext.getImages(selectedCard).find(url=>appContext.isErrorComparisonImageSource?.(url, selectedCard) && chosen.includes(url));
           const ordered=appContext.getImages(selectedCard).filter(url=>chosen.includes(url) && url!==comparison);
           if(comparison && chosen.includes(comparison)) ordered.push(comparison);
           const websiteCount=appContext.getImages(selectedCard).length;
@@ -1529,7 +1533,7 @@ function renderCarousellPostGeneratorPage(){
       const selected=new Set(currentManualUrls());
       photoGrid.innerHTML=images.map((image,index)=>{
         const cert=appContext.isPsaCertScanImageSource?.(image, selectedCard);
-        const comparison=appContext.isErrorComparisonImageSource?.(image);
+        const comparison=appContext.isErrorComparisonImageSource?.(image, selectedCard);
         const checked=selected.has(image) && !cert;
         const disabled=cert || comparison;
         return `<div class="carousell-photo-tile${disabled?" is-disabled":""}">
@@ -1551,7 +1555,7 @@ function renderCarousellPostGeneratorPage(){
           }else{
             next=next.filter(item=>item!==url);
           }
-          const comparison=images.find(item=>appContext.isErrorComparisonImageSource?.(item));
+          const comparison=images.find(item=>appContext.isErrorComparisonImageSource?.(item, selectedCard));
           if(comparison && !next.includes(comparison) && next.length<CAROUSELL_PHOTO_LIMIT) next.push(comparison);
           manualPhotoUrls=next;
           renderPhotoPicker();

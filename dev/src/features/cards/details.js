@@ -519,14 +519,14 @@ async function downloadSingleCardImagesZip(card, progressCallback, {includeInven
           return original === images[i] || watermarked === displayed || original === displayed || watermarked === images[i];
         });
         const skipLogo = logoOnlyDownload && (
-          appContext.shouldSkipLogoOnlyDownload?.(images[i], displayed, variant)
-          || appContext.isErrorComparisonImageSource?.(images[i])
-          || appContext.isErrorComparisonImageSource?.(displayed)
+          appContext.shouldSkipLogoOnlyDownload?.(images[i], displayed, variant, card)
+          || appContext.isErrorComparisonImageSource?.(images[i], card)
+          || appContext.isErrorComparisonImageSource?.(displayed, card)
         );
         const blob = logoOnlyDownload
           ? (skipLogo
             ? await appContext.imageSourceToBlob(images[i])
-            : await appContext.renderLogoOnlyDownloadBlob(images[i]))
+            : await appContext.renderLogoOnlyDownloadBlob(images[i], undefined, undefined, undefined, card))
           : soldWatermark
             ? await appContext.renderSoldDownloadBlob(images[i], card)
             : await appContext.imageSourceToBlob(images[i]);

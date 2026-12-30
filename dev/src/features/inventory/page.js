@@ -1,5 +1,5 @@
 import { createInventoryPagination, fullRowPageSize } from './pagination.js?v=2026-11-30-v02';
-import { registerInventoryShell } from './page-shell.js?v=2026-12-28-v02';
+import { registerInventoryShell } from './page-shell.js?v=2026-12-30-v06';
 /** 2026-09-29-v09: inventory interaction controller. */
 export function register(appContext){
   registerInventoryShell(appContext);
@@ -8,21 +8,26 @@ export function register(appContext){
     return ["all","new","graded","raw","sealed","collectible","championship","ebay","vintage","trending"].includes(value) ? value : "all";
   }
 
-  async function loadFacebookListingIds(){
-    const ids=new Set();
+  async function loadOwnerListingLinkIds(){
+    const ids={facebook:new Set(),carousellMy:new Set(),carousellSg:new Set()};
     if(!appContext.isOwnerMode()) return ids;
     if(!appContext.ownerPrivateSupported) throw new Error("Owner listing metadata is unavailable.");
     const pageSize=500;
     for(let offset=0;appContext.isOwnerMode();offset+=pageSize){
       const {data,error}=await appContext.supabaseClient.from("card_owner_private")
         .select("card_id,notes")
-        .like("notes","%Facebook listing URL: https://%")
+        .or("notes.like.%Facebook listing URL: https://%,notes.like.%Carousell MY listing URL: https://%,notes.like.%Carousell SG listing URL: https://%")
         .order("card_id")
         .range(offset,offset+pageSize-1);
       if(error) throw error;
-      if(!appContext.isOwnerMode()) return new Set();
+      if(!appContext.isOwnerMode()) return {facebook:new Set(),carousellMy:new Set(),carousellSg:new Set()};
       for(const row of data){
-        if(appContext.splitFacebookListingNote(row.notes).url) ids.add(String(row.card_id));
+        const split=appContext.splitOwnerPrivateListingNotes
+          ? appContext.splitOwnerPrivateListingNotes(row.notes)
+          : {facebookListingUrl:appContext.splitFacebookListingNote(row.notes).url,carousellMyListingUrl:"",carousellSgListingUrl:""};
+        if(split.facebookListingUrl) ids.facebook.add(String(row.card_id));
+        if(split.carousellMyListingUrl) ids.carousellMy.add(String(row.card_id));
+        if(split.carousellSgListingUrl) ids.carousellSg.add(String(row.card_id));
       }
       if(data.length<pageSize) break;
     }
@@ -54,9 +59,9 @@ function renderInventoryPage(scope = "inventory"){
     const scopeMeta = appContext.listingScopeMeta(appContext.listingAvailabilityScope);
     const requestedQuick=appContext.safeUrlFilterText(listingParams.get("quick"),24);
     appContext.activeQuickFilter=normalizeInventoryQuickFilter(requestedQuick);
-    let facebookListingIds;
-    let facebookFilterRequest;
-    let facebookFilterFailed=false;
+    let ownerListingLinkIds;
+    let ownerListingFilterRequest;
+    let ownerListingFilterFailed=false;
     let drawnListingCount=0;
     appContext.view.innerHTML=appContext.inventoryPageHTML(scopeMeta,appContext.listingAvailabilityScope);
 
@@ -517,24 +522,57 @@ function renderInventoryPage(scope = "inventory"){
     },{signal:inventorySignal});
 
     const facebookLinkInputs=["filterFacebookLinkWith","filterFacebookLinkWithout"].map(id=>appContext.$(id)).filter(Boolean);
+    const carousellMyLinkInputs=["filterCarousellMyLinkWith","filterCarousellMyLinkWithout"].map(id=>appContext.$(id)).filter(Boolean);
+    const carousellSgLinkInputs=["filterCarousellSgLinkWith","filterCarousellSgLinkWithout"].map(id=>appContext.$(id)).filter(Boolean);
+    function checkedListingFilter(inputs){
+      return appContext.isOwnerMode() ? inputs.find(input=>input.checked)?.value || "" : "";
+    }
     function facebookLinkFilter(){
-      return appContext.isOwnerMode() ? facebookLinkInputs.find(input=>input.checked)?.value || "" : "";
+      return checkedListingFilter(facebookLinkInputs);
+    }
+    function carousellMyLinkFilter(){
+      return checkedListingFilter(carousellMyLinkInputs);
+    }
+    function carousellSgLinkFilter(){
+      return checkedListingFilter(carousellSgLinkInputs);
+    }
+    function ownerListingLinkFilterActive(){
+      return Boolean(facebookLinkFilter() || carousellMyLinkFilter() || carousellSgLinkFilter());
     }
 
+    function clearListingLinkFilter(inputs){
+      inputs.forEach(input=>{ input.checked=false; });
+    }
     function clearFacebookLinkFilter(){
-      facebookLinkInputs.forEach(input=>{ input.checked=false; });
+      clearListingLinkFilter(facebookLinkInputs);
+    }
+    function clearCarousellMyLinkFilter(){
+      clearListingLinkFilter(carousellMyLinkInputs);
+    }
+    function clearCarousellSgLinkFilter(){
+      clearListingLinkFilter(carousellSgLinkInputs);
+    }
+    function clearOwnerListingLinkFilters(){
+      clearFacebookLinkFilter();
+      clearCarousellMyLinkFilter();
+      clearCarousellSgLinkFilter();
     }
 
-    facebookLinkInputs.forEach(input=>{
-      input.addEventListener("change",()=>{
-        if(input.checked){
-          clearFacebookLinkFilter();
-          input.checked=true;
-        }
-        facebookFilterFailed=false;
-        draw();
-      },{signal:inventorySignal});
-    });
+    function wireListingLinkFilter(inputs, clearGroup){
+      inputs.forEach(input=>{
+        input.addEventListener("change",()=>{
+          if(input.checked){
+            clearGroup();
+            input.checked=true;
+          }
+          ownerListingFilterFailed=false;
+          draw();
+        },{signal:inventorySignal});
+      });
+    }
+    wireListingLinkFilter(facebookLinkInputs, clearFacebookLinkFilter);
+    wireListingLinkFilter(carousellMyLinkInputs, clearCarousellMyLinkFilter);
+    wireListingLinkFilter(carousellSgLinkInputs, clearCarousellSgLinkFilter);
 
     const perPageSelect=appContext.$("listingPerPageSelect");
     if(perPageSelect) perPageSelect.value=String(appContext.listingPerPage);
@@ -548,7 +586,7 @@ function renderInventoryPage(scope = "inventory"){
 
       if(appContext.safePriceFilterValue(appContext.$("filterPriceMin")?.value) || appContext.safePriceFilterValue(appContext.$("filterPriceMax")?.value)) count++;
       if(appContext.activeQuickFilter && appContext.activeQuickFilter!=="all") count++;
-      if(facebookLinkFilter()) count++;
+      if(ownerListingLinkFilterActive()) count++;
 
       Object.values(appContext.pillFilterState).forEach(set=>{ count+=set.size; });
       return count;
@@ -797,34 +835,42 @@ function renderInventoryPage(scope = "inventory"){
       if(grid) grid.setAttribute("aria-busy","false");
 
       const filterFacebook=facebookLinkFilter();
-      if(filterFacebook && !facebookListingIds){
+      const filterCarousellMy=carousellMyLinkFilter();
+      const filterCarousellSg=carousellSgLinkFilter();
+      if((filterFacebook || filterCarousellMy || filterCarousellSg) && !ownerListingLinkIds){
         ["listingPaginationTop","listingPaginationBottom","inventoryResultLabel"].forEach(id=>{
           const element=appContext.$(id);
           if(element) element.hidden=true;
         });
         const count=appContext.$("inventoryResultCount");
-        if(count) count.textContent=facebookFilterFailed ? "" : "Loading listings…";
+        if(count) count.textContent=ownerListingFilterFailed ? "" : "Loading listings…";
         grid.className="";
-        grid.setAttribute("aria-busy",String(!facebookFilterFailed));
-        grid.innerHTML=facebookFilterFailed
-          ? '<div class="empty-state inventory-no-results" role="status">Could not load Facebook listings. Toggle the filter to retry.</div>'
-          : '<div class="empty-state inventory-no-results" role="status">Loading Facebook listings…</div>';
-        if(!facebookFilterRequest && !facebookFilterFailed){
-          facebookFilterRequest=loadFacebookListingIds().then(ids=>{
-            facebookListingIds=ids;
+        grid.setAttribute("aria-busy",String(!ownerListingFilterFailed));
+        grid.innerHTML=ownerListingFilterFailed
+          ? '<div class="empty-state inventory-no-results" role="status">Could not load listing links. Toggle the filter to retry.</div>'
+          : '<div class="empty-state inventory-no-results" role="status">Loading listing links…</div>';
+        if(!ownerListingFilterRequest && !ownerListingFilterFailed){
+          ownerListingFilterRequest=loadOwnerListingLinkIds().then(ids=>{
+            ownerListingLinkIds=ids;
           }).catch(()=>{
-            facebookFilterFailed=true;
+            ownerListingFilterFailed=true;
           }).finally(()=>{
-            facebookFilterRequest=null;
-            if(!inventorySignal.aborted && facebookLinkFilter()) draw();
+            ownerListingFilterRequest=null;
+            if(!inventorySignal.aborted && ownerListingLinkFilterActive()) draw();
           });
         }
         return;
       }
 
       const matched=appContext.getFiltered();
-      const list=filterFacebook
-        ? matched.filter(card=>facebookListingIds.has(String(card.id))===(filterFacebook==="with"))
+      const list=(filterFacebook || filterCarousellMy || filterCarousellSg)
+        ? matched.filter(card=>{
+          const id=String(card.id);
+          if(filterFacebook && ownerListingLinkIds.facebook.has(id)!==(filterFacebook==="with")) return false;
+          if(filterCarousellMy && ownerListingLinkIds.carousellMy.has(id)!==(filterCarousellMy==="with")) return false;
+          if(filterCarousellSg && ownerListingLinkIds.carousellSg.has(id)!==(filterCarousellSg==="with")) return false;
+          return true;
+        })
         : matched;
       drawnListingCount=list.length;
       appContext.captureFilteredResultsBrowseContext(list);
@@ -936,7 +982,7 @@ function renderInventoryPage(scope = "inventory"){
     }
 
     function collectionHasActiveFiltersForRearrange(){
-      if(facebookLinkFilter()) return true;
+      if(ownerListingLinkFilterActive()) return true;
       if(String(appContext.$("search")?.value||"").trim()) return true;
       if(appContext.activeQuickFilter && appContext.activeQuickFilter!=="all") return true;
       if(["filterGame","filterGrade","filterLanguage","filterEra","filterAvailability","filterSeries","filterPriceMin","filterPriceMax"]
@@ -1635,6 +1681,8 @@ function renderInventoryPage(scope = "inventory"){
         sort:appContext.$("sortBy")?.value||"",
         quick:appContext.activeQuickFilter||"all",
         facebook:facebookLinkFilter(),
+        carousellMy:carousellMyLinkFilter(),
+        carousellSg:carousellSgLinkFilter(),
         pills:pillState
       });
     }
@@ -1738,7 +1786,7 @@ function renderInventoryPage(scope = "inventory"){
     appContext.consumeHomeViewAllScrollTarget();
 
     function clearAllInventoryFilters(){
-      clearFacebookLinkFilter();
+      clearOwnerListingLinkFilters();
       appContext.$("search").value="";
       if(appContext.$("mobileInventorySearch")) appContext.$("mobileInventorySearch").value="";
       if(appContext.$("mobileInventorySearchClear")) appContext.$("mobileInventorySearchClear").hidden=true;
@@ -1907,6 +1955,10 @@ function renderInventoryPage(scope = "inventory"){
       addControl("filterSeries","Series",appContext.$("filterSeries")?.value,"All Series");
       const facebookStatus=facebookLinkFilter();
       if(facebookStatus) selections.push({kind:"facebook",label:"Facebook link",value:facebookStatus==="with" ? "With link" : "Without link"});
+      const carousellMyStatus=carousellMyLinkFilter();
+      if(carousellMyStatus) selections.push({kind:"carousellMy",label:"Carousell MY link",value:carousellMyStatus==="with" ? "With link" : "Without link"});
+      const carousellSgStatus=carousellSgLinkFilter();
+      if(carousellSgStatus) selections.push({kind:"carousellSg",label:"Carousell SG link",value:carousellSgStatus==="with" ? "With link" : "Without link"});
 
       const pmin=appContext.safePriceFilterValue(appContext.$("filterPriceMin")?.value);
       const pmax=appContext.safePriceFilterValue(appContext.$("filterPriceMax")?.value);
@@ -1954,6 +2006,10 @@ function renderInventoryPage(scope = "inventory"){
             appContext.syncQuickFilterUI();
           }else if(item.kind==="facebook"){
             clearFacebookLinkFilter();
+          }else if(item.kind==="carousellMy"){
+            clearCarousellMyLinkFilter();
+          }else if(item.kind==="carousellSg"){
+            clearCarousellSgLinkFilter();
           }else if(item.kind==="price"){
             if(appContext.$("filterPriceMin")) appContext.$("filterPriceMin").value="";
             if(appContext.$("filterPriceMax")) appContext.$("filterPriceMax").value="";

@@ -223,7 +223,7 @@ async function removeLegacyAppRefreshCaches(){
         const keys=await caches.keys();
         await Promise.all(keys.filter(key=>{
           if(key.startsWith("collect-tcg-insights-")) return false;
-          if(key==="collect-tcg-dev-pwa-2026-12-30-v05") return false;
+          if(key==="collect-tcg-dev-pwa-2026-12-30-v06") return false;
           return true;
         }).map(key=>caches.delete(key)));
       }
