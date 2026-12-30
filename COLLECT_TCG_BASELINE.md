@@ -12,6 +12,18 @@
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
 
+## Development 2026-12-30-v07 · Rarity field + Carousell rarity detection
+
+Replaces 2026-12-30-v06 for this Development release. The owner add/edit form now has an optional Rarity input with suggestions L, SEC, SR, R, UC, C, SP, P, TR and Promo. The field loads the stored value, including the legacy `Common` value, and saves the trimmed owner entry. A blank entry is stored as null. `collectFields` no longer hard-codes `Common`. `dbToCard` keeps a blank stored rarity as `""`, and `cardToDb` no longer rewrites a blank rarity to `Common`. Existing cards are not bulk-rewritten. Public card details do not print rarity, so a blank value does not render as `undefined`. Tile border colour still falls back to the common colour when rarity is blank.
+
+Carousell `carousellRarity` uses an owner-set stored rarity when it is non-empty and not `Common` (case-insensitive), clipped to 30 characters. Otherwise it derives rarity from whole tokens in the card name: SEC, SR, SP, TR, UC, L or LEADER, R, C, PROMO or standalone P. Hyper Battle codes such as `C399`, `S96` and `C-T1` are ignored because they are not standalone name tokens. An OPCG card code starting with `P-` plus a digit, or the same pattern in the name, maps to Promo. Derived promo uses the label `Promo`. When several tokens match, priority is SEC > SP > SR > L > TR > Promo > R > UC > C. If nothing matches, the Carousell rarity is blank and the SG preview omits that segment without a double separator. The MY title is unchanged because it does not include rarity.
+
+Cache-busting uses `2026-12-30-v07` for the changed module imports, HTML entry, foundation CSS and generated card asset references, and the service worker cache is `collect-tcg-dev-pwa-2026-12-30-v07`.
+
+SQL: Not required. Production is unchanged.
+
+This note is the engineering record for the open review PR. Release packaging and Pages deployment wait for merge. Local `npm run validate` passed 151 Node tests, CSS checks and release contracts. `node --check` passed for the changed JS files. Native Safari and a live owner session were not tested. SQL: Not required.
+
 ## Development 2026-12-30-v06 · private Carousell links + Error comparison auto-pick
 
 Replaces 2026-12-30-v05 for this Development release. Owners can store private Carousell MY and Carousell SG listing URLs beside the existing Facebook listing URL. The three values live as marker lines in `public.card_owner_private.notes`: `Facebook listing URL: https://...`, `Carousell MY listing URL: https://...` and `Carousell SG listing URL: https://...`. `splitOwnerPrivateListingNotes` and `ownerNotesWithListingUrls` parse those lines out of the free-text notes and re-append them in that order on save. Clearing one field removes only that marker. Price-negotiability text in the notes is preserved. Legacy notes that contain only the Facebook line still load. MY URLs must be `https://` on `carousell.com.my` or `www.carousell.com.my`. SG URLs must be `https://` on `carousell.sg` or `www.carousell.sg`. The editor shows the two new fields only when owner-private storage is available. Inventory owner filters add With/Without Carousell MY link and With/Without Carousell SG link, loaded lazily from the same owner-only table. Public catalogue columns, SEO pages, sitemap and JSON-LD do not read these marker lines. No SQL migration is required.

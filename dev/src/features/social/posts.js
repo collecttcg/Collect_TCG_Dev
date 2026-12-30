@@ -1,6 +1,6 @@
 /** 2026-09-29-v10: Post Generator coordinator. */
 import { registerGiveawayPosts } from './posts-giveaway.js?v=2026-12-22-v01';
-import { registerMarketplacePosts } from './posts-marketplace.js?v=2026-12-30-v06';
+import { registerMarketplacePosts } from './posts-marketplace.js?v=2026-12-30-v07';
 import { registerCardListPosts } from './posts-card-list.js?v=2026-12-28-v02';
 import { registerFacebookEbayPosts } from './posts-facebook-ebay.js?v=2026-11-30-v01';
 export function register(appContext){

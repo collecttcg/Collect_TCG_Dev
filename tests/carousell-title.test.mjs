@@ -623,7 +623,9 @@ test('Carousell lot Character, Set, Card Number and MY title keep the count and 
   const lot36=a.carousellListingFields({...LIVE_LOT_BASE, name:'LOT OF 36', series:'Grand Line Compilation 1', card_code:'C399 S96', year:'2001'});
   assert.equal(lot36.character,'Hyper Battle Lot 36 Cards');
   assert.equal(lot36.title,'ONE PIECE CARDDASS HYPER BATTLE Grand Line Compilation 1 2001 36 CARD LOT C399 S96');
-  assert.equal(lot36.sgTitle,'Hyper Battle Lot 36 Cards · C399 S96 · Common · Grand Line Compilation 1');
+  assert.equal(lot36.rarity,'');
+  assert.equal(lot36.sgTitle,'Hyper Battle Lot 36 Cards · C399 S96 · Grand Line Compilation 1');
+  assert.doesNotMatch(lot36.sgTitle,/ ·  · /);
 
   const lot8=a.carousellListingFields({...LIVE_LOT_BASE, name:'LOT 8', series:'2nd Stage', card_code:'C44, S09, ETC', year:'2000'});
   assert.equal(lot8.character,'Hyper Battle Lot 8 Cards');
@@ -643,13 +645,14 @@ test('Carousell SG per-field outputs stay within limits and compose the SG title
   const fields=a.carousellListingFields(graded);
   assert.equal(fields.character,'NAMI');
   assert.equal(fields.cardNumber,'ST01-007');
-  assert.equal(fields.rarity,'Common');
+  assert.equal(fields.rarity,'');
   assert.equal(fields.set,'ST01 PB Storage Box');
   assert.equal(fields.year,'2024');
   assert.equal(fields.grade,'PSA 10');
   assert.equal(fields.cert,'156757773');
   assert.equal(fields.slab,true);
-  assert.equal(fields.sgTitle,'PSA 10 · NAMI · ST01-007 · Common · ST01 PB Storage Box');
+  assert.equal(fields.sgTitle,'PSA 10 · NAMI · ST01-007 · ST01 PB Storage Box');
+  assert.doesNotMatch(fields.sgTitle,/ ·  · /);
   assert.ok(fields.character.length<=40);
   assert.ok(fields.set.length<=40);
   assert.ok(fields.cardNumber.length<=20);
@@ -679,7 +682,8 @@ test('Carousell SG per-field outputs stay within limits and compose the SG title
   assert.equal(rawFields.grade,'');
   assert.equal(rawFields.cert,'');
   assert.equal(rawFields.slab,false);
-  assert.equal(rawFields.sgTitle,'ERROR 1st Stage LUFFY PISTOL · C02 · Common · Carddass Hyper Battle');
+  assert.equal(rawFields.rarity,'');
+  assert.equal(rawFields.sgTitle,'ERROR 1st Stage LUFFY PISTOL · C02 · Carddass Hyper Battle');
   assert.doesNotMatch(rawFields.character,/\bC02\b/);
 
   const longSet=a.carousellSetOthers({
@@ -713,6 +717,35 @@ test('Carousell SG per-field outputs stay within limits and compose the SG title
   assert.doesNotMatch(a.carousellListingTitle(privateCertCard),/156757773/);
   assert.doesNotMatch(a.carousellSgTitlePreview(a.carousellListingFields(privateCertCard)),/156757773/);
 
+  const rarityFixtures=[
+    {name:'ADMIRALS KUZAN SAKAZUKI BORSALINO SR ALT ART JP 3 LOT', game:'One Piece Card Game', series:'Prb-01', card_code:'', rarity:'Common', expected:'SR'},
+    {name:'BOA HANCOCK SR ALT ART PEACH MOMOKO JP', game:'One Piece Card Game', series:'Storage Box Set', card_code:'ST17-004', rarity:'Common', expected:'SR'},
+    {name:'BOA HANCOCK SP', game:'One Piece Card Game', series:'Op09', card_code:'OP07-051', rarity:'Common', expected:'SP'},
+    {name:'BUGGY WANTED POSTER SP', game:'One Piece Card Game', series:'Op09', card_code:'OP09-051', rarity:'Common', expected:'SP'},
+    {name:'ASSORTED PORTOGAS D ACE PROMO', game:'One Piece Card Game', series:'', card_code:'P-028', rarity:'Common', expected:'Promo'},
+    {name:'CS 23 WINNER KILLER PROMO', game:'One Piece Card Game', series:'Championship', card_code:'OP01-039', rarity:'Common', expected:'Promo'},
+    {name:'BOA HANCOCK PSA 10', game:'One Piece Card Game', series:'Pb Storage Box', card_code:'ST17-004', rarity:'Common', format:'Graded', grading:[{company:'PSA',grade:'10'}], expected:''},
+    {name:'LOT OF 36', game:'One Piece Hyper Battle', series:'Grand Line Compilation 1', card_code:'C399 S96', rarity:'Common', expected:''},
+    {name:'LOT 8', game:'One Piece Hyper Battle', series:'2nd Stage', card_code:'C44, S09, ETC', rarity:'Common', expected:''},
+    {name:'BOA HANCOCK PSA 10', game:'One Piece Card Game', series:'Pb Storage Box', card_code:'ST17-004', rarity:'SEC', expected:'SEC'},
+    {name:'PLAIN NAMI', game:'One Piece Card Game', series:'OP01', card_code:'OP01-016', rarity:'Common', expected:''}
+  ];
+  for(const fixture of rarityFixtures){
+    const card={format:'Raw', grading:[], year:'2024', era:'Modern', language:'JP', ...fixture};
+    const rarity=a.carousellRarity(card);
+    assert.equal(rarity, fixture.expected, fixture.name);
+    const preview=a.carousellSgTitlePreview(a.carousellListingFields(card));
+    if(fixture.expected) assert.match(preview, new RegExp(`(?:^| · )${fixture.expected}(?: · |$)`));
+    else assert.doesNotMatch(preview, /(?:^| · )(?:Common|SR|SP|Promo)(?: · |$)/);
+    assert.doesNotMatch(preview, / ·  · /);
+    assert.doesNotMatch(a.carousellListingTitle(card), /\bCommon\b/);
+  }
+  assert.equal(a.carousellRarity({name:'MONKEY D LUFFY LEADER', card_code:'OP01-001', rarity:'Common'}), 'L');
+  assert.equal(a.carousellRarity({name:'NAMI C', card_code:'C399', rarity:''}), 'C');
+  assert.equal(a.carousellRarity({name:'HYPER BATTLE LOT', card_code:'C399 S96', rarity:'Common'}), '');
+  assert.equal(a.carousellRarity({name:'ACE P-028', card_code:'', rarity:'Common'}), 'Promo');
+  assert.equal(a.carousellRarity({name:'ACE', card_code:'P-028', rarity:'Common'}), 'Promo');
+
   const giveawayFields=a.carousellGiveawayListingFields({card_name:'PSA 10 NAMI PRIZE',title:'Giveaway #12'});
   assert.match(giveawayFields.character,/NAMI/);
   assert.equal(giveawayFields.cardNumber,'');
@@ -727,4 +760,5 @@ test('Carousell SG per-field outputs stay within limits and compose the SG title
   assert.match(details,/appContext\.isOwnerMode\(\) && cert/);
   assert.doesNotMatch(pricing,/grading_private/);
   assert.doesNotMatch(seo,/grading_private/);
+  assert.doesNotMatch(details,/card\.rarity/);
 });

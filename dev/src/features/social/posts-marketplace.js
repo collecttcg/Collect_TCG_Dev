@@ -632,9 +632,41 @@ function carousellCardNumberFromText(value){
     return clipListingText(value, CAROUSELL_CARD_NUMBER_LIMIT);
   }
 
+function carousellNameHasWholeToken(name, token){
+    const escaped = String(token || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if(!escaped) return false;
+    return new RegExp(`(?:^|[^A-Za-z0-9])${escaped}(?:$|[^A-Za-z0-9])`, "i").test(String(name || ""));
+  }
+
+// Derived Carousell rarity uses one Promo label for PROMO, standalone P, and OPCG codes such as P-028.
+// Priority when several tokens match: SEC > SP > SR > L > TR > Promo > R > UC > C.
+function carousellDerivedRarity(card){
+    const name = String(card?.name || "");
+    const code = String(card?.card_code || "").trim();
+    const rules = [
+      {label:"SEC", tokens:["SEC"]},
+      {label:"SP", tokens:["SP"]},
+      {label:"SR", tokens:["SR"]},
+      {label:"L", tokens:["L","LEADER"]},
+      {label:"TR", tokens:["TR"]},
+      {label:"Promo", tokens:["PROMO","P"], code:/^P-\d/i, nameCode:/\bP-\d/i},
+      {label:"R", tokens:["R"]},
+      {label:"UC", tokens:["UC"]},
+      {label:"C", tokens:["C"]}
+    ];
+    for(const rule of rules){
+      if(rule.tokens.some(token => carousellNameHasWholeToken(name, token))) return rule.label;
+      if(rule.nameCode && rule.nameCode.test(name)) return rule.label;
+      if(rule.code && rule.code.test(code)) return rule.label;
+    }
+    return "";
+  }
+
 function carousellRarity(card){
     if(!card || carousellIsCollectible(card)) return "";
-    return clipListingText(card.rarity, CAROUSELL_RARITY_LIMIT);
+    const stored = String(card.rarity || "").trim();
+    if(stored && stored.toLowerCase() !== "common") return clipListingText(stored, CAROUSELL_RARITY_LIMIT);
+    return clipListingText(carousellDerivedRarity(card), CAROUSELL_RARITY_LIMIT);
   }
 
 function carousellRarityFromText(value){
