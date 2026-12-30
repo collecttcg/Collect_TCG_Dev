@@ -1,0 +1,13 @@
+Version: 2026-12-30-v07
+Previous version: 2026-12-30-v06
+Source commit: 7196bb844cbc7c0b389642e6ad2254800d2bb5d2
+Purpose: Add an owner Rarity field and detect Carousell rarity from stored values or card-name tokens instead of defaulting to Common.
+Full ZIP: Collect-TCG-Dev-2026-12-30-v07-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-12-30-v06-to-2026-12-30-v07-patch.zip
+Changed files: Owner rarity field, catalogue rarity mapping, Carousell rarity detection, cache-busting JS/CSS imports, sw.js cache key, generated card page asset refs, release workflow, tests and baseline.
+SQL required: No.
+Validation: npm run validate, Carousell rarity Node tests, catalogue blank-rarity checks, full and patch ZIP integrity.
+Validation limitations: Live owner session, native Safari, and Production were not exercised.
+
+81c9601bdc2745c2dfa349a5ec06ce3ec49081e01cf1cb3df3205a2550c0c8f9  release/Collect-TCG-Dev-2026-12-30-v07-full.zip
+7f0a975207af4b51af3613c0bea9ba60d00be48c78f1d9eeece0e4c448a06028  release/Collect-TCG-Dev-2026-12-30-v06-to-2026-12-30-v07-patch.zip
