@@ -1,0 +1,13 @@
+Version: 2026-12-30-v06
+Previous version: 2026-12-30-v05
+Source commit: fd20a9e20cc8f1041b869c5cd159aaf57f3a216e
+Purpose: Add owner-only Carousell MY and SG listing URL fields and keep the 1st Stage Error comparison photo in Carousell auto-pick.
+Full ZIP: Collect-TCG-Dev-2026-12-30-v06-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-12-30-v05-to-2026-12-30-v06-patch.zip
+Changed files: Owner private listing URL fields and inventory filters, Carousell comparison-photo detection, cache-busting JS/CSS imports, sw.js cache key, generated card page asset refs, release workflow, tests and baseline.
+SQL required: No.
+Validation: npm run validate, private listing URL Node tests, Carousell Error comparison auto-pick tests, full and patch ZIP integrity.
+Validation limitations: Live owner session, native Safari, and Production were not exercised.
+
+e698fa1da795a0a239da165aabba8d49eb7167a438ecd3fcbc4dbe77e2600eee  release/Collect-TCG-Dev-2026-12-30-v06-full.zip
+43efd3807e2e3a6d9c7e4e7277edf6e267344b56fa5920223554234c5232995e  release/Collect-TCG-Dev-2026-12-30-v05-to-2026-12-30-v06-patch.zip
