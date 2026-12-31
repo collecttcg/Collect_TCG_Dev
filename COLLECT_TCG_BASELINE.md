@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `0cdb087cc4be38b6d145e08d075f60e5e91a579e`.
-- Production latest non-baseline commit: `342dc051cd3e3c2bb6e69b6ea8f1715d51988d70`.
+- Development latest non-baseline commit: `88be2aca7336d779ac3b239dba1e3aceaf4cb9b8`.
+- Production latest non-baseline commit: `459eaba140fc88eb8c2f5bf23d379eed388a7139`.
 - Production rollback ref: `ac7e162fe564ca368698d6d7daf35ca0e5958d08`.
 - Latest local release manifest: [`2026-12-30-v07`](release-manifests/2026-12-30-v07.txt) from `7196bb844cbc7c0b389642e6ad2254800d2bb5d2`.
-- Latest local change: `0cdb087cc4be38b6d145e08d075f60e5e91a579e` · chore: refresh Development SEO card pages [skip ci].
+- Latest local change: `88be2aca7336d779ac3b239dba1e3aceaf4cb9b8` · chore: refresh Development SEO card pages [skip ci].
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
