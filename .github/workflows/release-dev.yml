@@ -1,5 +1,5 @@
 name: Development Release
-# 2027-01-02-v01 — Second private Facebook listing URL; regression assertions refreshed.
+# 2027-01-02-v01 — Second private Facebook listing URL; regression tests and both Dev shell cache references corrected.
 on:
   workflow_dispatch:
   push:
