@@ -67,7 +67,8 @@ test('private listing notes round-trip two Facebook URLs and both Carousell URLs
     carousellSgListingUrl:carousellSg
   });
   assert.equal(clearedMy.includes('Carousell MY listing URL:'),false);
-  assert.match(clearedMy,/Facebook listing URL:/);\n  assert.match(clearedMy,/Facebook listing URL 2:/);
+  assert.match(clearedMy,/Facebook listing URL:/);
+  assert.match(clearedMy,/Facebook listing URL 2:/);
   assert.match(clearedMy,/Carousell SG listing URL:/);
   assert.match(clearedMy,/Price terms: Non-negotiable/);
   assert.match(clearedMy,/Internal stock note/);
