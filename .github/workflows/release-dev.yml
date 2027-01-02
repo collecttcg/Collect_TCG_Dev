@@ -1,5 +1,5 @@
 name: Development Release
-# 2026-12-30-v07 — Rarity field and Carousell rarity detection.
+# 2027-01-02-v01 — Second private Facebook listing URL.
 on:
   workflow_dispatch:
   push:
@@ -61,9 +61,9 @@ jobs:
           grep -q '/dev/collections/one-piece-carddass-hyper-battle/' dev/sitemap.xml
       - name: Create and verify packages
         env:
-          RELEASE_VERSION: 2026-12-30-v07
-          PREVIOUS_VERSION: 2026-12-30-v06
-          PREVIOUS_COMMIT: 62003982c29ad8aac92a62a1c008e3c197a85d4b
+          RELEASE_VERSION: 2027-01-02-v01
+          PREVIOUS_VERSION: 2026-12-30-v07
+          PREVIOUS_COMMIT: 7196bb844cbc7c0b389642e6ad2254800d2bb5d2
         run: |
           set -euo pipefail
           rm -rf .release-patch release
@@ -80,28 +80,28 @@ jobs:
       - name: Upload packages
         uses: actions/upload-artifact@v4
         with:
-          name: Collect-TCG-Dev-2026-12-30-v07-packages
+          name: Collect-TCG-Dev-2027-01-02-v01-packages
           path: |
-            release/Collect-TCG-Dev-2026-12-30-v07-full.zip
-            release/Collect-TCG-Dev-2026-12-30-v06-to-2026-12-30-v07-patch.zip
+            release/Collect-TCG-Dev-2027-01-02-v01-full.zip
+            release/Collect-TCG-Dev-2026-12-30-v06-to-2027-01-02-v01-patch.zip
             release/checksums.txt
           if-no-files-found: error
           retention-days: 30
       - name: Record immutable release manifest
         run: |
           set -euo pipefail
-          MANIFEST='release-manifests/2026-12-30-v07.txt'
+          MANIFEST='release-manifests/2027-01-02-v01.txt'
           test ! -e "$MANIFEST"
           {
-            echo 'Version: 2026-12-30-v07'
+            echo 'Version: 2027-01-02-v01'
             echo 'Previous version: 2026-12-30-v06'
             echo "Source commit: $(git rev-parse HEAD)"
-            echo 'Purpose: Add an owner Rarity field and detect Carousell rarity from stored values or card-name tokens instead of defaulting to Common.'
-            echo 'Full ZIP: Collect-TCG-Dev-2026-12-30-v07-full.zip'
-            echo 'Patch ZIP: Collect-TCG-Dev-2026-12-30-v06-to-2026-12-30-v07-patch.zip'
-            echo 'Changed files: Owner rarity field, catalogue rarity mapping, Carousell rarity detection, cache-busting JS/CSS imports, sw.js cache key, generated card page asset refs, release workflow, tests and baseline.'
+            echo 'Purpose: Add a second owner-private Facebook listing URL field, preserve the first URL, and include either Facebook URL in the Owner inventory link filter.'
+            echo 'Full ZIP: Collect-TCG-Dev-2027-01-02-v01-full.zip'
+            echo 'Patch ZIP: Collect-TCG-Dev-2026-12-30-v06-to-2027-01-02-v01-patch.zip'
+            echo 'Changed files: Owner listing form/parser/editor, Owner inventory link filter, private listing regression tests, validation script, cache-busting imports and service worker key, release workflow and baseline.'
             echo 'SQL required: No.'
-            echo 'Validation: npm run validate, Carousell rarity Node tests, catalogue blank-rarity checks, full and patch ZIP integrity.'
+            echo 'Validation: npm run validate, private Facebook/Carousell listing URL tests, repository/CSS/release contracts, full and patch ZIP integrity.'
             echo 'Validation limitations: Live owner session, native Safari, and Production were not exercised.'
             echo
             cat release/checksums.txt
@@ -109,6 +109,6 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add "$MANIFEST"
-          git commit -m 'Development 2026-12-30-v07: record package validation'
+          git commit -m 'Development 2027-01-02-v01: record package validation'
           git pull --rebase origin main
           git push
