@@ -1,0 +1,13 @@
+Version: 2027-01-02-v01
+Previous version: 2026-12-30-v07
+Source commit: bd914032ca6235006b5879d032ac911757fe6d43
+Purpose: Add a second owner-private Facebook listing URL field, preserve the first URL, and include either Facebook URL in the Owner inventory link filter.
+Full ZIP: Collect-TCG-Dev-2027-01-02-v01-full.zip
+Patch ZIP: Collect-TCG-Dev-2026-12-30-v07-to-2027-01-02-v01-patch.zip
+Changed files: Owner listing form/parser/editor, Owner inventory link filter, private listing regression tests, validation script, cache-busting imports and service worker key, release workflow and baseline.
+SQL required: No.
+Validation: npm run validate, private Facebook/Carousell listing URL tests, repository/CSS/release contracts, full and patch ZIP integrity.
+Validation limitations: Live owner session, native Safari, and Production were not exercised.
+
+321b563f37cf4f4d844404c36944ccae25fe834df6b1ee39d8f24829f1f315c5  release/Collect-TCG-Dev-2027-01-02-v01-full.zip
+c90ad134bf7a62679411482ee8b35098e064a670a777f9e010c8f8c85130e436  release/Collect-TCG-Dev-2026-12-30-v07-to-2027-01-02-v01-patch.zip
