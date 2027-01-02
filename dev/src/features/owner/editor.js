@@ -56,11 +56,16 @@ async function openEditModal(card){
     }
     const listingNotes=appContext.splitOwnerPrivateListingNotes
       ? appContext.splitOwnerPrivateListingNotes(privateMeta.notes)
-      : {notes:appContext.splitFacebookListingNote(privateMeta.notes).notes,facebookListingUrl:appContext.splitFacebookListingNote(privateMeta.notes).url,carousellMyListingUrl:"",carousellSgListingUrl:""};
+      : {notes:appContext.splitFacebookListingNote(privateMeta.notes).notes,facebookListingUrl:appContext.splitFacebookListingNote(privateMeta.notes).url,facebookListingUrl2:"",carousellMyListingUrl:"",carousellSgListingUrl:""};
     const facebookField=appContext.$("editFacebookListingUrl");
     if(facebookField){
       facebookField.value=listingNotes.facebookListingUrl;
       facebookField.disabled=Boolean(privateMeta.failed);
+    }
+    const facebookField2=appContext.$("editFacebookListingUrl2");
+    if(facebookField2){
+      facebookField2.value=listingNotes.facebookListingUrl2||"";
+      facebookField2.disabled=Boolean(privateMeta.failed);
     }
     const carousellMyField=appContext.$("editCarousellMyListingUrl");
     if(carousellMyField){
