@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `0afd65f31e2b1d1833a2a7a5649b1f079d8e1e8e`.
+- Development latest non-baseline commit: `6408dea904c3b0e89354fd543c43f47cfcd3c3d9`.
 - Production latest non-baseline commit: `74641501e3e23086fcf978ee8453185b2dfaca2b`.
 - Production rollback ref: `ac7e162fe564ca368698d6d7daf35ca0e5958d08`.
 - Latest local release manifest: [`2026-12-30-v07`](release-manifests/2026-12-30-v07.txt) from `7196bb844cbc7c0b389642e6ad2254800d2bb5d2`.
-- Latest local change: `0afd65f31e2b1d1833a2a7a5649b1f079d8e1e8e` · Test second private Facebook listing URL.
+- Latest local change: `6408dea904c3b0e89354fd543c43f47cfcd3c3d9` · Fix Development v01 patch naming.
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
