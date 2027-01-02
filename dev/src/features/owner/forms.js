@@ -391,6 +391,11 @@ function fieldsTemplate(p){
           <div class="hint">Visible only to owners editing this listing.</div>` : ""}
         </div>
         <div class="field">
+          ${appContext.ownerPrivateSupported ? `<label for="${p}FacebookListingUrl2">Facebook listing URL 2</label>
+          <input type="url" id="${p}FacebookListingUrl2" maxlength="2000" placeholder="https://www.facebook.com/…">
+          <div class="hint">Optional second Facebook listing link. Visible only to owners.</div>` : ""}
+        </div>
+        <div class="field">
           ${appContext.ownerPrivateSupported ? `<label for="${p}CarousellMyListingUrl">Carousell MY listing URL</label>
           <input type="url" id="${p}CarousellMyListingUrl" maxlength="2000" placeholder="https://www.carousell.com.my/…">
           <div class="hint">Visible only to owners editing this listing.</div>` : ""}
@@ -1830,6 +1835,7 @@ function populateFields(p, card){
 
 const ownerPrivateListingMarkers=[
     {key:"facebookListingUrl",label:"Facebook listing URL"},
+    {key:"facebookListingUrl2",label:"Facebook listing URL 2"},
     {key:"carousellMyListingUrl",label:"Carousell MY listing URL"},
     {key:"carousellSgListingUrl",label:"Carousell SG listing URL"}
   ];
@@ -1844,7 +1850,7 @@ function stripOwnerPrivateListingMarker(notes,label){
 
 function splitOwnerPrivateListingNotes(value){
     let notes=String(value||"");
-    const urls={facebookListingUrl:"",carousellMyListingUrl:"",carousellSgListingUrl:""};
+    const urls={facebookListingUrl:"",facebookListingUrl2:"",carousellMyListingUrl:"",carousellSgListingUrl:""};
     ownerPrivateListingMarkers.forEach(marker=>{
       const match=notes.match(ownerPrivateListingMarkerPattern(marker.label));
       if(match) urls[marker.key]=match[1].trim();
@@ -1900,11 +1906,13 @@ function validateCarousellSgListingUrl(value){
 function ownerNotesWithListingUrls(notes,urls={}){
     const split=splitOwnerPrivateListingNotes(notes);
     const facebook=validateFacebookListingUrl(urls.facebookListingUrl!==undefined ? urls.facebookListingUrl : split.facebookListingUrl);
+    const facebook2=validateFacebookListingUrl(urls.facebookListingUrl2!==undefined ? urls.facebookListingUrl2 : split.facebookListingUrl2);
     const carousellMy=validateCarousellMyListingUrl(urls.carousellMyListingUrl!==undefined ? urls.carousellMyListingUrl : split.carousellMyListingUrl);
     const carousellSg=validateCarousellSgListingUrl(urls.carousellSgListingUrl!==undefined ? urls.carousellSgListingUrl : split.carousellSgListingUrl);
     const combined=[
       String(split.notes||"").trim(),
       facebook ? `Facebook listing URL: ${facebook}` : "",
+      facebook2 ? `Facebook listing URL 2: ${facebook2}` : "",
       carousellMy ? `Carousell MY listing URL: ${carousellMy}` : "",
       carousellSg ? `Carousell SG listing URL: ${carousellSg}` : ""
     ].filter(Boolean).join("\n");
@@ -1974,6 +1982,7 @@ function collectFields(p, id, formState){
       _owner_tags: appContext.sanitizeOwnerTags(appContext.$(p + "OwnerTags")?.value || ""),
       _owner_notes: ownerNotesWithListingUrls(appContext.$(p + "OwnerNotes")?.value, {
         facebookListingUrl: appContext.$(p + "FacebookListingUrl")?.value,
+        facebookListingUrl2: appContext.$(p + "FacebookListingUrl2")?.value,
         carousellMyListingUrl: appContext.$(p + "CarousellMyListingUrl")?.value,
         carousellSgListingUrl: appContext.$(p + "CarousellSgListingUrl")?.value
       })
