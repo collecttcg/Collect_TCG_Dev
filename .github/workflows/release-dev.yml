@@ -83,7 +83,7 @@ jobs:
           name: Collect-TCG-Dev-2027-01-02-v01-packages
           path: |
             release/Collect-TCG-Dev-2027-01-02-v01-full.zip
-            release/Collect-TCG-Dev-2026-12-30-v06-to-2027-01-02-v01-patch.zip
+            release/Collect-TCG-Dev-2026-12-30-v07-to-2027-01-02-v01-patch.zip
             release/checksums.txt
           if-no-files-found: error
           retention-days: 30
@@ -94,11 +94,11 @@ jobs:
           test ! -e "$MANIFEST"
           {
             echo 'Version: 2027-01-02-v01'
-            echo 'Previous version: 2026-12-30-v06'
+            echo 'Previous version: 2026-12-30-v07'
             echo "Source commit: $(git rev-parse HEAD)"
             echo 'Purpose: Add a second owner-private Facebook listing URL field, preserve the first URL, and include either Facebook URL in the Owner inventory link filter.'
             echo 'Full ZIP: Collect-TCG-Dev-2027-01-02-v01-full.zip'
-            echo 'Patch ZIP: Collect-TCG-Dev-2026-12-30-v06-to-2027-01-02-v01-patch.zip'
+            echo 'Patch ZIP: Collect-TCG-Dev-2026-12-30-v07-to-2027-01-02-v01-patch.zip'
             echo 'Changed files: Owner listing form/parser/editor, Owner inventory link filter, private listing regression tests, validation script, cache-busting imports and service worker key, release workflow and baseline.'
             echo 'SQL required: No.'
             echo 'Validation: npm run validate, private Facebook/Carousell listing URL tests, repository/CSS/release contracts, full and patch ZIP integrity.'
