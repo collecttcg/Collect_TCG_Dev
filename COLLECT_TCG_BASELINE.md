@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `bd914032ca6235006b5879d032ac911757fe6d43`.
-- Production latest non-baseline commit: `74641501e3e23086fcf978ee8453185b2dfaca2b`.
+- Development latest non-baseline commit: `901b965ed35e8fcaa130821acc684a21bbcdb38e`.
+- Production latest non-baseline commit: `7cadb3347453571132a9e7cd5e9260ed78ed7097`.
 - Production rollback ref: `ac7e162fe564ca368698d6d7daf35ca0e5958d08`.
-- Latest local release manifest: [`2026-12-30-v07`](release-manifests/2026-12-30-v07.txt) from `7196bb844cbc7c0b389642e6ad2254800d2bb5d2`.
-- Latest local change: `bd914032ca6235006b5879d032ac911757fe6d43` · Rerun Development release after PWA cache fix.
+- Latest local release manifest: [`2027-01-02-v01`](release-manifests/2027-01-02-v01.txt) from `bd914032ca6235006b5879d032ac911757fe6d43`.
+- Latest local change: `901b965ed35e8fcaa130821acc684a21bbcdb38e` · Development 2027-01-02-v01: record package validation.
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
