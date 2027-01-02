@@ -18,7 +18,7 @@ const facebook2='https://www.facebook.com/marketplace/item/67890/';
 const carousellMy='https://www.carousell.com.my/p/error-straw-hat-crew-123';
 const carousellSg='https://carousell.sg/p/error-straw-hat-crew-456';
 
-test('private listing notes round-trip Facebook, Carousell MY and Carousell SG markers',()=>{
+test('private listing notes round-trip two Facebook URLs and both Carousell URLs',()=>{
   const ctx=context();
   const facebookOnly=ctx.ownerNotesWithListingUrls(notes,{facebookListingUrl:facebook});
   assert.deepEqual(ctx.splitOwnerPrivateListingNotes(facebookOnly),{
@@ -67,10 +67,25 @@ test('private listing notes round-trip Facebook, Carousell MY and Carousell SG m
     carousellSgListingUrl:carousellSg
   });
   assert.equal(clearedMy.includes('Carousell MY listing URL:'),false);
-  assert.match(clearedMy,/Facebook listing URL:/);
+  assert.match(clearedMy,/Facebook listing URL:/);\n  assert.match(clearedMy,/Facebook listing URL 2:/);
   assert.match(clearedMy,/Carousell SG listing URL:/);
   assert.match(clearedMy,/Price terms: Non-negotiable/);
   assert.match(clearedMy,/Internal stock note/);
+});
+
+
+test('the second Facebook listing URL validates and can be cleared independently',()=>{
+  const ctx=context();
+  const both=ctx.ownerNotesWithListingUrls(notes,{facebookListingUrl:facebook,facebookListingUrl2:facebook2});
+  assert.deepEqual(ctx.splitOwnerPrivateListingNotes(both),{
+    notes,facebookListingUrl:facebook,facebookListingUrl2:facebook2,carousellMyListingUrl:'',carousellSgListingUrl:''
+  });
+  const firstOnly=ctx.ownerNotesWithListingUrls(ctx.splitOwnerPrivateListingNotes(both).notes,{facebookListingUrl:facebook,facebookListingUrl2:''});
+  assert.deepEqual(ctx.splitOwnerPrivateListingNotes(firstOnly),{
+    notes,facebookListingUrl:facebook,facebookListingUrl2:'',carousellMyListingUrl:'',carousellSgListingUrl:''
+  });
+  assert.throws(()=>ctx.ownerNotesWithListingUrls(notes,{facebookListingUrl2:'http://facebook.com/p/abc'}),/Facebook listing URL/);
+  assert.throws(()=>ctx.ownerNotesWithListingUrls(notes,{facebookListingUrl2:'https://facebook.com.example.org/p/abc'}),/Facebook listing URL/);
 });
 
 test('legacy Facebook-only private notes still parse and save',()=>{
