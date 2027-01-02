@@ -16,7 +16,7 @@ export function register(appContext){
     for(let offset=0;appContext.isOwnerMode();offset+=pageSize){
       const {data,error}=await appContext.supabaseClient.from("card_owner_private")
         .select("card_id,notes")
-        .or("notes.like.%Facebook listing URL: https://%,notes.like.%Carousell MY listing URL: https://%,notes.like.%Carousell SG listing URL: https://%")
+        .or("notes.like.%Facebook listing URL: https://%,notes.like.%Facebook listing URL 2: https://%,notes.like.%Carousell MY listing URL: https://%,notes.like.%Carousell SG listing URL: https://%")
         .order("card_id")
         .range(offset,offset+pageSize-1);
       if(error) throw error;
@@ -24,8 +24,8 @@ export function register(appContext){
       for(const row of data){
         const split=appContext.splitOwnerPrivateListingNotes
           ? appContext.splitOwnerPrivateListingNotes(row.notes)
-          : {facebookListingUrl:appContext.splitFacebookListingNote(row.notes).url,carousellMyListingUrl:"",carousellSgListingUrl:""};
-        if(split.facebookListingUrl) ids.facebook.add(String(row.card_id));
+          : {facebookListingUrl:appContext.splitFacebookListingNote(row.notes).url,facebookListingUrl2:"",carousellMyListingUrl:"",carousellSgListingUrl:""};
+        if(split.facebookListingUrl || split.facebookListingUrl2) ids.facebook.add(String(row.card_id));
         if(split.carousellMyListingUrl) ids.carousellMy.add(String(row.card_id));
         if(split.carousellSgListingUrl) ids.carousellSg.add(String(row.card_id));
       }
