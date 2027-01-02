@@ -3,11 +3,11 @@
 <!-- BEGIN AUTOMATED BASELINE STATE -->
 ## GitHub state
 
-- Development latest non-baseline commit: `011e7a241ac41989294a34779f383b8e34da3553`.
+- Development latest non-baseline commit: `c012255cafd7f86365559eceee7355329da1ce4d`.
 - Production latest non-baseline commit: `74641501e3e23086fcf978ee8453185b2dfaca2b`.
 - Production rollback ref: `ac7e162fe564ca368698d6d7daf35ca0e5958d08`.
 - Latest local release manifest: [`2026-12-30-v07`](release-manifests/2026-12-30-v07.txt) from `7196bb844cbc7c0b389642e6ad2254800d2bb5d2`.
-- Latest local change: `ba2b4b9e3fefb62a2d34c593b8955551b2590579` · Docs: remove owner-only details from README.
+- Latest local change: `c012255cafd7f86365559eceee7355329da1ce4d` · Add second private Facebook listing URL.
 
 This section records GitHub state. The release manifest and workflow results determine validation and deployment status.
 <!-- END AUTOMATED BASELINE STATE -->
