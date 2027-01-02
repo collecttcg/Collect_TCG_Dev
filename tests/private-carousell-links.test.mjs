@@ -14,6 +14,7 @@ function context(){
 
 const notes='Internal stock note\nKeep this line too\nPrice terms: Non-negotiable';
 const facebook='https://www.facebook.com/groups/collectors/posts/12345/';
+const facebook2='https://www.facebook.com/marketplace/item/67890/';
 const carousellMy='https://www.carousell.com.my/p/error-straw-hat-crew-123';
 const carousellSg='https://carousell.sg/p/error-straw-hat-crew-456';
 
@@ -23,6 +24,7 @@ test('private listing notes round-trip Facebook, Carousell MY and Carousell SG m
   assert.deepEqual(ctx.splitOwnerPrivateListingNotes(facebookOnly),{
     notes,
     facebookListingUrl:facebook,
+    facebookListingUrl2:'',
     carousellMyListingUrl:'',
     carousellSgListingUrl:''
   });
@@ -39,24 +41,28 @@ test('private listing notes round-trip Facebook, Carousell MY and Carousell SG m
 
   const allThree=ctx.ownerNotesWithListingUrls(notes,{
     facebookListingUrl:facebook,
+    facebookListingUrl2:facebook2,
     carousellMyListingUrl:carousellMy,
     carousellSgListingUrl:carousellSg
   });
   assert.equal(allThree,[
     notes,
     `Facebook listing URL: ${facebook}`,
+    `Facebook listing URL 2: ${facebook2}`,
     `Carousell MY listing URL: ${carousellMy}`,
     `Carousell SG listing URL: ${carousellSg}`
   ].join('\n'));
   assert.deepEqual(ctx.splitOwnerPrivateListingNotes(allThree),{
     notes,
     facebookListingUrl:facebook,
+    facebookListingUrl2:facebook2,
     carousellMyListingUrl:carousellMy,
     carousellSgListingUrl:carousellSg
   });
 
   const clearedMy=ctx.ownerNotesWithListingUrls(ctx.splitOwnerPrivateListingNotes(allThree).notes,{
     facebookListingUrl:facebook,
+    facebookListingUrl2:facebook2,
     carousellMyListingUrl:'',
     carousellSgListingUrl:carousellSg
   });
