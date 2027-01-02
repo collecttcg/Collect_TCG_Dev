@@ -17,10 +17,14 @@ assert.throws(()=>context.ownerNotesWithFacebookListing('x'.repeat(2000),url),/2
 const my='https://www.carousell.com.my/p/example-listing/';
 const sg='https://www.carousell.sg/p/example-listing/';
 const withCarousell=context.ownerNotesWithListingUrls(notes,{facebookListingUrl:url,carousellMyListingUrl:my,carousellSgListingUrl:sg});
-assert.deepEqual(context.splitOwnerPrivateListingNotes(withCarousell),{notes,facebookListingUrl:url,carousellMyListingUrl:my,carousellSgListingUrl:sg});
+assert.deepEqual(context.splitOwnerPrivateListingNotes(withCarousell),{notes,facebookListingUrl:url,facebookListingUrl2:'',carousellMyListingUrl:my,carousellSgListingUrl:sg});
+const second='https://www.facebook.com/marketplace/item/67890/';
+const withTwoFacebook=context.ownerNotesWithListingUrls(notes,{facebookListingUrl:url,facebookListingUrl2:second});
+assert.deepEqual(context.splitOwnerPrivateListingNotes(withTwoFacebook),{notes,facebookListingUrl:url,facebookListingUrl2:second,carousellMyListingUrl:'',carousellSgListingUrl:''});
+assert.throws(()=>context.ownerNotesWithListingUrls(notes,{facebookListingUrl2:'http://facebook.com/p/x'}),/Facebook listing URL/);
 assert.throws(()=>context.ownerNotesWithListingUrls(notes,{carousellMyListingUrl:'https://carousell.sg/p/x'}),/Carousell MY listing URL/);
 assert.throws(()=>context.ownerNotesWithListingUrls(notes,{carousellSgListingUrl:'http://carousell.sg/p/x'}),/Carousell SG listing URL/);
 assert.doesNotMatch(context.cardPublicColumns('id,name,notes'),/facebook|carousell|private/i);
 context.requireOwner=()=>false;
 assert.deepEqual(await context.fetchOwnerPrivateMeta('test'),{tags:[],notes:''});
-console.log('Private Facebook and Carousell listing URL round trip, removal, validation and public column checks passed.');
+console.log('Private Facebook (two URLs) and Carousell listing URL round trip, removal, validation and public column checks passed.');
